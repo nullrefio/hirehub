@@ -1,0 +1,52 @@
+<figure class="pv mk-mock" aria-label="Illustration of the HireHub hiring board: candidates in Phone screen, Interview and Offer columns, with one card being dragged toward Offer.">
+  <div class="mk-mock__bar" aria-hidden="true">
+    <span></span><span></span><span></span>
+    <strong>Senior Backend Engineer · 23 candidates</strong>
+    <div class="pv__team">
+      <i style="background: #6252f0"></i><i style="background: #ffb547"></i><i style="background: #3ea8e0"></i>
+    </div>
+  </div>
+
+  <div class="pv__board" aria-hidden="true">
+    @for (col of columns; track col.label) {
+      <div class="pv__col">
+        <div class="mk-stage" [class.mk-stage--go]="col.go"><span>{{ col.label }}</span><span>{{ col.count }}</span></div>
+
+        @if (col.label === 'Interview') {
+          <div class="pv__slot"></div>
+        }
+        @if (col.go) {
+          <div class="pv__drop">Drop to send offer</div>
+        }
+
+        @for (card of col.cards; track card.name) {
+          <div class="pv__card" [class.is-stalled]="card.state === 'stalled'" [class.is-done]="card.state === 'done'" [class.pv__card--extra]="card.extra">
+            <span class="mk-avatar" [style.background]="card.color">{{ card.initials }}</span>
+            <div class="pv__who">
+              <b>{{ card.name }}</b>
+              <small>{{ card.meta }}</small>
+            </div>
+            @if (card.progress) {
+              <span class="pv__bar"><i [style.width.%]="card.progress"></i></span>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div class="pv__drag mk-float">
+      <div class="pv__drag-head">
+        <span class="mk-avatar" style="background: #6252f0; color: #fff">DA</span>
+        <div class="pv__who">
+          <b>Daniel Adeyemi</b>
+          <small>Scorecards 4/4 done</small>
+        </div>
+      </div>
+      <div class="pv__tags">
+        <span class="mk-pill mk-pill--blue">Referral</span>
+        <span class="mk-pill mk-pill--green">Ready for offer</span>
+      </div>
+    </div>
+    <svg class="pv__cursor" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 9-7 2-3 7z" fill="#fff" stroke="#0b0d12" stroke-width="1.5" stroke-linejoin="round" /></svg>
+  </div>
+</figure>

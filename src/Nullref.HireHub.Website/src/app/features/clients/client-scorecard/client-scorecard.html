@@ -1,0 +1,85 @@
+<section class="scorecard" aria-labelledby="scorecard-heading" data-testid="client-scorecard">
+  <div class="scorecard__head">
+    <div>
+      <h2 id="scorecard-heading" class="scorecard__title">Scorecard</h2>
+      <p class="scorecard__sub">How this client compares with the agency over the last {{ preset() }} days.</p>
+    </div>
+    <div class="scorecard__controls">
+      <div class="scorecard__toggle" role="group" aria-label="Date range" data-testid="scorecard-presets">
+        @for (days of presets; track days) {
+          <button type="button" class="flow-chip" [class.flow-chip--on]="preset() === days" [attr.aria-pressed]="preset() === days" (click)="setPreset(days)" [attr.data-testid]="'scorecard-preset-' + days">Last {{ days }} days</button>
+        }
+      </div>
+      <app-export-csv-button path="/analytics/export" fileBase="client-scorecard" subject="the client scorecard" [params]="exportParams()" [disabled]="!report()" />
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="scorecard__error" role="alert" data-testid="scorecard-error">
+      {{ message }}
+      <button type="button" class="flow-chip" (click)="load()" data-testid="scorecard-retry">Try again</button>
+    </p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading client scorecard" data-testid="scorecard-loading">
+      <app-skeleton variant="block" height="8rem" />
+    </div>
+  } @else if (report(); as r) {
+    <div [class.scorecard--stale]="loading()">
+      @if (empty()) {
+        <p class="scorecard__empty" data-testid="scorecard-empty">No submittals or openings for this client in the last {{ preset() }} days.</p>
+      } @else {
+        <p class="scorecard__summary" data-testid="scorecard-summary">{{ summary() }}</p>
+        <div class="scorecard__strip" data-testid="scorecard-strip">
+          @for (t of tiles(); track t.key) {
+            <app-kpi-tile
+              [label]="t.label"
+              [value]="t.value"
+              [caption]="t.caption"
+              [note]="t.note"
+              [series]="t.series"
+              [seriesLabels]="t.labels"
+              [noun]="t.noun"
+              [seriesTitle]="t.title"
+            />
+          }
+        </div>
+        <p class="scorecard__note" data-testid="scorecard-agency-note">{{ agencyNote }}</p>
+
+        <h3 class="scorecard__table-title">All figures</h3>
+        <div class="flow-table-wrap" tabindex="0" role="region" aria-label="All scorecard figures data table">
+          <table class="report-table flow-table" data-testid="scorecard-table">
+            <caption class="visually-hidden">Every scorecard figure for this client against the agency, with the number of samples behind each</caption>
+            <thead>
+              <tr>
+                <th scope="col">Figure</th>
+                <th scope="col" class="text-right">This client</th>
+                <th scope="col" class="text-right">N</th>
+                <th scope="col" class="text-right">Agency</th>
+                <th scope="col" class="text-right">Agency N</th>
+                <th scope="col">Compared with the agency</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.figure) {
+                <tr>
+                  <th scope="row">
+                    {{ row.name }}
+                    <span class="scorecard__desc">{{ row.description }}</span>
+                  </th>
+                  <td class="text-right font-mono" [attr.title]="row.suppressed ? 'Fewer than ' + r.minimumSampleSize + ' samples: withheld' : null">{{ row.valueText }}</td>
+                  <td class="text-right font-mono">{{ row.sampleSize }}</td>
+                  <td class="text-right font-mono">{{ row.agencyText }}</td>
+                  <td class="text-right font-mono">{{ row.agencySampleSize }}</td>
+                  <td>{{ row.comparison ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="scorecard__note">
+          A figure built on fewer than {{ r.minimumSampleSize }} samples prints &lt;{{ r.minimumSampleSize }} instead of a number. The extension rate always covers the 12 months to {{ extensionEnd() }}, whatever range is chosen.
+        </p>
+      }
+    </div>
+  }
+</section>

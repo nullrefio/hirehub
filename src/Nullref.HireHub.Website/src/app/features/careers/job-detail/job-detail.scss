@@ -1,0 +1,72 @@
+.careers-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+
+  &__back {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  &__my-link {
+    float: right;
+    margin-top: 0.1rem;
+    font-size: 0.9rem;
+    color: var(--color-accent);
+  }
+
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  &__status {
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  &__job-title {
+    margin: 0 0 0.5rem;
+    color: var(--color-primary);
+  }
+
+  &__job-meta {
+    display: flex;
+    gap: 1rem;
+    margin: 0 0 1rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  &__job-description {
+    white-space: pre-wrap;
+    margin: 0;
+  }
+
+  &__apply-cta {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border, #ebecf0);
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  &__apply-btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: var(--color-primary, #0747a6);
+    color: var(--color-primary-contrast);
+    text-decoration: none;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+}

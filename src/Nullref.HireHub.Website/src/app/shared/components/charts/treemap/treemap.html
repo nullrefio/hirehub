@@ -1,0 +1,62 @@
+<div class="tm" data-testid="treemap">
+  @if (layout().isEmpty) {
+    <p class="tm__empty" data-testid="tm-empty">{{ emptyText() }}</p>
+  } @else {
+    <ul class="tm__legend" aria-label="Chart key" data-testid="tm-legend">
+      <li class="tm__legend-item">
+        <svg class="tm__key" viewBox="0 0 24 14" aria-hidden="true"><rect x="1" y="1" width="22" height="12" class="tm__cell tm__cell--s1" /></svg>
+        <span>Each framed block is a client, sized by gross profit; the cells inside are its facilities</span>
+      </li>
+      <li class="tm__legend-item">
+        <svg class="tm__key" viewBox="0 0 24 14" aria-hidden="true"><rect x="1" y="1" width="22" height="12" class="tm__cell tm__cell--other" [attr.fill]="'url(#' + uid + '-hatch)'" /></svg>
+        <span>Hatched: smaller ones folded together as "Other"</span>
+      </li>
+    </ul>
+
+    <div class="tm__scroll">
+      <svg class="tm__svg" [attr.viewBox]="'0 0 ' + layout().width + ' ' + layout().height" role="group" [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'" data-testid="tm-svg">
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} The picture is one stop for the keyboard: use the arrow keys to read each block, and Enter to open a client. The data table lists the same numbers.</desc>
+        <defs>
+          <pattern [attr.id]="uid + '-hatch'" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="7" height="7" class="tm__hatch-bg" />
+            <line x1="0" y1="0" x2="0" y2="7" class="tm__hatch-line" stroke-width="2" />
+          </pattern>
+        </defs>
+
+        @for (c of layout().cells; track c.key + c.level) {
+          <g aria-hidden="true" [attr.data-testid]="'tm-cell-' + c.key" [attr.data-level]="c.level">
+            <rect
+              [attr.x]="c.x" [attr.y]="c.y" [attr.width]="c.w" [attr.height]="c.h"
+              [class]="'tm__cell' + (c.isFrame ? ' tm__cell--frame' : '') + (c.level === 2 ? ' tm__cell--child' : '') + (c.isOther ? ' tm__cell--other' : ' tm__cell--s' + c.series)"
+              [attr.fill]="c.isOther && !c.isFrame ? 'url(#' + uid + '-hatch)' : null"
+            />
+            @if (c.text) {
+              <text class="tm__label" [class.tm__label--head]="c.isFrame" [attr.x]="c.textX" [attr.y]="c.textY">{{ c.text }}</text>
+            }
+            @if (c.caption) {
+              <text class="tm__caption" [attr.x]="c.textX" [attr.y]="c.textY + 13">{{ c.caption }}</text>
+            }
+          </g>
+        }
+
+        @if (active(); as a) {
+          <rect class="tm__cursor" [attr.x]="a.x" [attr.y]="a.y" [attr.width]="a.w" [attr.height]="a.h" aria-hidden="true" data-testid="tm-cursor" />
+        }
+
+        <rect
+          class="tm__hit"
+          x="0" y="0" [attr.width]="layout().width" [attr.height]="layout().height"
+          tabindex="0"
+          role="img"
+          [attr.aria-label]="chartTitle() + '. ' + readout()"
+          data-testid="tm-hit"
+          (keydown)="onKey($event)"
+          (pointermove)="onPointer($event)"
+        />
+      </svg>
+    </div>
+
+    <p class="tm__readout" aria-live="polite" data-testid="tm-readout">{{ readout() }}</p>
+  }
+</div>

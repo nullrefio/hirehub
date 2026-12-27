@@ -1,0 +1,47 @@
+@if (loading()) {
+  <app-skeleton-list [rows]="3" />
+} @else if (failed()) {
+  <p class="availability__empty">Couldn't load availability.</p>
+} @else if (availability(); as a) {
+  @if (!a.exists) {
+    <p class="availability__empty">This candidate hasn't shared their availability yet.</p>
+  } @else {
+    <p class="availability__confirmed" [class.availability__confirmed--stale]="a.isStale">
+      Last confirmed {{ a.confirmedAt | date: 'mediumDate' }}
+      @if (a.daysSinceConfirmed !== null && a.daysSinceConfirmed !== undefined) {
+        ({{ a.daysSinceConfirmed === 0 ? 'today' : a.daysSinceConfirmed + (a.daysSinceConfirmed === 1 ? ' day ago' : ' days ago') }})
+      }
+      @if (a.isStale) {
+        <span class="availability__stale">Needs a refresh</span>
+      }
+    </p>
+    <dl class="availability__list">
+      <dt>Available</dt>
+      <dd>
+        @if (a.windows.length === 0) {
+          Not given
+        } @else {
+          @for (w of a.windows; track w.from + w.to) {
+            <div>{{ w.from | date: 'mediumDate' }} to {{ w.to | date: 'mediumDate' }}</div>
+          }
+        }
+      </dd>
+      <dt>Preferred states</dt>
+      <dd>{{ a.preferredStates.length ? a.preferredStates.join(', ') : 'Any' }}</dd>
+      <dt>Shift</dt>
+      <dd>{{ a.shift ?? 'Not given' }}</dd>
+      <dt>Assignment length</dt>
+      <dd>{{ weeksText(a) ?? 'Not given' }}</dd>
+      <dt>Minimum pay</dt>
+      <dd>{{ rateText(a) ?? 'Not given' }}</dd>
+      <dt>Specialties</dt>
+      <dd>{{ a.specialties.length ? a.specialties.join(', ') : 'Not given' }}</dd>
+      <dt>Travel</dt>
+      <dd>{{ a.travelPreference ?? 'Not given' }}</dd>
+      @if (a.notes) {
+        <dt>Notes</dt>
+        <dd class="availability__notes">{{ a.notes }}</dd>
+      }
+    </dl>
+  }
+}

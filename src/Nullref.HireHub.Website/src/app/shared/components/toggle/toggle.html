@@ -1,0 +1,18 @@
+<div class="toggle">
+  <label class="toggle__row">
+    <input
+      class="toggle__input"
+      type="checkbox"
+      role="switch"
+      [checked]="checked"
+      [disabled]="disabled"
+      (change)="onInput($event)"
+      (blur)="onBlur()"
+    />
+    <span class="toggle__track" aria-hidden="true"></span>
+    <span class="toggle__label"><ng-content /></span>
+  </label>
+  @if (hint) {
+    <p class="toggle__hint">{{ hint }}</p>
+  }
+</div>

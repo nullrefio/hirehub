@@ -1,0 +1,40 @@
+<details class="fcs" [open]="needsSetup()" data-testid="fcs">
+  <summary class="fcs__summary" data-testid="fcs-summary">Which documents count?</summary>
+  <p class="fcs__lead">A personnel file counts as complete when it holds every credential the job requires, a skills checklist or competency record, and a background check, on every day worked in the month. Choose which of your document types are the competency record and the background check. A type can have one role.</p>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="fcs-error">{{ message }}</p>
+  }
+  @if (loading()) {
+    <p class="fcs__status" role="status" data-testid="fcs-loading">Loading your document types...</p>
+  } @else {
+    <div class="fcs__roles">
+      @for (r of roles; track r.role) {
+        <fieldset class="fcs__role" [attr.data-testid]="'fcs-role-' + r.role">
+          <legend class="fcs__legend">{{ r.title }}</legend>
+          @for (t of options(r.role); track t.id) {
+            <label class="fcs__option">
+              <input type="checkbox" [checked]="isChecked(r.role, t.id)" (change)="toggle(r.role, t.id, $any($event.target).checked)" [attr.data-testid]="'fcs-type-' + r.role + '-' + t.id" />
+              <span>{{ t.name }}@if (!t.isActive) { <span class="fcs__retired">(retired)</span> }</span>
+            </label>
+          } @empty {
+            <p class="fcs__none">No document type to choose from.</p>
+          }
+          @if (heldElsewhere(r.role).length > 0) {
+            <p class="fcs__elsewhere">Already used for the other role: {{ heldNames(r.role) }}.</p>
+          }
+          @if (hasNone(r.role)) {
+            <p class="fcs__missing" data-testid="fcs-missing">No document type is set up as {{ r.article }} yet.</p>
+            <button type="button" class="flow-chip" [disabled]="saving()" (click)="createDefault(r)" [attr.data-testid]="'fcs-create-' + r.role">Create the "{{ r.defaultName }}" type</button>
+          }
+        </fieldset>
+      }
+    </div>
+    <div class="fcs__actions">
+      <button type="button" class="flow-chip flow-chip--on" [disabled]="saving() || !dirty()" (click)="save()" data-testid="fcs-save">{{ saving() ? 'Saving...' : 'Save document roles' }}</button>
+      @if (saved()) {
+        <span class="fcs__status" role="status" data-testid="fcs-saved">Saved.</span>
+      }
+    </div>
+  }
+</details>

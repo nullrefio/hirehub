@@ -1,0 +1,84 @@
+@if (map(); as m) {
+  <figure class="usm">
+    <p class="usm__summary" data-testid="us-map-summary">{{ m.summary }}</p>
+    @if (m.isEmpty) {
+      <p class="usm__empty" data-testid="us-map-empty">{{ emptyText() }}</p>
+    }
+    <svg
+      class="usm__svg"
+      [attr.viewBox]="'0 0 ' + m.width + ' ' + m.height"
+      role="group"
+      [attr.aria-label]="mapLabel()"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <defs>
+        <pattern [attr.id]="uid + '-hatch'" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="7" height="7" class="usm__hatch-bg" />
+          <line x1="0" y1="0" x2="0" y2="7" class="usm__hatch-line" />
+        </pattern>
+        <!-- Chunk 66b: a compact privilege is cross-hatched (a grid), distinct from the NLC's diagonal hatch. -->
+        <pattern [attr.id]="uid + '-privilege'" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" class="usm__hatch-bg" />
+          <path d="M0 4H8M4 0V8" class="usm__privilege-line" />
+        </pattern>
+        <!-- Chunk 66a: the gap map's patterns. Surplus = thin diagonal lines, unmet = dots. -->
+        <pattern [attr.id]="uid + '-surplus'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" class="usm__surplus-bg" />
+          <line x1="0" y1="0" x2="0" y2="8" class="usm__surplus-line" />
+        </pattern>
+        <pattern [attr.id]="uid + '-unmet'" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" class="usm__unmet-bg" />
+          <circle cx="4" cy="4" r="1.6" class="usm__unmet-dot" />
+        </pattern>
+      </defs>
+      @for (t of m.tiles; track t.code) {
+        <g
+          class="usm__tile"
+          [class.usm__tile--actionable]="t.actionable"
+          [class.usm__tile--solid]="t.style === 'solid'"
+          [class.usm__tile--hatch]="t.style === 'hatch'"
+          [class.usm__tile--privilege]="t.style === 'privilege'"
+          [class.usm__tile--outline]="t.style === 'outline'"
+          [class.usm__tile--none]="t.style === 'none'"
+          [class.usm__tile--l1]="t.style === 'l1'"
+          [class.usm__tile--l2]="t.style === 'l2'"
+          [class.usm__tile--l3]="t.style === 'l3'"
+          [class.usm__tile--l4]="t.style === 'l4'"
+          [class.usm__tile--l5]="t.style === 'l5'"
+          [class.usm__tile--gap-surplus]="t.style === 'gap-surplus'"
+          [class.usm__tile--gap-unmet]="t.style === 'gap-unmet'"
+          [class.usm__tile--gap-even]="t.style === 'gap-even'"
+          [class.usm__tile--withheld]="t.style === 'withheld'"
+          [attr.data-state]="t.code"
+          [attr.data-style]="t.style"
+          [attr.role]="t.actionable ? 'button' : 'img'"
+          [attr.aria-label]="t.ariaLabel"
+          [attr.tabindex]="isTabStop(t) ? 0 : -1"
+          (focus)="onFocus(t)"
+          (blur)="onBlur()"
+          (mouseenter)="onHover(t)"
+          (mouseleave)="onHover(null)"
+          (click)="onActivate(t)"
+          (keydown)="onKey($event, t)"
+        >
+          <rect
+            class="usm__rect"
+            [attr.x]="t.x"
+            [attr.y]="t.y"
+            [attr.width]="t.size"
+            [attr.height]="t.size"
+            rx="4"
+            [attr.fill]="fillFor(t.style)"
+          />
+          <text class="usm__code" [attr.x]="t.x + t.size / 2" [attr.y]="t.y + t.size / 2 - 2" text-anchor="middle">{{ t.code }}</text>
+          @if (t.mark) {
+            <text class="usm__mark" [attr.x]="t.x + t.size / 2" [attr.y]="t.y + t.size - 8" text-anchor="middle">{{ t.mark }}</text>
+          }
+        </g>
+      }
+    </svg>
+    <p class="usm__focus" aria-hidden="true" data-testid="us-map-focus">{{ focusText() }}&nbsp;</p>
+
+    <app-us-map-details [map]="m" [uid]="uid" [detailsLabel]="detailsLabel()" />
+  </figure>
+}

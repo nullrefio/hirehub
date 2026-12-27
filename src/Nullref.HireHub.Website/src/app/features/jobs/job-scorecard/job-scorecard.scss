@@ -1,0 +1,137 @@
+.job-scorecard-page {
+  max-width: 720px;
+
+  h1 {
+    margin-top: 0.5rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  h3 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  &__back {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+  }
+
+  &__status {
+    color: var(--color-text-muted);
+  }
+
+  &__load-error {
+    color: var(--color-warning);
+  }
+
+  &__category-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  &__row-actions {
+    display: flex;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  &__attribute-list {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+  }
+
+  &__attribute-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__attribute-empty {
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    padding: 0.4rem 0;
+  }
+
+  &__form-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  &__limit-note {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  &__kickoff-status {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    margin: 0 0 0.75rem;
+  }
+
+  &__kickoff-field {
+    margin-bottom: 0.5rem;
+
+    p {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+  }
+
+  &__signoff-signed {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  &__posting-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.4rem 0.6rem 0.4rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    th {
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+  }
+}
+
+.job-scorecard-page__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.job-scorecard-page__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}

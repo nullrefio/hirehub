@@ -1,0 +1,27 @@
+.notifications-page {
+  &__events {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__hint {
+    font-family: monospace;
+  }
+
+  &__error {
+    color: var(--color-danger, #b42318);
+  }
+}
+
+.notifications-page__form-help {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}

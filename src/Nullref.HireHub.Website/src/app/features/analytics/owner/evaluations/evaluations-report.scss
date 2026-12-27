@@ -1,0 +1,110 @@
+// Chunk 67b-1: the Facility evaluations section of the Owner tab. The card, table and chip styles are in ../../flow/flow-shared.scss and ../owner-tab.scss.
+.ev__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0 0.25rem;
+}
+
+.ev__subtitle {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.ev__head .ev__subtitle {
+  margin: 0;
+}
+
+.ev__bars {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+// name | bar | value | N | word; on a narrow screen the bar drops under the name.
+.ev__row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) minmax(4rem, 1fr) 6rem 4.5rem 4.5rem;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.ev__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.ev__client {
+  font-weight: 400;
+  color: var(--color-text-secondary, var(--color-text));
+}
+
+.ev__track {
+  display: block;
+  height: 0.9rem;
+  border: 1px solid var(--color-border-strong, var(--color-border));
+  border-radius: 3px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.ev__fill {
+  display: block;
+  height: 100%;
+}
+
+// One fill per rating band: solid, diagonal stripes, cross-hatch, so the band reads without colour.
+.ev__fill--strong {
+  background: var(--color-primary);
+}
+
+.ev__fill--mixed {
+  background: repeating-linear-gradient(45deg, var(--color-primary) 0 4px, var(--color-surface) 4px 7px);
+}
+
+.ev__fill--low {
+  background:
+    repeating-linear-gradient(45deg, var(--color-danger, #b42318) 0 3px, transparent 3px 6px),
+    repeating-linear-gradient(-45deg, var(--color-danger, #b42318) 0 3px, var(--color-surface) 3px 6px);
+}
+
+.ev__value,
+.ev__n {
+  text-align: right;
+}
+
+@media (max-width: 40rem) {
+  .ev__row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .ev__name {
+    grid-column: 1 / -1;
+  }
+
+  .ev__track {
+    grid-column: 1 / -1;
+  }
+}
+
+.ev__details {
+  margin-top: 1rem;
+
+  summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+}

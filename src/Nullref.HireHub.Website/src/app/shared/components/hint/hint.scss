@@ -1,0 +1,74 @@
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 0.3rem;
+  line-height: 1;
+}
+
+.hint__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 700 10px/1 var(--font-family);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// Lives in <body> (fixed), so it can't rely on :host styles. Above modals (1000), below tours.
+.hint__pop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.hint__title {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+}
+
+.hint__body {
+  color: var(--color-text-muted);
+}
+
+.hint__link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+}

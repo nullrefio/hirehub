@@ -1,0 +1,50 @@
+// Chunk 67c: the Retention section of the Owner tab. The card, table and chip styles are in ../../flow/flow-shared.scss and ../owner-tab.scss.
+.ret__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0 0.25rem;
+}
+
+.ret__subtitle {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.ret__head .ret__subtitle {
+  margin: 0;
+}
+
+.ret__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.ret__redeploy {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 40rem) {
+  .ret__redeploy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ret__unrated {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, var(--color-text));
+}
+
+.ret__select {
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+}

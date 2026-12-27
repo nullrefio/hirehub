@@ -1,0 +1,101 @@
+<!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- ARIA combobox: the options are not focusable on purpose. Focus stays in the input (aria-activedescendant) and the arrow keys, Enter and Escape are handled there, so the click on an option is the pointer shortcut for the same action. -->
+<div class="facility-picker">
+  @if (showLabel()) {
+    <label class="facility-picker__label" [for]="inputId">{{ label() }}</label>
+  }
+  <input
+    [id]="inputId"
+    type="text"
+    class="facility-picker__input"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    [attr.aria-label]="label()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="listId"
+    [attr.aria-activedescendant]="activeDescendant()"
+    [disabled]="disabled()"
+    [value]="shownText()"
+    [placeholder]="loading() ? 'Loading facilities…' : 'Search facilities or clients'"
+    (focus)="openList()"
+    (click)="openList()"
+    (input)="onInput($any($event.target).value)"
+    (keydown)="onKeydown($event)"
+    (blur)="closeList()"
+    data-testid="facility-picker-input"
+  />
+
+  @if (open()) {
+    <div class="facility-picker__list" role="listbox" [id]="listId" [attr.aria-label]="label() + ' options'" (mousedown)="$event.preventDefault()" data-testid="facility-picker-list">
+      @if (value()) {
+        <div class="facility-picker__option facility-picker__option--clear" role="option" aria-selected="false" (click)="choose(null)" data-testid="facility-picker-clear">No facility</div>
+      }
+      @for (group of groups(); track group.clientId) {
+        <div role="group" [attr.aria-label]="group.clientName">
+          <div class="facility-picker__group" aria-hidden="true">{{ group.clientName }}</div>
+          @for (f of group.facilities; track f.id) {
+            <div
+              class="facility-picker__option"
+              role="option"
+              [id]="optionId(f)"
+              [class.is-active]="isActive(f)"
+              [attr.aria-selected]="f.id === value()"
+              (click)="choose(f)"
+              data-testid="facility-picker-option"
+            >
+              {{ f.name }}@if (f.city) {<span class="facility-picker__place"> · {{ f.city }}@if (f.state) {, {{ f.state }}}</span>}
+            </div>
+          }
+        </div>
+      } @empty {
+        <div class="facility-picker__empty" role="presentation">
+          @if (loadError()) {Couldn't load the facilities.} @else if (facilities().length === 0) {No facilities yet.} @else {No facility matches “{{ query() }}”.}
+        </div>
+      }
+      @if (canCreate) {
+        <div class="facility-picker__option facility-picker__option--new" role="option" aria-selected="false" (click)="startCreate()" data-testid="facility-picker-new">+ New facility</div>
+      }
+    </div>
+  }
+
+  @if (hint() && !unlinked()) {
+    <p class="facility-picker__hint">{{ hint() }}</p>
+  }
+
+  @if (unlinked()) {
+    <p class="facility-picker__note" data-testid="facility-picker-unlinked">“{{ legacyName() }}” isn't linked to a client yet. Pick a facility to link it.</p>
+  }
+
+  @if (creating()) {
+    <fieldset class="facility-picker__create" data-testid="facility-picker-create">
+      <legend>New facility</legend>
+      <label>
+        <span>Client</span>
+        <select [ngModel]="createClientId()" (ngModelChange)="createClientId.set($event)" aria-label="Client of the new facility" data-testid="facility-picker-client">
+          @for (c of clients(); track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+          <option [value]="newClient">+ New client…</option>
+        </select>
+      </label>
+      @if (createClientId() === newClient) {
+        <label>
+          <span>New client name</span>
+          <input type="text" maxlength="200" [ngModel]="createClientName()" (ngModelChange)="createClientName.set($event)" aria-label="New client name" data-testid="facility-picker-client-name" />
+        </label>
+      }
+      <label>
+        <span>Facility name</span>
+        <input type="text" maxlength="250" [ngModel]="createFacilityName()" (ngModelChange)="createFacilityName.set($event)" aria-label="New facility name" data-testid="facility-picker-facility-name" />
+      </label>
+      @if (createError()) {
+        <p class="facility-picker__error" role="alert" data-testid="facility-picker-error">{{ createError() }}</p>
+      }
+      <div class="facility-picker__create-actions">
+        <app-button type="button" variant="ghost" (clicked)="cancelCreate()">Cancel</app-button>
+        <app-button type="button" [disabled]="createSaving() || !createValid()" (clicked)="saveCreate()">{{ createSaving() ? 'Adding…' : 'Add facility' }}</app-button>
+      </div>
+    </fieldset>
+  }
+</div>
+<!-- eslint-enable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->

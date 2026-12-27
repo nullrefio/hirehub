@@ -1,0 +1,28 @@
+<app-modal title="Keyboard shortcuts" subtitle="Click a card or press Tab to start, then triage from the keyboard." size="sm" (closed)="closed.emit()">
+  <table class="shortcuts">
+    <caption class="shortcuts__caption">Board shortcuts</caption>
+    <thead>
+      <tr>
+        <th scope="col">Key</th>
+        <th scope="col">What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of shortcuts; track s.action) {
+        <tr>
+          <th scope="row"><kbd class="shortcuts__key">{{ s.keys }}</kbd></th>
+          <td>
+            {{ s.description }}
+            @if (s.edits && !canEdit) {
+              <span class="shortcuts__note">(needs permission to edit candidates)</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="shortcuts__hint">The keys are ignored while you are typing in a field or while a dialog is open.</p>
+  <div class="modal-actions">
+    <app-button type="button" (clicked)="closed.emit()">Close</app-button>
+  </div>
+</app-modal>

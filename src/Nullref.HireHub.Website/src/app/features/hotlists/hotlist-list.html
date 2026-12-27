@@ -1,0 +1,78 @@
+<div class="page hotlists-page" data-testid="hotlist-list">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Hotlists
+        <app-hint title="Why this matters" guide="ins-hotlists">
+          <strong>Question:</strong> who do I call first when an order opens? <strong>Action:</strong> keep the people, jobs and contacts that matter right now on a named list, put them in order, email them from a template or export the list. A private list is yours alone; a shared list is visible to the whole company but only its owner changes it.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle">Named, ordered lists of candidates, jobs and client contacts to work first.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-button (clicked)="editing.set(null)" data-testid="hotlist-new">New hotlist</app-button>
+    </div>
+  </div>
+
+  @if (loadError()) {
+    <p class="hotlists-page__error" role="alert" data-testid="hotlist-error">
+      Couldn't load the hotlists.
+      <button type="button" class="hotlists-page__link" (click)="load()">Try again</button>
+    </p>
+  }
+
+  @if (loading() && lists().length === 0) {
+    <app-skeleton-table [rows]="4" [columns]="6" label="Loading hotlists" />
+  } @else {
+    <div class="admin-card">
+      <table class="data-table" data-testid="hotlist-table">
+        <caption class="hotlists-page__caption">Hotlists. Each row shows who can see the list.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Contents</th>
+            <th scope="col">Who can see it</th>
+            <th scope="col">Owner</th>
+            <th scope="col">Updated</th>
+            <th scope="col" class="data-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of lists(); track l.id) {
+            <tr data-testid="hotlist-row">
+              <td>
+                <a [routerLink]="['/hotlists', l.id]" class="hotlists-page__name" data-testid="hotlist-open">{{ l.name }}</a>
+                @if (l.description) {
+                  <span class="hotlists-page__sub">{{ l.description }}</span>
+                }
+              </td>
+              <td data-testid="hotlist-counts">{{ counts(l) }}</td>
+              <td>
+                <span class="hotlists-page__scope" data-testid="hotlist-scope">
+                  <app-icon [name]="l.shareScope === tenantScope ? 'users' : 'lock'" [size]="14" />
+                  {{ scope(l.shareScope) }}
+                </span>
+              </td>
+              <td>{{ l.isOwner ? 'You' : (l.ownerName ?? 'A colleague') }}</td>
+              <td>{{ l.modifiedTimestamp | date: 'mediumDate' }}</td>
+              <td class="data-table__actions">
+                @if (l.isOwner) {
+                  <app-button type="button" variant="ghost" (clicked)="editing.set(l)" data-testid="hotlist-edit">Edit</app-button>
+                  <app-button type="button" variant="ghost" (clicked)="remove(l)" data-testid="hotlist-delete">Delete</app-button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" data-testid="hotlist-empty">No hotlists yet. Create one here, or select people on the board grid or the candidate list and choose Add to hotlist.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (editing() !== undefined) {
+    <app-hotlist-form-dialog [hotlist]="editing() ?? null" (saved)="saved()" (closed)="editing.set(undefined)" />
+  }
+</div>

@@ -1,0 +1,35 @@
+<div class="palette" role="group" [attr.aria-label]="label">
+  @if (allowNone) {
+    <button
+      type="button"
+      class="palette__swatch palette__swatch--none"
+      [disabled]="disabled"
+      [attr.aria-pressed]="isSelected('')"
+      [attr.aria-label]="label + ': none'"
+      title="None"
+      (click)="pick('')"
+    >
+      @if (isSelected('')) {
+        <span aria-hidden="true">&#10003;</span>
+      } @else {
+        <span aria-hidden="true">&#8212;</span>
+      }
+    </button>
+  }
+  @for (p of palette; track p.key) {
+    <button
+      type="button"
+      class="palette__swatch"
+      [style.background-color]="p.css"
+      [disabled]="disabled"
+      [attr.aria-pressed]="isSelected(p.key)"
+      [attr.aria-label]="label + ': ' + p.label"
+      [title]="p.label"
+      (click)="pick(p.key)"
+    >
+      @if (isSelected(p.key)) {
+        <span aria-hidden="true">&#10003;</span>
+      }
+    </button>
+  }
+</div>

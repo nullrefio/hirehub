@@ -1,0 +1,66 @@
+<!-- The native input stays in the DOM (hidden) and does the actual picking; the dropzone below is
+     the visible, keyboard-operable control that opens it or accepts a drop. -->
+<input
+  #nativeInput
+  class="file-dropzone__native"
+  type="file"
+  hidden
+  tabindex="-1"
+  aria-hidden="true"
+  [attr.id]="inputId()"
+  [accept]="accept()"
+  [multiple]="multiple()"
+  (change)="onNativeChange($event)"
+/>
+
+@for (file of selected(); track $index) {
+  <div class="dropzone-file" [class.dropzone-file--compact]="compact()" data-testid="dropzone-file">
+    <app-icon name="file-text" [size]="20" class="dropzone-file__icon" />
+    <div class="dropzone-file__meta">
+      <span class="dropzone-file__name" [title]="file.name">{{ file.name }}</span>
+      <span class="dropzone-file__size">{{ formatFileSize(file.size) }}</span>
+    </div>
+    <button
+      type="button"
+      class="icon-btn"
+      [attr.aria-label]="multiple() ? 'Remove ' + file.name : 'Remove selected file'"
+      title="Remove file"
+      [disabled]="disabled()"
+      (click)="remove($index)"
+    >
+      <app-icon name="x" />
+    </button>
+  </div>
+}
+
+@if (showZone()) {
+  <div
+    class="dropzone"
+    [class.dropzone--active]="dragOver()"
+    [class.dropzone--disabled]="disabled()"
+    [class.dropzone--compact]="compact()"
+    role="button"
+    [attr.tabindex]="disabled() ? -1 : 0"
+    [attr.aria-disabled]="disabled() ? 'true' : null"
+    [attr.aria-label]="ariaLabel()"
+    (click)="openPicker()"
+    (keydown.enter)="onZoneKeydown($event)"
+    (keydown.space)="onZoneKeydown($event)"
+    (dragover)="onDragOver($event)"
+    (dragenter)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <app-icon name="upload" [size]="compact() ? 22 : 28" class="dropzone__icon" />
+    <p class="dropzone__text">
+      {{ prompt() }} <span class="dropzone__browse">{{ browseLabel() }}</span>
+    </p>
+    @if (hint()) {
+      <p class="dropzone__hint">{{ hint() }}</p>
+    }
+  </div>
+}
+
+@if (error()) {
+  <p class="dropzone-error" role="alert">{{ error() }}</p>
+}

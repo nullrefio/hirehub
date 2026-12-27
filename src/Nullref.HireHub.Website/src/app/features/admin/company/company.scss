@@ -1,0 +1,75 @@
+.company-page {
+  &__summary {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  &__summary-row {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: var(--space-4);
+    font-size: 0.9rem;
+
+    dt {
+      color: var(--color-text-muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-top: 0.1rem;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__address {
+    white-space: pre-line;
+  }
+
+  &__settings-heading {
+    margin-top: var(--space-5);
+  }
+
+  &__saved {
+    color: var(--color-success);
+    font-size: 0.85rem;
+    margin: 0 0 var(--space-3);
+  }
+
+}
+
+.company-page__load-error {
+  color: var(--color-warning);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.company-page__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.company-page__skeleton-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.company-never-hide {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+  margin-bottom: var(--space-3);
+}
+
+.company-page__form-help {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}

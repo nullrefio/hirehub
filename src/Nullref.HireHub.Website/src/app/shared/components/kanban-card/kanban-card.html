@@ -1,0 +1,168 @@
+<div
+  class="kanban-card"
+  [class.kanban-card--compact]="compact"
+  [class.kanban-card--blocked]="!!blockedReason"
+  [class.kanban-card--coloured]="!!colourBar"
+  [class.kanban-card--no-bar]="noBar"
+  [style.--card-bar]="colourBar?.css"
+  [class.kanban-card--stage-within]="stageState === 'Within'"
+  [class.kanban-card--stage-at-target]="stageState === 'AtTarget'"
+  [class.kanban-card--stage-over]="stageState === 'Over'"
+  [class.kanban-card--stage-none]="stageState === 'NoTarget'"
+  [attr.data-ticket-id]="ticket.id"
+  cdkDrag
+  [cdkDragDisabled]="selectable"
+  [cdkDragData]="ticket"
+  (click)="opened.emit(ticket)"
+  role="button"
+  tabindex="0"
+  (keydown.enter)="opened.emit(ticket)"
+  (contextmenu)="openMenu($event)"
+>
+  @if (colourBar; as bar) {
+    <!-- Chunk 52d: the bar for every mode but time in stage. Its meaning is always in words: tooltip and accessible label. -->
+    <span class="kanban-card__bar" role="img" [title]="bar.label" [attr.aria-label]="'Colour: ' + bar.label"></span>
+  }
+  <div class="kanban-card__head">
+    @if (selectable) {
+      <!-- Chunk 14 Part B bulk-select checkbox. (click) stopPropagation lives on the <input>
+           itself (a native interactive control, so no @angular-eslint/template a11y click-key
+           handler is needed here, unlike a plain div/span) so a checkbox click never also
+           bubbles up to the card's own (click) and opens the ticket detail panel. -->
+      <label class="kanban-card__select">
+        <input
+          type="checkbox"
+          [checked]="selected"
+          (click)="$event.stopPropagation()"
+          (change)="toggled.emit(ticket.id)"
+        />
+      </label>
+    }
+    <div class="kanban-card__title" [attr.title]="compact ? ticket.candidateName + ' — ' + ticket.roleTitle : null">{{ ticket.candidateName }}</div>
+    @if (showBlockedIcon) {
+      <span
+        class="kanban-card__signal kanban-card__blocked-icon"
+        [title]="'Blocked: ' + blockedReason"
+        [attr.aria-label]="'Blocked: ' + blockedReason"
+        role="img"
+      >
+        <app-icon name="flag" [size]="13" />
+      </span>
+    }
+    @if (ticket.signals?.isReferral) {
+      <span class="kanban-card__signal kanban-card__referral" title="Referral" aria-label="Referral" role="img">
+        <app-icon name="star" [size]="13" />
+      </span>
+    }
+    @if (canBlock && !selectable) {
+      <!-- Chunk 52c: the card menu button. It must not open the ticket, so its click and its Enter/Space stay here. -->
+      <button
+        #menuButton
+        type="button"
+        class="kanban-card__menu-btn"
+        aria-haspopup="menu"
+        [attr.aria-label]="'Actions for ' + ticket.candidateName"
+        title="Card actions"
+        (click)="openMenu($event, menuButton)"
+        (keydown.enter)="$event.stopPropagation()"
+        (keydown.space)="$event.stopPropagation()"
+      >
+        <app-icon name="more-horizontal" [size]="16" />
+      </button>
+    }
+  </div>
+  @if (!compact) {
+    <div class="kanban-card__role">{{ ticket.roleTitle }}</div>
+    @if (submittal; as line) {
+      <div class="kanban-card__submittal" [title]="line.title" data-testid="card-submittal">
+        <app-icon name="send" [size]="11" />
+        <span>{{ line.text }}</span>
+      </div>
+    }
+  }
+  @if (!compact && pills.visible.length > 0) {
+    <div class="kanban-card__pills">
+      @for (pill of pills.visible; track pill.id) {
+        <span
+          class="kanban-card__pill kanban-card__pill--{{ pill.tone }}"
+          [title]="pill.title"
+          [attr.role]="pill.ariaLabel ? 'img' : null"
+          [attr.aria-label]="pill.ariaLabel ?? null"
+        >
+          @if (pill.icon) {
+            <app-icon [name]="pill.icon" [size]="11" />
+          }
+          <span class="kanban-card__pill-text">{{ pill.label }}</span>
+        </span>
+      }
+      @if (pills.overflow.length > 0) {
+        <span
+          class="kanban-card__pill kanban-card__pill--more"
+          role="img"
+          [title]="pills.overflowTitle"
+          [attr.aria-label]="pills.overflow.length + ' more: ' + pills.overflowTitle"
+        >{{ pills.overflowLabel }}</span>
+      }
+    </div>
+  }
+  @if (ticket.integrityFlagged) {
+    <!-- Chunk 22: informational only, forever -- no auto-hide, no auto-reject, no red/error
+         styling that would read as "this application is invalid" (design notes, AGENTS.md). The
+         reason itself is the tooltip/detail text, not just a bare flag icon. -->
+    <span class="kanban-card__integrity-badge" [title]="ticket.integrityFlagReason || 'Flagged by application integrity checks'">
+      &#9888; Flagged
+    </span>
+  }
+  <div class="kanban-card__footer">
+    @if (!compact) {
+      <span class="kanban-card__id">{{ ticket.title }}</span>
+    }
+    <span class="kanban-card__signals">
+      @for (fi of footerIcons; track fi.id) {
+        @if (fi.id === 'unread') {
+          <span class="kanban-card__signal kanban-card__signal--unread" [title]="fi.label" [attr.aria-label]="fi.label" role="img">
+            <span class="kanban-card__unread-dot"></span>{{ fi.count }}
+          </span>
+        } @else {
+          <span class="kanban-card__signal" [title]="fi.label" [attr.aria-label]="fi.label" role="img">
+            @if (fi.icon; as iconName) {
+              <app-icon [name]="iconName" [size]="13" />
+            }
+            @if (fi.count) {
+              <span class="kanban-card__signal-count">{{ fi.count }}</span>
+            }
+          </span>
+        }
+      }
+    </span>
+    @if (ticket.signals) {
+      <span class="kanban-card__stage-time" [title]="stageTitle" [attr.aria-label]="stageAria" role="img">
+        @if (hasTarget) {
+          <span class="kanban-card__dots" aria-hidden="true">
+            @for (i of dotIndexes; track i) {
+              <span class="kanban-card__dot" [class.is-filled]="i < filledDots"></span>
+            }
+          </span>
+        }
+        <span class="kanban-card__days" aria-hidden="true">{{ daysText }}</span>
+      </span>
+    }
+    @if (ticket.assigneeName) {
+      <span
+        class="kanban-card__avatar"
+        [title]="ticket.assigneeName"
+        [style.background-color]="avatarColor"
+      >
+        {{ initials }}
+      </span>
+    } @else {
+      <!-- Unassigned: same size as a user avatar so cards line up, dashed outline + person icon. -->
+      <span class="kanban-card__avatar kanban-card__avatar--unassigned" title="Unassigned">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+        </svg>
+      </span>
+    }
+  </div>
+</div>

@@ -1,0 +1,284 @@
+<!-- Hero -->
+<section class="hero mk-dotgrid">
+  <div class="mk-container hero__inner">
+    <div class="hero__copy">
+      <a routerLink="/changelog" class="mk-announce">
+        <b>NEW</b>
+        <span>Printable job flyers with a QR code</span>
+      </a>
+      <h1 class="mk-display">Hire like your <span class="mk-hl">best&#8209;run</span> project.</h1>
+      <p class="mk-lead">
+        Every candidate on a board your whole team already knows how to use, with structured
+        interviews, candidate communication and reporting that make hiring fast and fair.
+      </p>
+
+      <div class="hero__actions">
+        @if (auth.isAuthenticated()) {
+          <a routerLink="/board" class="mk-btn mk-btn--primary mk-btn--lg">Open your board</a>
+        } @else {
+          <a routerLink="/create-tenant" class="mk-btn mk-btn--primary mk-btn--lg">
+            Create your workspace
+            <app-mk-icon name="arrow" [size]="18" />
+          </a>
+          <a routerLink="/demo" class="mk-btn mk-btn--secondary mk-btn--lg">Explore the live demo</a>
+        }
+      </div>
+
+      <ul class="hero__assurances">
+        <li><app-mk-icon name="check" [size]="16" />Under&#8209;5&#8209;minute applications</li>
+        <li><app-mk-icon name="check" [size]="16" />Every candidate hears back</li>
+      </ul>
+    </div>
+
+    <div class="hero__visual">
+      <app-product-preview />
+    </div>
+  </div>
+</section>
+
+<!-- The problem, in numbers -->
+<section class="mk-section mk-section--surface stats">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">Why we built HireHub</span>
+      <h2 class="mk-h2">Most hiring tools lose candidates before anyone reads a resume.</h2>
+    </div>
+
+    <div class="stats__row">
+      <div class="stat">
+        <strong class="stat__value stat__value--violet">94<span>/100</span></strong>
+        <p class="stat__label">
+          interested candidates abandon a typical job application before they submit it.
+        </p>
+        <p class="stat__answer">
+          <app-mk-icon name="arrow" [size]="16" />
+          HireHub budgets every application to under five minutes.
+        </p>
+      </div>
+      <div class="stat">
+        <strong class="stat__value stat__value--mint">3.5<span>&times;</span></strong>
+        <p class="stat__label">
+          more applications are completed when the form takes under five minutes instead of fifteen.
+        </p>
+        <p class="stat__answer">
+          <app-mk-icon name="arrow" [size]="16" />
+          HireHub shows you the drop-off for every single question.
+        </p>
+      </div>
+      <div class="stat">
+        <strong class="stat__value">50<span>%</span></strong>
+        <p class="stat__label">
+          of job seekers say they were rejected with no explanation and no human contact.
+        </p>
+        <p class="stat__answer">
+          <app-mk-icon name="arrow" [size]="16" />
+          HireHub makes sure every candidate hears back.
+        </p>
+      </div>
+    </div>
+    <p class="stats__source">
+      Figures from published recruiting research covering 379 million job-ad clicks and over 20,000
+      candidate reviews.
+    </p>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="mk-section">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">How it works</span>
+      <h2 class="mk-h2">From job post to signed offer, in one place.</h2>
+      <p class="mk-lead">
+        HireHub covers the whole hiring loop, so nothing lives in a side spreadsheet or someone's inbox.
+      </p>
+    </div>
+
+    <ol class="steps">
+      @for (step of steps; track step.title; let i = $index) {
+        <li class="steps__item">
+          <span class="steps__num" aria-hidden="true">0{{ i + 1 }}</span>
+          <h3 class="mk-h3">{{ step.title }}</h3>
+          <p class="mk-body">{{ step.body }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- Highlights -->
+<section class="mk-section mk-section--tint">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">Everything you need, nothing you don't</span>
+      <h2 class="mk-h2">Built for the way small teams actually hire.</h2>
+    </div>
+
+    <div class="bento">
+      @for (h of highlights; track h.title) {
+        @if (h.link) {
+          <a [routerLink]="h.link" class="mk-card mk-card--link bento__item" [class]="'bento__item bento__item--' + h.size">
+            <ng-container *ngTemplateOutlet="tile; context: { $implicit: h }" />
+            <span class="mk-link highlight__more">Learn more <app-mk-icon name="arrow" [size]="16" /></span>
+          </a>
+        } @else {
+          <div class="mk-card bento__item" [class]="'bento__item bento__item--' + h.size">
+            <ng-container *ngTemplateOutlet="tile; context: { $implicit: h }" />
+          </div>
+        }
+      }
+    </div>
+
+    <ng-template #tile let-h>
+      <span class="mk-icon-tile"><app-mk-icon [name]="h.icon" [size]="22" /></span>
+      <h3 class="mk-h3">{{ h.title }}</h3>
+      <p class="mk-body">{{ h.body }}</p>
+      @if (h.deco === 'stages') {
+        <div class="deco" aria-hidden="true">
+          <span class="mk-chip">Applied</span><i></i><span class="mk-chip">Phone screen</span><i></i>
+          <span class="mk-chip">Interview</span><i></i><span class="mk-chip deco__go">Offer</span>
+        </div>
+      }
+      @if (h.deco === 'history') {
+        <div class="deco deco--log" aria-hidden="true">
+          <span>Applied <em>&rarr;</em> Phone screen</span>
+          <span>Phone screen <em>&rarr;</em> Interview</span>
+          <span>Interview <em>&rarr;</em> Offer</span>
+        </div>
+      }
+    </ng-template>
+
+    <div class="highlights__more">
+      <a routerLink="/product" class="mk-link">See every feature <app-mk-icon name="arrow" [size]="16" /></a>
+    </div>
+  </div>
+</section>
+
+<!-- Spotlight: candidate experience -->
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">Candidate experience</span>
+      <h2 class="mk-h2">Every candidate knows where they stand.</h2>
+      <p class="mk-lead">
+        How a rejection is delivered is the single biggest complaint candidates have about hiring.
+        HireHub is designed so nobody falls through the cracks.
+      </p>
+      <ul class="mk-checklist">
+        <li>A private status page for every applicant: current stage, next step and their contact.</li>
+        <li>Rejection templates with real, respectful reasons.</li>
+        <li>A "ghosted" worklist of candidates who have waited too long without hearing back.</li>
+        <li>Candidates pick their own interview time from slots you offer.</li>
+      </ul>
+      <a routerLink="/candidate-experience" class="mk-link spotlight__more">Learn more <app-mk-icon name="arrow" [size]="16" /></a>
+    </div>
+
+    <div class="mk-mock portal" aria-hidden="true">
+      <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Your application</strong></div>
+      <div class="portal__body">
+        <p class="portal__role mk-stage">Senior Backend Engineer · Brightwater</p>
+        <h3 class="portal__status">You're in the interview stage</h3>
+        <ol class="portal__track">
+          <li class="is-done">Applied</li>
+          <li class="is-done">Phone screen</li>
+          <li class="is-current">Interviews</li>
+          <li>Offer</li>
+        </ol>
+        <div class="portal__next">
+          <strong>Next step</strong>
+          <span>Pick a time for your team interview</span>
+          <span class="mk-btn mk-btn--primary portal__cta">Choose a time</span>
+        </div>
+        <p class="portal__contact">Your contact: Riley Chen, Senior Recruiter</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Spotlight: analytics -->
+<section class="mk-section mk-section--surface">
+  <div class="mk-container mk-split mk-split--reverse">
+    <div>
+      <span class="mk-eyebrow">Reporting</span>
+      <h2 class="mk-h2">Answers you can trust, because the history is real.</h2>
+      <p class="mk-lead">
+        Most hiring tools only know where a candidate is now. HireHub records every stage move
+        permanently, so your reports show what actually happened.
+      </p>
+      <ul class="mk-checklist">
+        <li>Funnel pass-through by stage, job and time period.</li>
+        <li>Which sources bring people who get hired, not just people who apply.</li>
+        <li>Question-by-question application drop-off.</li>
+        <li>Offer acceptance and interviewer load.</li>
+        <li>For staffing agencies, an Owner view: gross profit booked ahead, which clients and job boards pay off, and where your people are working.</li>
+      </ul>
+      <a routerLink="/reporting" class="mk-link spotlight__more">Learn more <app-mk-icon name="arrow" [size]="16" /></a>
+    </div>
+
+    <app-funnel-mock />
+  </div>
+</section>
+
+<!-- Who it's for -->
+<section class="mk-section who">
+  <div class="mk-container who__inner">
+    <div class="mk-section-head who__head">
+      <span class="mk-eyebrow">Who it's for</span>
+      <h2 class="mk-h2">Made for teams hiring from <span class="mk-em">5 to 50</span> people a year.</h2>
+      <p class="mk-lead">
+        Big enough to need a process, small enough that you don't want an enterprise implementation project.
+      </p>
+    </div>
+
+    <ul class="who__list">
+      @for (a of audiences; track a.title) {
+        <li>
+          <a routerLink="/who-its-for" class="who__row">
+            <span class="mk-icon-tile"><app-mk-icon [name]="a.icon" [size]="22" /></span>
+            <span class="who__text">
+              <h3 class="mk-h3">{{ a.title }}</h3>
+              <span class="mk-body">{{ a.body }}</span>
+            </span>
+            <app-mk-icon class="who__arrow" name="arrow" [size]="20" />
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Demo video -->
+<section class="mk-section mk-section--tint demo-video" aria-labelledby="demo-video-title">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">See it in action</span>
+      <h2 class="mk-h2" id="demo-video-title">Watch HireHub run a hiring day, start to finish.</h2>
+      <p class="mk-lead">A narrated walkthrough of every screen and how each one saves your team time.</p>
+    </div>
+
+    <div class="demo-video__stage">
+      <video
+        #player
+        class="demo-video__player"
+        controls
+        preload="none"
+        playsinline
+        [attr.poster]="demoPoster"
+        [src]="demoVideoUrl"
+        (play)="videoStarted.set(true)"
+      >
+        Your browser can't play this video. <a [href]="demoVideoUrl">Download the demo video</a>.
+      </video>
+      @if (!videoStarted()) {
+        <button type="button" class="demo-video__card" (click)="playVideo(player)" aria-label="Play the HireHub demo video">
+          <span class="demo-video__play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+          </span>
+          <span class="demo-video__label">Watch the demo <small>Narrated walkthrough</small></span>
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+<app-cta-band />

@@ -1,0 +1,41 @@
+<div class="kpi" [class.kpi--linked]="link() !== null" data-testid="kpi-tile">
+  <p class="kpi__label">{{ label() }}</p>
+  @if (link(); as target) {
+    <a class="kpi__value-link" [routerLink]="target" [queryParams]="linkParams()" [attr.aria-label]="ariaLabel()" data-testid="kpi-link">
+      <span class="kpi__value" data-testid="kpi-value">{{ value() }}</span>
+      @if (caption()) {
+        <span class="kpi__caption">{{ caption() }}</span>
+      }
+    </a>
+  } @else {
+    <p class="kpi__figure" role="group" [attr.aria-label]="ariaLabel()">
+      <span class="kpi__value" data-testid="kpi-value">{{ value() }}</span>
+      @if (caption()) {
+        <span class="kpi__caption">{{ caption() }}</span>
+      }
+    </p>
+  }
+  @if (progress(); as p) {
+    <div class="kpi__progress" data-testid="kpi-progress">
+      <p class="kpi__progress-text">
+        <span class="kpi__progress-figures" data-testid="kpi-progress-figures">{{ p.figures }}</span>
+        <span data-testid="kpi-progress-text">{{ p.text }}</span>
+      </p>
+      <div class="kpi__bar" aria-hidden="true" [class.kpi__bar--met]="p.met" data-testid="kpi-progress-bar">
+        <span class="kpi__bar-fill" [style.width.%]="p.fraction * 100"></span>
+      </div>
+    </div>
+  }
+  @if (trend(); as t) {
+    <p class="kpi__trend" [class]="'kpi__trend kpi__trend--' + t.trend" data-testid="kpi-trend">
+      <span class="kpi__arrow" aria-hidden="true">{{ t.arrow }}</span>
+      <span>{{ t.text }}</span>
+    </p>
+  }
+  @if (note(); as n) {
+    <p class="kpi__note" data-testid="kpi-note">{{ n }}</p>
+  }
+  @if (series(); as s) {
+    <app-sparkline class="kpi__spark" [values]="s" [labels]="seriesLabels()" [goal]="seriesGoal()" [noun]="noun()" [period]="seriesPeriod()" [summary]="seriesSummary()" [chartTitle]="label() + ': ' + seriesTitle()" />
+  }
+</div>

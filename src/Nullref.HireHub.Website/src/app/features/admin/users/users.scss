@@ -1,0 +1,49 @@
+.users-page {
+  &__invite {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.75rem;
+  }
+
+}
+
+.users-page__role-picker {
+  margin-top: 0.75rem;
+}
+
+.users-page__role-picker-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.users-page__role-options {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+
+  &--stacked {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+}
+
+.users-page__role-option {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+}
+
+.users-page__no-roles {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.users-page__form-help {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}

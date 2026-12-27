@@ -1,0 +1,77 @@
+<app-card class="flow-card" data-testid="owner-treemap-card">
+  <div class="owner-heading">
+    <div>
+      <h3 class="flow-title">
+        Where the gross profit comes from
+        <app-hint title="Why this matters" guide="ins-spread">
+          <strong>Question:</strong> how much of our gross profit depends on one client or one facility? <strong>Action:</strong> if one block is very large, protect that relationship and look for a second client of the same size. Each block is a client, sized by its gross profit over the range (bill rate minus pay rate, times the guaranteed hours, counted by the days worked); the cells inside are its facilities. Clients and facilities with fewer than 5 assignments are folded into "Other" so that no small group can be picked out.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">Gross profit by client and facility over the range.</p>
+      <div class="flow-export">
+        <app-export-csv-button path="/analytics/export" fileBase="gp-concentration" subject="gross profit by client and facility" [params]="exportParams()" [disabled]="!report()" />
+      </div>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="owner-treemap-error">{{ message }}</p>
+    <button type="button" class="flow-chip" (click)="retry.emit()" data-testid="owner-treemap-retry">Try again</button>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading where the gross profit comes from">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="owner-summary" data-testid="owner-treemap-summary">{{ summary() }}</p>
+    @if (r.isSuppressed) {
+      <p class="owner-suppressed" data-testid="owner-treemap-suppressed">{{ r.assignmentCount }} {{ r.assignmentCount === 1 ? 'assignment' : 'assignments' }} counted, fewer than {{ r.minimumSampleSize }}, so the split by client is not shown.</p>
+    } @else {
+      @if (callout(); as c) {
+        <p class="owner-callout" data-testid="owner-treemap-callout">
+          <strong>{{ c }}</strong>
+          @if (topThree(); as t) {
+            <span class="owner-callout__more"> · {{ t }}</span>
+          }
+        </p>
+      }
+      <div class="flow-frame" [class.flow-frame--stale]="loading()">
+        <app-treemap [layout]="layout()" [summary]="summary()" chartTitle="Gross profit by client and facility" emptyText="No gross profit to draw in this range." (opened)="open($event)" />
+      </div>
+      @for (note of notes(); track $index) {
+        <p class="owner-note" data-testid="owner-treemap-note">{{ note }}</p>
+      }
+      @if (table().length) {
+        <button type="button" class="flow-chip flow-table-toggle" [attr.aria-expanded]="showTable()" aria-controls="owner-treemap-table-region" (click)="showTable.set(!showTable())" data-testid="owner-treemap-table-toggle">
+          {{ showTable() ? 'Hide table' : 'Show table' }}
+        </button>
+        @if (showTable()) {
+          <div id="owner-treemap-table-region" class="flow-table-wrap" tabindex="0" role="region" aria-label="Gross profit by client and facility data table">
+            <table class="report-table flow-table" data-testid="owner-treemap-table">
+              <caption class="visually-hidden">Gross profit, assignments and share for each client and its facilities from {{ r.from }} to {{ r.to }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Client</th>
+                  <th scope="col">Facility</th>
+                  <th scope="col" class="text-right">Assignments</th>
+                  <th scope="col" class="text-right">Gross profit</th>
+                  <th scope="col" class="text-right">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of table(); track row.key) {
+                  <tr [class.owner-row--client]="row.isClient">
+                    <th scope="row">{{ row.client }}</th>
+                    <td>{{ row.facility }}</td>
+                    <td class="text-right font-mono">{{ row.assignments }}</td>
+                    <td class="text-right font-mono">{{ row.gp }}</td>
+                    <td class="text-right font-mono">{{ row.share }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    }
+  }
+</app-card>

@@ -1,0 +1,85 @@
+<div class="page jobs-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Jobs
+        <app-hint title="Jobs" guide="b1">Click a title for the job's kickoff, posting history and scorecard. Click <strong>Edit</strong> to change the title, description, location or pay range.</app-hint>
+      </h1>
+      <p class="page-header__subtitle" data-tour="jobs-publish">
+        Open roles you're filling, with their kickoff and scorecard.
+        <app-hint title="Publishing a job" guide="c2">Not in the app yet: HireHub support publishes a job to your careers site, puts it on hold, closes it or marks it filled. Send them the job title. They also set up the hiring team and screener questions.</app-hint>
+      </p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="jobs" />
+      <a class="jobs-page__new-link" routerLink="/jobs/new" data-tour="jobs-new">New job</a>
+    </div>
+  </div>
+
+  @if (loadError()) {
+    <p class="jobs-page__load-error">Couldn't load the job list from the server.</p>
+  }
+
+  @if (filterActive() && !loading()) {
+    <p class="jobs-page__filter" role="status" data-testid="jobs-filter-banner">
+      Showing {{ visibleJobs().length }} of {{ jobs().length }} jobs: {{ filterText() }}.
+      <a routerLink="/jobs" data-testid="jobs-filter-clear">Show all jobs</a>
+    </p>
+  }
+
+  @if (loading()) {
+    <app-skeleton-list [rows]="5" [lines]="1" label="Loading jobs" />
+  } @else if (jobs().length === 0) {
+    <p class="jobs-page__status">No jobs yet.</p>
+  } @else if (visibleJobs().length === 0) {
+    <p class="jobs-page__status" data-testid="jobs-filter-empty">No jobs match this filter.</p>
+  } @else {
+    <div class="jobs-page__list" data-tour="jobs-list">
+      @for (job of visibleJobs(); track job.id) {
+        <app-card>
+          <div class="jobs-page__job-row">
+            <a class="jobs-page__job-link" [routerLink]="['/jobs', job.id, 'scorecard']">
+              <span class="jobs-page__job-main">
+                <span class="jobs-page__job-title">{{ job.title }}</span>
+                @if (locationText(job) || salaryText(job)) {
+                  <span class="jobs-page__meta">
+                    @if (locationText(job); as location) {
+                      <span class="jobs-page__meta-location">{{ location }}</span>
+                    }
+                    @if (salaryText(job); as salary) {
+                      <span class="jobs-page__meta-salary">{{ salary }}</span>
+                    }
+                  </span>
+                }
+              </span>
+              <span
+                class="jobs-page__badge"
+                [class.jobs-page__badge--open]="job.isOpen"
+                [class.jobs-page__badge--closed]="!job.isOpen"
+              >
+                {{ job.isOpen ? 'Open' : 'Closed' }}
+              </span>
+            </a>
+            <div class="jobs-page__row-actions">
+              @if (canPrintFlyer(job)) {
+                <a class="jobs-page__edit-link" [routerLink]="['/jobs', job.id, 'flyer']">Print flyer</a>
+              }
+              @if (licensedState(job); as state) {
+                <a class="jobs-page__edit-link" routerLink="/candidates" [queryParams]="{ licensedIn: state }" [attr.aria-label]="'Candidates licensed in ' + state + ' for ' + job.title" data-testid="job-licensed-link">Licensed in {{ state }}</a>
+              }
+              <button type="button" class="jobs-page__edit-link jobs-page__summary-button" [attr.aria-label]="'Summary of ' + job.title" (click)="summaryJob.set(job)" data-testid="job-summary-open">Summary</button>
+              <a class="jobs-page__edit-link" [routerLink]="['/jobs', job.id, 'edit']">Edit</a>
+            </div>
+          </div>
+        </app-card>
+      }
+    </div>
+  }
+
+</div>
+
+@if (summaryJob(); as job) {
+  <app-job-summary-dialog [jobId]="job.id" [title]="job.title" [facilityId]="job.facilityId ?? null" (closed)="summaryJob.set(null)" />
+}
+
+<router-outlet />

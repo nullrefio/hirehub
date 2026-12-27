@@ -1,0 +1,159 @@
+<app-card class="flow-card" data-testid="flow-report">
+  <div class="flow-controls" role="group" aria-label="Flow report filters">
+    <div class="flow-field">
+      <label class="flow-label" for="flow-job">Job requisition</label>
+      <select id="flow-job" class="flow-input" [ngModel]="jobId()" (ngModelChange)="onJobChange($event)">
+        @for (j of jobs(); track j.id) {
+          <option [value]="j.id">{{ j.title }}</option>
+        }
+      </select>
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="flow-from">From</label>
+      <input id="flow-from" type="date" class="flow-input" [ngModel]="from()" (ngModelChange)="onFromChange($event)" />
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="flow-to">To</label>
+      <input id="flow-to" type="date" class="flow-input" [ngModel]="to()" (ngModelChange)="onToChange($event)" />
+    </div>
+    <div class="flow-presets" role="group" aria-label="Date range presets">
+      <button type="button" class="flow-chip" (click)="preset(30)">Last 30 days</button>
+      <button type="button" class="flow-chip" (click)="preset(90)">Last 90 days</button>
+      <button type="button" class="flow-chip" (click)="preset(maxDays)">Last {{ maxDays }} days</button>
+    </div>
+  </div>
+  @if (rangeError(); as message) {
+    <p class="flow-error" role="alert">{{ message }}</p>
+  }
+
+  <h3 class="flow-title">Cumulative flow: tickets per stage</h3>
+  <p class="flow-subtitle">
+    How many tickets sat in each stage at the end of each day, in pipeline order (first stage at the bottom). A band that keeps widening is a queue building up.
+  </p>
+  <div class="flow-export">
+    <app-export-csv-button path="/analytics/export" fileBase="stage-flow" subject="the cumulative flow table" [params]="exportParams()" [disabled]="!report() || !!rangeError()" />
+  </div>
+
+  @if (jobs().length === 0) {
+    <p class="empty-state" data-testid="flow-no-jobs">There are no jobs to report on yet.</p>
+  } @else if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="flow-error">{{ message }}</p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading flow report">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="flow-n" data-testid="flow-n">
+      {{ r.ticketCount }} {{ r.ticketCount === 1 ? 'ticket' : 'tickets' }} in this job during the range
+    </p>
+
+    @if (r.isSuppressed) {
+      <p class="empty-state" data-testid="flow-suppressed">
+        @if (r.ticketCount === 0) {
+          No tickets were in this job's pipeline between these dates.
+        } @else {
+          Too few tickets to chart: {{ r.ticketCount }} {{ r.ticketCount === 1 ? 'ticket was' : 'tickets were' }} in this job during the range, and a chart needs at least
+          {{ r.minimumSampleSize }} so that no band points at a single person. Widen the date range or pick a busier job.
+        }
+      </p>
+    } @else if (chart(); as model) {
+      <div class="flow-frame" [class.flow-frame--stale]="loading()">
+        <div class="flow-plot">
+          <svg
+            class="flow-svg"
+            [attr.viewBox]="'0 0 ' + width + ' ' + height"
+            role="img"
+            tabindex="0"
+            aria-labelledby="flow-svg-title flow-svg-desc"
+            data-testid="flow-svg"
+            (pointermove)="onPointerMove($event)"
+            (pointerleave)="clearHover()"
+            (keydown)="onKey($event)"
+            (blur)="clearHover()"
+          >
+            <title id="flow-svg-title">Cumulative flow for {{ jobTitle() }}</title>
+            <desc id="flow-svg-desc">{{ description() }}</desc>
+
+            @for (t of yTicks(); track t.label) {
+              <line class="flow-grid" [attr.x1]="margin.left" [attr.x2]="width - margin.right" [attr.y1]="t.y" [attr.y2]="t.y" />
+              <text class="flow-tick" [attr.x]="margin.left - 6" [attr.y]="t.y + 4" text-anchor="end">{{ t.label }}</text>
+            }
+            @for (t of xTicks(); track t.x) {
+              <text class="flow-tick" [attr.x]="t.x" [attr.y]="height - 8" text-anchor="middle">{{ t.label }}</text>
+            }
+
+            @for (p of paths(); track p.band.key) {
+              <path class="flow-area" [attr.d]="p.d" [style.fill]="'var(--chart-series-' + p.band.slot + ')'" />
+            }
+
+            @if (hover(); as h) {
+              <line class="flow-crosshair" [attr.x1]="h.x" [attr.x2]="h.x" [attr.y1]="margin.top" [attr.y2]="bottom" />
+            }
+          </svg>
+
+          @if (hover(); as h) {
+            <div class="flow-tooltip" [class.flow-tooltip--flip]="h.flip" [style.left.%]="h.leftPercent" role="status" data-testid="flow-tooltip">
+              <div class="flow-tooltip__date">{{ dayLabel(h.date) }} <span class="flow-tooltip__total">{{ h.total }} total</span></div>
+              @for (row of h.rows; track row.band.key) {
+                <div class="flow-tooltip__row">
+                  <span class="flow-key" [style.background]="'var(--chart-series-' + row.band.slot + ')'" aria-hidden="true"></span>
+                  <span class="flow-tooltip__value">{{ row.count }}</span>
+                  <span class="flow-tooltip__name">{{ row.band.name }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <ul class="flow-legend" aria-label="Stages, first stage at the bottom of the chart" data-testid="flow-legend">
+          @for (band of model.bands; track band.key) {
+            <li class="flow-legend__item">
+              <span class="flow-key" [style.background]="'var(--chart-series-' + band.slot + ')'" aria-hidden="true"></span>
+              <span class="flow-legend__pos">{{ band.slot }}.</span>
+              <span class="flow-legend__name">{{ band.name }}</span>
+              <span class="flow-legend__count">{{ band.counts[band.counts.length - 1] }} now</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <button
+        type="button"
+        class="flow-chip flow-table-toggle"
+        [attr.aria-expanded]="showTable()"
+        aria-controls="flow-table-region"
+        (click)="showTable.set(!showTable())"
+        data-testid="flow-table-toggle"
+      >
+        {{ showTable() ? 'Hide data table' : 'Show data table' }}
+      </button>
+      @if (showTable()) {
+        <div id="flow-table-region" class="flow-table-wrap" tabindex="0" role="region" aria-label="Flow data table">
+          <table class="report-table flow-table" data-testid="flow-table">
+            <caption class="visually-hidden">Tickets per stage at the end of each day</caption>
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                @for (band of model.bands; track band.key) {
+                  <th scope="col" class="text-right">{{ band.name }}</th>
+                }
+                <th scope="col" class="text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (date of model.dates; track date; let i = $index) {
+                <tr>
+                  <th scope="row">{{ dayLabel(date) }}</th>
+                  @for (band of model.bands; track band.key) {
+                    <td class="text-right font-mono">{{ band.counts[i] }}</td>
+                  }
+                  <td class="text-right font-mono">{{ model.totals[i] }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</app-card>

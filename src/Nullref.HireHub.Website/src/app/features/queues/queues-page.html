@@ -1,0 +1,156 @@
+<div class="page queues-page" data-testid="queues-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Queues
+        <app-hint title="Why this matters" guide="ins-queues">
+          <strong>Question:</strong> what needs me, most urgent first? <strong>Action:</strong> work each queue down to zero. Every queue is one fixed rule on data HireHub already has, and a ticket
+          appears in it only while the rule is true, so doing the work (an e-mail, a move, a booked interview, a client answer) takes it out. Pin a saved board view to add your own queue. You only see tickets
+          you are allowed to see on the board. No rates are shown here.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle">What is about to go wrong, in order of when it comes due.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="queues" />
+      <div class="queues-page__scope" role="group" aria-label="Whose tickets">
+        <button type="button" class="queues-page__chip" [attr.aria-pressed]="!mine()" (click)="setMine(false)" data-testid="queues-everyone">Everyone's</button>
+        <button type="button" class="queues-page__chip" [attr.aria-pressed]="mine()" (click)="setMine(true)" data-testid="queues-mine" title="Tickets assigned to you, or on a job you run">Mine</button>
+      </div>
+    </div>
+  </div>
+
+  @if (scopeActive()) {
+    <app-scope-banner [label]="scopeLabel()" (cleared)="clearScope()" />
+  }
+
+  <div class="queues-page__layout">
+    <nav class="queues-page__rail" aria-label="Queues" data-testid="queues-rail">
+      <h2 class="queues-page__rail-title">Work queues</h2>
+      <ul class="queues-page__list">
+        @for (queue of fixed(); track queue.kind) {
+          <li>
+            <button
+              type="button"
+              class="queues-page__item"
+              [attr.aria-current]="isSelected(kindSelection(queue.kind)) ? 'true' : null"
+              [attr.aria-label]="railLabel(queue.label, queue.count)"
+              (click)="select(kindSelection(queue.kind))"
+              [attr.data-testid]="'queue-' + queue.kind"
+            >
+              <app-icon [name]="queue.icon" [size]="16" />
+              <span class="queues-page__item-label">{{ queue.label }}</span>
+              <span class="queues-page__count" [attr.data-testid]="'queue-count-' + queue.kind">{{ queue.count }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+
+      @if (pinned().length > 0) {
+        <h2 class="queues-page__rail-title">Saved views</h2>
+        <ul class="queues-page__list">
+          @for (view of pinned(); track view.savedViewId) {
+            <li>
+              <button
+                type="button"
+                class="queues-page__item"
+                [attr.aria-current]="isSelected(viewSelection(view.savedViewId)) ? 'true' : null"
+                [attr.aria-label]="railLabel(view.name, view.count)"
+                (click)="select(viewSelection(view.savedViewId))"
+                [attr.data-testid]="'queue-view-' + view.savedViewId"
+              >
+                <app-icon name="star" [size]="16" />
+                <span class="queues-page__item-label">{{ view.name }}</span>
+                <span class="queues-page__count">{{ view.count }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (pinnable().length > 0) {
+        <div class="queues-page__pin">
+          <label class="queues-page__pin-label" for="queue-pin-choice">Pin a saved view as a queue</label>
+          <div class="queues-page__pin-row">
+            <select id="queue-pin-choice" [ngModel]="pinChoice()" (ngModelChange)="pinChoice.set($event)" data-testid="queue-pin-choice">
+              <option value="">Choose one of your views</option>
+              @for (view of pinnable(); track view.id) {
+                <option [value]="view.id">{{ view.name }}</option>
+              }
+            </select>
+            <button type="button" class="queues-page__button" [disabled]="!pinChoice() || pinning()" (click)="pin()" data-testid="queue-pin">Pin</button>
+          </div>
+        </div>
+      }
+
+      @if (countsError()) {
+        <p class="queues-page__error" role="alert" data-testid="queues-counts-error">
+          Couldn't read the counts.
+          <button type="button" class="queues-page__link" (click)="loadCounts(false)">Try again</button>
+        </p>
+      }
+    </nav>
+
+    <section class="queues-page__main" [attr.aria-labelledby]="'queue-title'">
+      @if (selection()) {
+        <div class="queues-page__head">
+          <div>
+            <h2 id="queue-title" class="queues-page__title" data-testid="queue-title">{{ title() }}</h2>
+            <p class="queues-page__rule" data-testid="queue-rule">{{ rule() }}</p>
+          </div>
+          <div class="queues-page__actions">
+            <button type="button" class="queues-page__button" (click)="refresh()" data-testid="queue-refresh">Refresh</button>
+            @if (isView()) {
+              <button type="button" class="queues-page__button" [disabled]="pinning()" (click)="unpinSelected()" data-testid="queue-unpin">Remove from queues</button>
+            }
+          </div>
+        </div>
+
+        <p class="queues-page__summary" aria-live="polite" data-testid="queue-summary">{{ summary() }}</p>
+
+        @if (loadError()) {
+          <p class="queues-page__error" role="alert" data-testid="queue-error">
+            Couldn't load this queue.
+            <button type="button" class="queues-page__link" (click)="load()">Try again</button>
+          </p>
+        }
+
+        <app-data-grid
+          [caption]="title() + ', earliest due time first'"
+          [emptyText]="emptyText()"
+          [columns]="columns"
+          [rows]="items()"
+          [rowId]="rowId"
+          [loading]="loading()"
+        >
+          <ng-template appGridCell="candidate" let-row>
+            <a class="queues-page__candidate" [routerLink]="['/tickets', row.row.ticketId]">{{ row.row.candidateName }}</a>
+          </ng-template>
+
+          <ng-template appGridCell="due" let-row>
+            @if (dueClock(row); as clock) {
+              <span class="queues-page__due queues-page__due--{{ clock.tone }}" [title]="clock.title" data-testid="queue-due">
+                <app-icon [name]="clock.icon" [size]="12" />
+                {{ clock.text }}
+              </span>
+            } @else {
+              <span class="queues-page__no-due">No due time</span>
+            }
+          </ng-template>
+        </app-data-grid>
+
+        <app-paginator
+          [pageNumber]="pageNumber()"
+          [pageSize]="pageSize()"
+          [totalPages]="totalPages()"
+          [totalItems]="totalItems()"
+          [disabled]="loading()"
+          (pageChange)="goToPage($event)"
+          (pageSizeChange)="changePageSize($event)"
+        />
+      } @else if (!loading()) {
+        <p class="queues-page__empty" data-testid="queues-none">No queues to show.</p>
+      }
+    </section>
+  </div>
+</div>

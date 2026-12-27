@@ -1,0 +1,73 @@
+@if (!failed()) {
+  <section class="nc" [attr.aria-labelledby]="uid + '-title'" data-testid="nearby-candidates">
+    <h3 class="nc__title" [id]="uid + '-title'">
+      Nearby candidates
+      <app-hint title="Nearby candidates" guide="b7">
+        <strong>Question:</strong> who lives close to this job? <strong>Action:</strong> start with the nearest, and check whether they already applied. Distances are straight lines between ZIP centres, so they are always "about"; they are not driving distances. Candidates with no recognised home ZIP are left out of the list.
+      </app-hint>
+    </h3>
+
+    <div class="nc__chips" role="group" aria-label="Distance from the job's facility">
+      @for (r of radii; track r) {
+        <button type="button" class="nc__chip" [attr.aria-pressed]="radius() === r" [class.is-on]="radius() === r" (click)="pick(r)" [attr.data-radius]="r">{{ r }} mi</button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div role="status" aria-busy="true" aria-label="Loading nearby candidates">
+        <app-skeleton variant="block" height="4rem" />
+      </div>
+    } @else if (view(); as v) {
+      @if (v.originMessage) {
+        <p class="nc__note" data-testid="nc-origin">{{ v.originMessage }}</p>
+      } @else {
+        <p class="nc__sentence" aria-live="polite" data-testid="nc-sentence">{{ v.sentence }} @if (v.noLocation) { <span data-testid="nc-no-location">{{ v.noLocation }}</span> }</p>
+
+        @if (v.rows.length > 0) {
+          <table class="nc__table" data-testid="nc-table">
+            <caption class="nc__sr">Nearest candidates to the job's facility</caption>
+            <thead>
+              <tr><th scope="col">Candidate</th><th scope="col">Lives in</th><th scope="col">Distance</th><th scope="col">Notes</th></tr>
+            </thead>
+            <tbody>
+              @for (row of v.rows; track row.candidateId) {
+                <tr>
+                  <th scope="row"><a [routerLink]="['/candidates', row.candidateId]">{{ row.name }}</a></th>
+                  <td>{{ row.area || '—' }}</td>
+                  <td>{{ row.distance }}</td>
+                  <td>
+                    @if (row.isLocal) { <span class="nc__badge" data-testid="nc-local">Local</span> }
+                    @if (row.hasLiveApplication) { <span class="nc__badge" data-testid="nc-applied">Already applied</span> }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (v.truncated) {
+            <p class="nc__note" data-testid="nc-truncated">{{ v.truncated }}</p>
+          }
+        }
+
+        @if (facilityId()) {
+          <p class="nc__note"><a [routerLink]="['/candidates']" [queryParams]="listQuery()" data-testid="nc-see-all">See all on the candidate list</a></p>
+        }
+
+        @if (v.hasMap) {
+          <div class="nc__map" data-testid="nc-map">
+            <app-us-map
+              [map]="v.layout"
+              [mapLabel]="v.mapLabel"
+              emptyText="No nearby candidate has a state on file."
+              detailsLabel="Nearby candidates by state, as text"
+              [dots]="v.dots"
+              [rings]="v.rings"
+              [focus]="v.focus"
+              [showGridToggle]="false"
+            />
+            <p class="nc__note">The square is the facility; each circle is a candidate's ZIP centre, not an address. Dashed rings are the radius chips up to the one chosen.</p>
+          </div>
+        }
+      }
+    }
+  </section>
+}

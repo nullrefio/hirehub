@@ -1,0 +1,502 @@
+// Chunk 54b: the assignment timeline. Layout is in px because the SVG is drawn 1:1 (a day is a fixed number of pixels) and scrolls inside its own box; the page never scrolls sideways.
+$name-width: 168px;
+
+.tl {
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  &__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  &__input {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    max-width: 14rem;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 1px;
+    }
+  }
+
+  &__segmented {
+    display: inline-flex;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+    overflow: hidden;
+
+    button {
+      padding: 0.45rem 0.8rem;
+      border: 0;
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.9rem;
+      cursor: pointer;
+
+      & + button {
+        border-left: 1px solid var(--color-border-strong);
+      }
+
+      &[aria-pressed='true'] {
+        background: var(--color-accent);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  &__card {
+    display: block;
+    padding: 1.25rem;
+
+    &--stale {
+      opacity: 0.55;
+    }
+  }
+
+  &__summary {
+    margin: 0 0 0.5rem;
+    color: var(--color-text);
+    font-size: 0.95rem;
+  }
+
+  &__note,
+  &__empty {
+    margin: 0 0 0.75rem;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  &__empty {
+    padding: 1.5rem 0;
+    font-size: 0.95rem;
+  }
+
+  &__error {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    font-size: 0.9rem;
+  }
+
+  &__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  // ---- legend
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  &__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__swatch {
+    width: 1rem;
+    height: 0.75rem;
+    flex: none;
+  }
+
+  &__swatch-base {
+    fill: var(--color-text-muted);
+  }
+
+  &__swatch-tail {
+    fill: var(--color-text-muted);
+    opacity: 0.4;
+  }
+
+  // Chunk 67a: a Cancelled placement never ran, so its swatch and bar are outlines with a dashed border.
+  &__swatch-hollow {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 2;
+  }
+
+  &__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  &__swatch-plan {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 2;
+  }
+
+  // ---- the plot: a sticky name column beside an SVG that scrolls sideways
+
+  &__scroll {
+    display: flex;
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  &__names {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    flex: none;
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-border-strong);
+    box-sizing: content-box;
+  }
+
+  &__names-axis {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__name,
+  &__lane-name {
+    display: flex;
+    align-items: flex-start;
+    box-sizing: border-box;
+    padding: 0.55rem 0.6rem 0;
+    font-size: 0.88rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__name a {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__lane-name {
+    align-items: center;
+    padding-top: 0;
+    background: var(--color-bg-subtle);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-text-muted);
+  }
+
+  &__lane-count {
+    margin-left: 0.35rem;
+    font-weight: 400;
+  }
+
+  &__plot {
+    position: relative;
+    flex: none;
+  }
+
+  &__svg {
+    display: block;
+    font-family: inherit;
+  }
+
+  &__lane-band {
+    fill: var(--color-bg-subtle);
+  }
+
+  &__row-band {
+    fill: transparent;
+
+    &--odd {
+      fill: var(--color-bg-subtle);
+      opacity: 0.55;
+    }
+  }
+
+  &__grid {
+    stroke: var(--color-border);
+    stroke-width: 1;
+
+    &--month {
+      stroke: var(--color-border-strong);
+    }
+  }
+
+  &__axis {
+    stroke: var(--color-border-strong);
+  }
+
+  &__tick {
+    fill: var(--color-text-muted);
+    font-size: 10px;
+
+    &--month {
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--color-text);
+    }
+  }
+
+  // ---- bars
+
+  &__bar {
+    cursor: pointer;
+    outline: none;
+
+    &:focus-visible .tl__bar-ring,
+    &:hover .tl__bar-ring {
+      stroke: var(--color-accent);
+      stroke-width: 2;
+    }
+
+    &:focus-visible .tl__bar-ring {
+      stroke-width: 3;
+    }
+
+    &--scheduled .tl__bar-main {
+      stroke: var(--color-text);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+    }
+  }
+
+  &__bar-main {
+    stroke: rgba(0, 0, 0, 0.18);
+    stroke-width: 1;
+  }
+
+  // Chunk 67a: the hollow Cancelled bar: no fill, a 2px dashed border in the bar's colour, a label in text colour.
+  &__bar--hollow &__bar-main {
+    fill: none;
+    stroke-width: 2;
+    stroke-dasharray: 6 3;
+  }
+
+  &__bar--hollow &__bar-label {
+    fill: var(--color-text);
+    stroke: var(--color-surface);
+  }
+
+  &__bar-pattern {
+    pointer-events: none;
+  }
+
+  &__bar-tail {
+    opacity: 0.42;
+    stroke: var(--color-text-muted);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+  }
+
+  &__bar-plan {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    pointer-events: none;
+  }
+
+  &__bar-ring {
+    fill: none;
+    stroke: transparent;
+    pointer-events: none;
+  }
+
+  &__bar-label {
+    fill: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+    stroke: rgba(0, 0, 0, 0.55);
+    stroke-width: 3px;
+    paint-order: stroke;
+    stroke-linejoin: round;
+  }
+
+  &__bar-clip {
+    fill: #fff;
+    font-size: 9px;
+    pointer-events: none;
+  }
+
+  &__pattern {
+    stroke: rgba(255, 255, 255, 0.6);
+    fill: none;
+  }
+
+  &__pattern-fill {
+    fill: rgba(255, 255, 255, 0.7);
+  }
+
+  &__diamond {
+    fill: var(--color-danger);
+    stroke: #fff;
+    stroke-width: 1.5;
+    cursor: help;
+
+    &--expired {
+      stroke: #000;
+      stroke-width: 2;
+    }
+  }
+
+  &__job-start {
+    fill: #fff;
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    cursor: help;
+  }
+
+  &__handle {
+    fill: rgba(255, 255, 255, 0.35);
+    stroke: rgba(0, 0, 0, 0.55);
+    stroke-width: 1;
+    cursor: ew-resize;
+    touch-action: none;
+
+    &:hover {
+      fill: rgba(255, 255, 255, 0.7);
+    }
+  }
+
+  &__ghost {
+    fill: var(--color-accent);
+    opacity: 0.25;
+    stroke: var(--color-accent);
+    stroke-dasharray: 4 3;
+    pointer-events: none;
+  }
+
+  &__ghost-label {
+    fill: var(--color-text);
+    font-size: 11px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  &__today {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  &__today-label {
+    fill: var(--color-accent);
+    font-size: 11px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  &__tip {
+    position: absolute;
+    z-index: 3;
+    max-width: 18rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  &__tip-title {
+    font-weight: 700;
+  }
+
+  // ---- table view
+
+  &__table-wrap {
+    overflow-x: auto;
+  }
+
+  &__table {
+    min-width: 56rem;
+  }
+
+  &__table-name {
+    font-weight: 600;
+    text-align: left;
+  }
+
+  &__none {
+    color: var(--color-text-faint);
+  }
+
+  &__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+// Print: only the page content; the scroll box opens up so the whole chart (or table) is printed, and the colour-independent patterns and labels carry the meaning.
+@media print {
+  .tl__controls,
+  .tl__handle {
+    display: none;
+  }
+
+  .tl__scroll {
+    overflow: visible;
+  }
+
+  .tl__tip {
+    display: none;
+  }
+}

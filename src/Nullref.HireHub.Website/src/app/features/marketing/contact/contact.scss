@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 1.25rem;
+
+  @media (max-width: 800px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.contact__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  .mk-body {
+    margin-bottom: 1.25rem;
+    flex: 1;
+  }
+
+  &--lead {
+    grid-row: span 2;
+    justify-content: center;
+    padding: 2.5rem;
+    background:
+      radial-gradient(28rem 16rem at 100% 0%, var(--mk-hero-glow), transparent 70%),
+      var(--color-surface);
+    border-color: var(--color-border-strong);
+
+    .mk-h3 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      letter-spacing: -0.035em;
+    }
+
+    .mk-body {
+      flex: 0 0 auto;
+      max-width: 26rem;
+      font-size: 1.05rem;
+    }
+  }
+}

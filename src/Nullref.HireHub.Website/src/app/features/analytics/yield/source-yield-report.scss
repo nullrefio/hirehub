@@ -1,0 +1,156 @@
+// Chunk 55c: the Source yield tab. The controls, table and tooltip styles it shares with the flow tabs are in ../flow/flow-shared.scss.
+.yield-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.yield-view {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.flow-chip--on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+// The diagram needs width; the small table sits beside it on a wide screen and under it on a narrow one.
+.yield-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 1100px) {
+  .yield-layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: start;
+  }
+}
+
+.yield-diagram {
+  min-width: 0;
+}
+
+.yield-side {
+  min-width: 0;
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}
+
+.yield-withheld {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.yield-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.yield-summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.yield-badge {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.yield-how {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+
+  summary {
+    cursor: pointer;
+    color: var(--color-text);
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  ul {
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+  }
+}
+
+.yield-link {
+  margin: 1rem 0 0;
+
+  &__button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Chunk 69: the Cost per source card sits under the yield card.
+.roi-card {
+  margin-top: 1rem;
+
+  &__link {
+    align-self: center;
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    text-decoration: underline;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__months {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  &__uncharted {
+    margin: 0.5rem 0 1rem;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+
+    ul {
+      margin: 0.25rem 0 0;
+      padding-left: 1.25rem;
+    }
+  }
+
+  &__uncharted-title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}

@@ -1,0 +1,199 @@
+<app-card class="flow-card" data-testid="time-to-fill-report">
+  <div class="flow-controls" role="group" aria-label="Time to fill filters">
+    <div class="flow-field">
+      <label class="flow-label" for="ttf-from">From</label>
+      <input id="ttf-from" type="date" class="flow-input" [ngModel]="from()" (ngModelChange)="onFromChange($event)" />
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="ttf-to">To</label>
+      <input id="ttf-to" type="date" class="flow-input" [ngModel]="to()" (ngModelChange)="onToChange($event)" />
+    </div>
+    <div class="flow-presets" role="group" aria-label="Date range presets">
+      <button type="button" class="flow-chip" (click)="preset(90)">Last 90 days</button>
+      <button type="button" class="flow-chip" (click)="preset(180)">Last 180 days</button>
+      <button type="button" class="flow-chip" (click)="preset(maxDays)">Last {{ maxDays }} days</button>
+    </div>
+  </div>
+  @if (rangeError(); as message) {
+    <p class="flow-error" role="alert">{{ message }}</p>
+  }
+
+  <h3 class="flow-title">
+    How long does a hire take?
+    <app-hint title="Why this matters" guide="ins-ttf">
+      <strong>Question:</strong> how long does a hire take, and is it getting faster or slower? <strong>Action:</strong> spot a slow run or an outlier and open its ticket to see what held it up. A square is counted from the submittal to the client, a circle from the application. Fewer than 5 hires shows the count only.
+    </app-hint>
+  </h3>
+  <p class="flow-subtitle">
+    One dot per hire, placed on the day the candidate was hired. Open a dot to see its ticket. The line is the average of the last 10 hires and the band is one standard deviation either side of it; a hire far outside the usual spread is an outlier.
+  </p>
+  <div class="flow-export">
+    <app-export-csv-button path="/analytics/export" fileBase="time-to-fill-chart" subject="the time to fill table" [params]="exportParams()" [disabled]="!report() || !!rangeError()" />
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="ttf-error">{{ message }}</p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading time to fill chart">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="flow-n" data-testid="ttf-n">{{ r.hireCount }} {{ r.hireCount === 1 ? 'hire' : 'hires' }} in the range</p>
+
+    @if (r.isSuppressed) {
+      <p class="empty-state" data-testid="ttf-suppressed">
+        @if (r.hireCount === 0) {
+          Nobody was hired between these dates.
+        } @else {
+          Too few hires to chart: {{ r.hireCount }} {{ r.hireCount === 1 ? 'hire' : 'hires' }} in the range, and at least {{ r.minimumSampleSize }} are needed so that no dot or average points at a single person. Widen the date range.
+        }
+      </p>
+    } @else {
+      <label class="ttf-toggle" for="ttf-outliers">
+        <input id="ttf-outliers" type="checkbox" [checked]="showOutliers()" (change)="setShowOutliers($any($event.target).checked)" data-testid="ttf-outlier-toggle" />
+        Show outliers
+        <span class="ttf-toggle__count" data-testid="ttf-outlier-count">({{ r.outlierCount }} in this range)</span>
+      </label>
+
+      @if (chart(); as model) {
+        <p class="ttf-summary" data-testid="ttf-summary">{{ description() }}</p>
+        <div class="flow-frame" [class.flow-frame--stale]="loading()">
+          <svg
+            class="flow-svg"
+            [attr.viewBox]="'0 0 ' + width + ' ' + height"
+            role="group"
+            tabindex="0"
+            [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'"
+            data-testid="ttf-svg"
+            (pointermove)="onPointerMove($event)"
+            (pointerleave)="clearSelection()"
+            (keydown)="onKey($event)"
+            (blur)="clearSelection()"
+          >
+            <title [attr.id]="uid + '-title'">Days from application to hire for each hire</title>
+            <desc [attr.id]="uid + '-desc'">{{ description() }} Use the left and right arrow keys to read each hire and Enter to open its ticket.</desc>
+            <defs>
+              <pattern [attr.id]="bandId()" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="6" class="ttf-hatch" stroke-width="1.5" />
+              </pattern>
+            </defs>
+
+            @for (t of yTicks(); track t.label) {
+              <line class="flow-grid" [attr.x1]="margin.left" [attr.x2]="right" [attr.y1]="t.y" [attr.y2]="t.y" aria-hidden="true" />
+              <text class="flow-tick" [attr.x]="margin.left - 6" [attr.y]="t.y + 4" text-anchor="end" aria-hidden="true">{{ t.label }}</text>
+            }
+            @for (t of xTicks(); track t.x) {
+              <text class="flow-tick" [attr.x]="t.x" [attr.y]="height - 8" [attr.text-anchor]="t.anchor" aria-hidden="true">{{ t.label }}</text>
+            }
+            <text class="flow-tick" [attr.x]="margin.left - 6" [attr.y]="margin.top - 2" text-anchor="end" aria-hidden="true">days</text>
+
+            @if (model.bandPath) {
+              <path class="ttf-band" [attr.d]="model.bandPath" [attr.fill]="'url(#' + bandId() + ')'" data-testid="ttf-band" aria-hidden="true" />
+              <path class="ttf-line" [attr.d]="model.rollingPath" data-testid="ttf-rolling-line" aria-hidden="true" />
+            }
+
+            @for (p of model.points; track p.ticketId) {
+              @if (p.basis === 'Submitted') {
+                <rect
+                  class="ttf-dot ttf-dot--submitted"
+                  [class.ttf-dot--outlier]="p.isOutlier"
+                  [class.ttf-dot--selected]="selectedIndex() === $index"
+                  [attr.x]="p.x - markerSize"
+                  [attr.y]="p.y - markerSize"
+                  [attr.width]="markerSize * 2"
+                  [attr.height]="markerSize * 2"
+                  data-testid="ttf-dot"
+                  [attr.data-basis]="p.basis"
+                  (click)="open(p.ticketId)"
+                />
+              } @else {
+                <circle
+                  class="ttf-dot"
+                  [class.ttf-dot--outlier]="p.isOutlier"
+                  [class.ttf-dot--selected]="selectedIndex() === $index"
+                  [attr.cx]="p.x"
+                  [attr.cy]="p.y"
+                  [attr.r]="markerSize"
+                  data-testid="ttf-dot"
+                  [attr.data-basis]="p.basis"
+                  (click)="open(p.ticketId)"
+                />
+              }
+            }
+          </svg>
+
+          <ul class="flow-legend" aria-label="Chart key" data-testid="ttf-legend">
+            <li class="flow-legend__item"><span class="legend-shape legend-shape--circle" aria-hidden="true"></span> Counted from the application</li>
+            @if (model.submittedCount > 0) {
+              <li class="flow-legend__item"><span class="legend-shape legend-shape--square" aria-hidden="true"></span> Counted from the submittal to the client</li>
+            }
+            @if (hasOutliers() && showOutliers()) {
+              <li class="flow-legend__item"><span class="legend-shape legend-shape--ring" aria-hidden="true"></span> Outlier (hollow ring)</li>
+            }
+            <li class="flow-legend__item"><span class="flow-key flow-key--line flow-key--rolling" aria-hidden="true"></span> Average of the last {{ model.window }} hires (solid line)</li>
+            <li class="flow-legend__item"><span class="legend-shape legend-shape--band" aria-hidden="true"></span> One standard deviation either side (hatched band)</li>
+          </ul>
+          @if (!model.bandPath) {
+            <p class="flow-n" data-testid="ttf-rolling-note">The line and the band start once {{ model.window }} hires are on show.</p>
+          }
+
+          <p class="ttf-selected" role="status" aria-live="polite" data-testid="ttf-selected">
+            @if (selected(); as s) {
+              {{ s.text }}
+              <a [routerLink]="['/tickets', s.point.ticketId]">Open ticket</a>
+            } @else {
+              Point at a dot, or use the arrow keys, to read a hire. Click it, or press Enter, to open the ticket.
+            }
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="flow-chip flow-table-toggle"
+          [attr.aria-expanded]="showTable()"
+          aria-controls="ttf-table-region"
+          (click)="showTable.set(!showTable())"
+          data-testid="ttf-table-toggle"
+        >
+          {{ showTable() ? 'Hide data table' : 'Show data table' }}
+        </button>
+        @if (showTable()) {
+          <div id="ttf-table-region" class="flow-table-wrap" tabindex="0" role="region" aria-label="Time to fill data table">
+            <table class="report-table flow-table" data-testid="ttf-table">
+              <caption class="visually-hidden">Hires in the range and the days each took</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Hired</th>
+                  <th scope="col" class="text-right">Days</th>
+                  <th scope="col">Counted from</th>
+                  <th scope="col" class="text-right">Rolling average</th>
+                  <th scope="col" class="text-right">Standard deviation</th>
+                  <th scope="col">Outlier</th>
+                  <th scope="col">Ticket</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.ticketId) {
+                  <tr>
+                    <th scope="row">{{ dayLabel(row.hireDate) }}</th>
+                    <td class="text-right font-mono">{{ row.days.toFixed(1) }}</td>
+                    <td>{{ row.basis }}</td>
+                    <td class="text-right font-mono">{{ row.rolling === null ? '—' : row.rolling.toFixed(1) }}</td>
+                    <td class="text-right font-mono">{{ row.sd === null ? '—' : row.sd.toFixed(1) }}</td>
+                    <td>{{ row.outlier ? 'Yes' : 'No' }}</td>
+                    <td><a [routerLink]="['/tickets', row.ticketId]">Open ticket</a></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <p class="flow-n">
+          An outlier is a hire more than 1.5 times the interquartile range beyond the middle half of the hires in this range. The hatched band and the line use the hires on show only.
+        </p>
+      } @else {
+        <p class="empty-state" data-testid="ttf-all-hidden">Every hire in this range is an outlier and hidden. Switch outliers back on to see them.</p>
+      }
+    }
+  }
+</app-card>

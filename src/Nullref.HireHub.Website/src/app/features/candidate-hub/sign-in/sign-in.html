@@ -1,0 +1,51 @@
+<div class="hub-page" [style.--color-primary]="company()?.primaryColorHex || null">
+  <header class="hub-page__brand">
+    @if (company(); as co) {
+      @if (co.logoUrl) {
+        <img class="hub-page__logo" [src]="co.logoUrl" [alt]="co.name + ' logo'" />
+      }
+      <p class="hub-page__company">{{ co.name }}</p>
+    }
+  </header>
+
+  <app-card>
+    @if (sent()) {
+      <div class="hub-page__confirmation" role="status">
+        <h1 class="hub-page__title">Check your email</h1>
+        <p class="hub-page__text">
+          If that email has an application with us, we've sent a sign-in link that expires in 15
+          minutes.
+        </p>
+        <p class="hub-page__hint">
+          Nothing arrived? Check your spam folder, or
+          <button type="button" class="hub-page__linkbtn" (click)="reset()">try again</button>.
+        </p>
+      </div>
+    } @else {
+      <h1 class="hub-page__title">Check my applications</h1>
+      <p class="hub-page__text">
+        Enter the email you applied with and we'll send you a link to sign in. No password needed.
+      </p>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <app-form-field
+          label="Email"
+          [error]="form.controls.email.touched && form.controls.email.invalid ? 'Enter a valid email address' : null"
+        >
+          <input type="email" formControlName="email" autocomplete="email" />
+        </app-form-field>
+
+        @if (errorMessage(); as message) {
+          <p class="hub-page__error" role="alert">{{ message }}</p>
+        }
+
+        <app-button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Sending…' : 'Email me a sign-in link' }}
+        </app-button>
+      </form>
+    }
+  </app-card>
+
+  <p class="hub-page__footer">
+    <a [routerLink]="['/careers', tenantSlug]">&larr; View open positions</a>
+  </p>
+</div>

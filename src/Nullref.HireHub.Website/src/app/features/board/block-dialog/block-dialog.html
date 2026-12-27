@@ -1,0 +1,24 @@
+<app-modal title="Mark as blocked" [subtitle]="candidateName" size="sm" (closed)="cancelled.emit()">
+  <form (submit)="submit($event)" novalidate>
+    <app-form-field
+      label="Reason"
+      hint="What is the card waiting on? It shows on the card and in the daily digest."
+      [error]="error()"
+    >
+      <textarea
+        class="block-dialog__reason"
+        rows="3"
+        [attr.maxlength]="max"
+        [value]="reason()"
+        (input)="onInput($event)"
+        (blur)="touched.set(true)"
+        aria-label="Reason the card is blocked"
+      ></textarea>
+    </app-form-field>
+    <p class="block-dialog__count" [class.is-over]="reason().length >= max">{{ reason().length }} / {{ max }}</p>
+    <div class="modal-actions">
+      <app-button variant="ghost" type="button" (clicked)="cancelled.emit()">Cancel</app-button>
+      <app-button type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Mark as blocked' }}</app-button>
+    </div>
+  </form>
+</app-modal>

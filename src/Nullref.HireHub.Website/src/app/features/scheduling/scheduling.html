@@ -1,0 +1,121 @@
+<div class="scheduling-page">
+  @if (loading()) {
+    <div class="scheduling-skeleton" role="status" aria-busy="true" aria-label="Loading available interview times">
+      <div class="scheduling-skeleton__header">
+        <app-skeleton width="30%" height="0.8rem" />
+        <app-skeleton width="70%" height="1.75rem" />
+        <app-skeleton width="45%" />
+      </div>
+      <app-card class="scheduling-card">
+        <div class="scheduling-skeleton__slots">
+          <app-skeleton width="9rem" height="1.1rem" />
+          @for (i of [0, 1, 2]; track i) {
+            <div class="scheduling-skeleton__slot">
+              <app-skeleton variant="circle" width="1.1rem" height="1.1rem" />
+              <div class="scheduling-skeleton__slot-text">
+                <app-skeleton width="60%" height="1rem" />
+                <app-skeleton width="35%" />
+              </div>
+            </div>
+          }
+          <div class="scheduling-skeleton__footer">
+            <app-skeleton width="10rem" height="2.5rem" />
+          </div>
+        </div>
+      </app-card>
+    </div>
+  } @else if (invalid()) {
+    <app-card class="scheduling-status-card">
+      <div class="scheduling-status-card__icon">&#9888;</div>
+      <h1 class="scheduling-status-card__title">Link No Longer Valid</h1>
+      <p class="scheduling-status-card__message">
+        This self-scheduling invitation link is invalid, expired, or an interview slot has already been selected.
+      </p>
+      <a class="scheduling-btn" [routerLink]="['/careers', tenantSlug]">View Careers Page</a>
+    </app-card>
+  } @else if (confirmation(); as conf) {
+    <app-card class="scheduling-status-card">
+      <div class="scheduling-status-card__icon scheduling-status-card__icon--success">&#10003;</div>
+      <h1 class="scheduling-status-card__title">Interview Confirmed!</h1>
+      <p class="scheduling-status-card__message">
+        Your interview with <strong>{{ offer()?.companyName }}</strong> for
+        <strong>{{ offer()?.jobTitle }}</strong> has been scheduled.
+      </p>
+
+      <div class="scheduled-time-box">
+        <div class="scheduled-time-box__date">
+          {{ conf.scheduledStart | date: 'fullDate' }}
+        </div>
+        <div class="scheduled-time-box__time">
+          {{ conf.scheduledStart | date: 'shortTime' }} &ndash; {{ conf.scheduledEnd | date: 'shortTime' }}
+        </div>
+        @if (conf.location) {
+          <div class="scheduled-time-box__location">
+            &#128205; {{ conf.location }}
+          </div>
+        }
+      </div>
+
+      <p class="scheduling-status-card__subhint">
+        Please save these details for your records — a calendar invitation will not be sent automatically.
+      </p>
+    </app-card>
+  } @else if (offer(); as off) {
+    <header class="scheduling-header">
+      <span class="scheduling-header__subtitle">{{ off.companyName }}</span>
+      <h1 class="scheduling-header__title">Schedule Your Interview</h1>
+      <p class="scheduling-header__job">Position: <strong>{{ off.jobTitle }}</strong></p>
+      <p class="scheduling-header__expiry">
+        Please select a time by <strong>{{ off.expiresAt | date: 'medium' }}</strong>
+      </p>
+    </header>
+
+    <app-card class="scheduling-card">
+      <h2 class="scheduling-card__heading">Available Times</h2>
+
+      <div class="slots-list">
+        @for (opt of off.options; track opt.id) {
+          <div
+            class="slot-item"
+            [class.slot-item--selected]="selectedOptionId() === opt.id"
+            role="radio"
+            tabindex="0"
+            [attr.aria-checked]="selectedOptionId() === opt.id"
+            (click)="selectOption(opt.id)"
+            (keydown.enter)="selectOption(opt.id)"
+            (keydown.space)="selectOption(opt.id)"
+          >
+            <input
+              type="radio"
+              name="interviewSlot"
+              class="slot-item__radio"
+              [checked]="selectedOptionId() === opt.id"
+            />
+            <div class="slot-item__content">
+              <span class="slot-item__date">
+                {{ opt.start | date: 'EEEE, MMMM d, y' }}
+              </span>
+              <span class="slot-item__time">
+                {{ opt.start | date: 'shortTime' }} &ndash; {{ opt.end | date: 'shortTime' }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (error(); as err) {
+        <p class="scheduling-error">{{ err }}</p>
+      }
+
+      <footer class="scheduling-footer">
+        <app-button
+          variant="primary"
+          [disabled]="!selectedOptionId() || submitting()"
+          (clicked)="onConfirm()"
+        >
+          {{ submitting() ? 'Confirming…' : 'Confirm Selected Time' }}
+        </app-button>
+      </footer>
+    </app-card>
+  }
+</div>

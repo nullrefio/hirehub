@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+.demo-stage {
+  background:
+    radial-gradient(45rem 20rem at 85% 0%, var(--mk-hero-glow), transparent 70%),
+    radial-gradient(var(--mk-dot) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--color-bg-elevated);
+}

@@ -1,0 +1,24 @@
+<div class="page messages-page">
+  <header class="page-header">
+    <div class="page-header__title">
+      <h1>Messages</h1>
+      <p class="page-header__subtitle">Conversations with candidates about their applications.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="messages" />
+    </div>
+  </header>
+
+  <app-messaging-inbox
+    [adapter]="adapter"
+    [conversationId]="conversationId()"
+    [basePath]="basePath"
+    [peerLink]="peerLink"
+    [ticketLink]="ticketLink"
+    emptyTitle="No conversations yet"
+    emptyBody="Open a candidate's card on the board and use its Messages tab to start a conversation. Replies from candidates will show up here."
+    (unreadChanged)="onUnreadChanged()"
+  >
+    <app-button messaging-empty-action (clicked)="goToBoard()">Go to the board</app-button>
+  </app-messaging-inbox>
+</div>

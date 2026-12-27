@@ -1,0 +1,157 @@
+<main class="wallboard" aria-labelledby="wallboard-title">
+  <header class="wallboard__top">
+    <h1 id="wallboard-title" class="wallboard__title">Wallboard</h1>
+    <p class="wallboard__status" data-testid="wallboard-status" role="status">{{ status() }}</p>
+    <div class="wallboard__tools">
+      <button type="button" class="wallboard__btn" data-testid="wallboard-previous" (click)="previous()">Previous screen</button>
+      <button type="button" class="wallboard__btn" data-testid="wallboard-pause" [attr.aria-pressed]="paused()" (click)="togglePause()">{{ paused() ? 'Resume rotation' : 'Pause rotation' }}</button>
+      <button type="button" class="wallboard__btn" data-testid="wallboard-next" (click)="next()">Next screen</button>
+      <button type="button" class="wallboard__btn" data-testid="wallboard-fullscreen" (click)="fullScreen()">Full screen</button>
+      @if (!kiosk) {
+        <a class="wallboard__btn" routerLink="/desk" data-testid="wallboard-exit">Back to My Desk</a>
+      }
+    </div>
+  </header>
+
+  @if (model(); as m) {
+    <section class="wallboard__totals" aria-label="This week so far" data-testid="wallboard-totals">
+      @for (t of totals(); track t.metric) {
+        <div class="wallboard__total" [attr.data-testid]="'wallboard-total-' + t.metric">
+          <span class="wallboard__total-value">{{ t.value }}</span>
+          <span class="wallboard__total-label">{{ t.label }} this week</span>
+        </div>
+      }
+      <div class="wallboard__total" data-testid="wallboard-total-today">
+        <span class="wallboard__total-value">{{ m.submittalsToday }}</span>
+        <span class="wallboard__total-label">Submittals today</span>
+      </div>
+    </section>
+
+    <section class="wallboard__screen" [attr.aria-label]="caption()" data-testid="wallboard-screen">
+      <h2 class="wallboard__screen-title">{{ title() }}</h2>
+      <p class="wallboard__caption" data-testid="wallboard-caption">{{ caption() }}. {{ rotationText() }}.</p>
+
+      @switch (screen()) {
+        @case ('leaderboard') {
+          @if (leaders().length === 0) {
+            <p class="wallboard__empty">{{ empty() }}</p>
+          } @else {
+            <table class="wallboard__table" data-testid="wallboard-leaderboard">
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Recruiter</th>
+                  <th scope="col">Starts</th>
+                  <th scope="col">Submittals</th>
+                  <th scope="col">Interviews</th>
+                  <th scope="col">Offers</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of leaders(); track l.name) {
+                  <tr>
+                    <td>{{ l.rank }}</td>
+                    <th scope="row">{{ l.name }}</th>
+                    <td>{{ l.starts }}</td>
+                    <td>{{ l.submittals }}</td>
+                    <td>{{ l.interviews }}</td>
+                    <td>{{ l.offers }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+        @case ('starts') {
+          @if (starts().length === 0) {
+            <p class="wallboard__empty">{{ empty() }}</p>
+          } @else {
+            <ul class="wallboard__list" data-testid="wallboard-starts">
+              @for (s of starts(); track $index) {
+                <li><span class="wallboard__when">{{ s.when }}</span> {{ s.line }}</li>
+              }
+            </ul>
+          }
+        }
+        @case ('submittals') {
+          @if (submittals().length === 0) {
+            <p class="wallboard__empty">{{ empty() }}</p>
+          } @else {
+            <ul class="wallboard__list" data-testid="wallboard-submittals">
+              @for (s of submittals(); track $index) {
+                <li><span class="wallboard__when">{{ s.when }}</span> {{ s.line }}</li>
+              }
+            </ul>
+          }
+        }
+        @case ('queues') {
+          @if (queues().length === 0) {
+            <p class="wallboard__empty">{{ empty() }}</p>
+          } @else {
+            <ul class="wallboard__queues" data-testid="wallboard-queues">
+              @for (q of queues(); track q.label) {
+                <li class="wallboard__queue">
+                  <span class="wallboard__total-value">{{ q.count }}</span>
+                  <span class="wallboard__total-label">{{ q.label }}</span>
+                </li>
+              }
+            </ul>
+          }
+        }
+        @case ('map') {
+          <div class="wallboard__map" data-testid="wallboard-map">
+            <p class="visually-hidden">{{ mapSpoken() }}</p>
+            <ul class="wallboard__queues wallboard__map-numbers" data-testid="wallboard-map-numbers">
+              @for (h of mapHeadlines(); track h.key) {
+                <li class="wallboard__queue" [attr.data-testid]="'wallboard-map-number-' + h.key">
+                  <span class="wallboard__total-value">{{ h.value }}</span>
+                  <span class="wallboard__total-label">{{ h.label }}</span>
+                </li>
+              }
+            </ul>
+            <div class="wallboard__map-body">
+              <div class="wallboard__map-figure">
+                @if (mapLayout(); as layout) {
+                  <app-us-map [map]="layout" [dots]="mapDots()" [showGridToggle]="false" mapLabel="Clinicians on assignment by facility" emptyText="Nobody is on assignment at a facility with a state." detailsLabel="Clinicians on assignment by state, as text" />
+                }
+                <app-placement-legend class="pl--large" />
+              </div>
+              <div class="wallboard__map-text">
+                @if (mapLines().length === 0) {
+                  <p class="wallboard__empty" data-testid="wallboard-map-empty">{{ empty() }}</p>
+                } @else {
+                  <ul class="wallboard__list wallboard__map-lines" data-testid="wallboard-map-lines">
+                    @for (line of mapLines(); track $index) {
+                      <li>{{ line }}</li>
+                    }
+                  </ul>
+                }
+                @if (mapUnmapped(); as text) {
+                  <p class="wallboard__map-unmapped" data-testid="wallboard-map-unmapped">{{ text }}</p>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      }
+
+      <nav class="wallboard__dots" aria-label="Screens">
+        @for (s of screens; track s; let i = $index) {
+          <button type="button" class="wallboard__dot" [class.wallboard__dot--on]="i === index()" [attr.aria-current]="i === index() ? 'true' : null" (click)="show(i)">
+            {{ titleOf(i) }}
+          </button>
+        }
+      </nav>
+    </section>
+
+    @if (!m.showsNames) {
+      <p class="wallboard__note" data-testid="wallboard-names-note">Candidate names are not shown on this screen.</p>
+    }
+  } @else if (revoked()) {
+    <p class="wallboard__empty" role="alert" data-testid="wallboard-revoked">This wallboard link is not valid any more. Ask an administrator for a new kiosk link (Admin, Company).</p>
+  } @else if (failed()) {
+    <p class="wallboard__empty" role="alert" data-testid="wallboard-error">The wallboard could not load. It will try again in a minute.</p>
+  } @else {
+    <p class="wallboard__empty" aria-busy="true">Loading the wallboard</p>
+  }
+</main>

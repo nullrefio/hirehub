@@ -1,0 +1,61 @@
+<div
+  class="careers-page"
+  [style.--color-primary]="company()?.primaryColorHex || null"
+>
+  <a class="careers-page__back" [routerLink]="['/careers', tenantSlug]">&larr; All positions</a>
+  <a class="careers-page__my-link" [routerLink]="['/careers', tenantSlug, 'my']">Check my applications</a>
+
+  @if (loading()) {
+    <app-card>
+      <div class="careers-page__skeleton" role="status" aria-busy="true" aria-label="Loading position">
+        <app-skeleton width="60%" height="1.75rem" />
+        <app-skeleton width="45%" />
+        <app-skeleton width="100%" />
+        <app-skeleton width="95%" />
+        <app-skeleton width="80%" />
+        <app-skeleton width="9rem" height="2.75rem" />
+      </div>
+    </app-card>
+  } @else if (notFound()) {
+    <p class="careers-page__status">This position could not be found.</p>
+  } @else if (job(); as j) {
+    <app-card>
+      <h1 class="careers-page__job-title">{{ j.title }}</h1>
+      <p class="careers-page__job-meta">
+        @if (j.location) {
+          <span>{{ j.location }}</span>
+        }
+        @if (j.postedAt) {
+          <span>Posted {{ j.postedAt | date: 'mediumDate' }}</span>
+        }
+        @if (formatCompensation(j); as compensation) {
+          <span>{{ compensation }}</span>
+        }
+      </p>
+      @if (j.description) {
+        <p class="careers-page__job-description">{{ j.description }}</p>
+      }
+
+      <div class="careers-page__apply-cta">
+        @if (j.externalUrl; as externalUrl) {
+          <a
+            class="careers-page__apply-btn"
+            [href]="externalUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Apply on {{ j.externalSourceLabel || 'the source site' }} &rarr;
+          </a>
+        } @else {
+          <a
+            class="careers-page__apply-btn"
+            [routerLink]="['/careers', tenantSlug, 'jobs', j.id, 'apply']"
+            [queryParams]="applyQueryParams"
+          >
+            Apply for this Position &rarr;
+          </a>
+        }
+      </div>
+    </app-card>
+  }
+</div>

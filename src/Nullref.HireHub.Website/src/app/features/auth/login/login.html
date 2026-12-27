@@ -1,0 +1,41 @@
+<div class="login-page">
+  <h1 class="login-page__sr-only">Sign in to HireHub</h1>
+  <div class="login-page__stack">
+    <div class="login-page__brand" aria-hidden="true">
+      <app-brand-mark [size]="44" />
+      <span class="login-page__brand-name">HireHub</span>
+    </div>
+    <app-card>
+      <span class="login-page__eyebrow mk-eyebrow" aria-hidden="true">Sign in</span>
+      <h2 class="login-page__title">Sign in to HireHub</h2>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <app-form-field label="Email">
+          <input type="email" formControlName="email" autocomplete="username" />
+        </app-form-field>
+        <app-form-field label="Password">
+          <input type="password" formControlName="password" autocomplete="current-password" />
+        </app-form-field>
+
+        @if (errorMessage()) {
+          <p class="login-page__error">{{ errorMessage() }}</p>
+        }
+
+        <app-button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Signing in…' : 'Sign in' }}
+        </app-button>
+      </form>
+      <p class="login-page__footer">
+        New to HireHub? <a routerLink="/create-tenant">Create a workspace</a>
+      </p>
+      @if (demoAvailable()) {
+        <div class="login-page__demo" data-testid="demo-link">
+          <span class="login-page__demo-eyebrow">Just looking?</span>
+          <a class="login-page__demo-link" routerLink="/demo">
+            Try the live demo
+            <span class="login-page__demo-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      }
+    </app-card>
+  </div>
+</div>

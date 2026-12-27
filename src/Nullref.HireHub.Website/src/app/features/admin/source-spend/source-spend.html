@@ -1,0 +1,87 @@
+<div class="page source-spend-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Source Spend</h1>
+      <p class="page-header__subtitle">What you paid each job board or source, month by month.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="source-spend" />
+    </div>
+  </div>
+
+  @if (blocked; as message) {
+    <p class="source-spend-page__blocked" role="alert" data-testid="spend-blocked">{{ message }}</p>
+  } @else {
+    <div class="source-spend-page__controls" role="group" aria-label="Spend months and currency">
+      <app-button variant="ghost" type="button" (clicked)="move(-1)" data-testid="spend-prev">Previous 6 months</app-button>
+      <span class="source-spend-page__range" aria-live="polite" data-testid="spend-range">{{ rangeLabel() }}</span>
+      <app-button variant="ghost" type="button" (clicked)="move(1)" data-testid="spend-next">Next 6 months</app-button>
+      <label class="source-spend-page__field">
+        <span>Currency for new amounts</span>
+        <select [value]="currency()" (change)="onCurrency($event)" data-testid="spend-currency">
+          @for (code of currencies; track code) {
+            <option [value]="code" [selected]="code === currency()">{{ code }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <form class="source-spend-page__add" (submit)="$event.preventDefault(); addSource()">
+      <label class="source-spend-page__field">
+        <span>Add a source</span>
+        <input type="text" list="spend-known-sources" [attr.maxlength]="maxName" [value]="addText()" (input)="onAddInput($event)" placeholder="For example Indeed Sponsored" data-testid="spend-add-input" />
+      </label>
+      <datalist id="spend-known-sources">
+        @for (name of knownNames(); track name) {
+          <option [value]="name"></option>
+        }
+      </datalist>
+      <app-button type="submit" variant="ghost" data-testid="spend-add">Add</app-button>
+      @if (addError(); as problem) {
+        <p class="source-spend-page__error" role="alert" data-testid="spend-add-error">{{ problem }}</p>
+      }
+    </form>
+
+    @if (error(); as message) {
+      <p class="source-spend-page__error" role="alert" data-testid="spend-error">
+        {{ message }}
+        <button type="button" class="source-spend-page__link" (click)="load()">Try again</button>
+      </p>
+    } @else if (loading() && rows().length === 0) {
+      <app-skeleton-table [rows]="5" [columns]="8" label="Loading source spend" />
+    } @else {
+      <p class="source-spend-page__hint">Type an amount and press Enter to save it. Clear a cell to remove it. Press Enter on a source name to add notes. Amounts are in the cell's own currency.</p>
+      <app-data-grid
+        caption="Monthly spend by source"
+        emptyText="No sources yet. Add one above, or create an integration client under Admin, Integrations."
+        [columns]="columns()"
+        [rows]="rows()"
+        [rowId]="rowId"
+        [loading]="loading()"
+        (cellEdit)="onCellEdit($event)"
+        (rowActivate)="openNotes($event)"
+      />
+    }
+  }
+
+  @if (notesFor(); as row) {
+    <app-modal [title]="'Notes for ' + row.name" size="md" (closed)="closeNotes()">
+      @if (notesMonths().length === 0) {
+        <p data-testid="spend-notes-empty">{{ row.name }} has no spend in these months yet. Enter an amount first, then add a note.</p>
+      } @else {
+        <ul class="source-spend-page__notes" data-testid="spend-notes">
+          @for (month of notesMonths(); track month) {
+            <li>
+              <label [for]="'spend-note-' + month">{{ monthLabel(month) }}: {{ spendText(row.cells[month].amount, row.cells[month].currency) }}</label>
+              <input [id]="'spend-note-' + month" type="text" maxlength="500" [value]="noteDraft(month)" (input)="onNoteInput(month, $event)" (keydown.enter)="saveNote(month)" [attr.data-testid]="'spend-note-' + month" />
+              <app-button type="button" variant="ghost" [disabled]="savingNote()" (clicked)="saveNote(month)" [attr.data-testid]="'spend-note-save-' + month">Save note</app-button>
+            </li>
+          }
+        </ul>
+      }
+      <div class="modal-actions">
+        <app-button type="button" (clicked)="closeNotes()">Close</app-button>
+      </div>
+    </app-modal>
+  }
+</div>

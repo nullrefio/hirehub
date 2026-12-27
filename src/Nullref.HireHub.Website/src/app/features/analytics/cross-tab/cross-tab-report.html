@@ -1,0 +1,126 @@
+<app-card class="flow-card" data-testid="cross-tab-report">
+  <div class="xt-heading">
+    <div>
+      <h3 class="flow-title">
+        How do two things split my applications?
+        <app-hint title="Why this matters" guide="ins-crosstab">
+          <strong>Question:</strong> where do my applications pile up, and where are they missing? <strong>Action:</strong> pick two things (specialty and state, recruiter and stage) and look for the dark cells and the empty ones, then source where it is thin or help the recruiter whose candidates sit in one stage. A count under 5 prints "&lt;5" so a few people cannot be picked out.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">
+        Applications that arrived in the last {{ range() }} days, counted by {{ rowLabel().toLowerCase() }} (rows) and {{ columnLabel().toLowerCase() }} (columns). A darker cell has more applications, and the number is printed in every cell.
+      </p>
+      <div class="flow-export">
+        <app-export-csv-button path="/analytics/export" fileBase="cross-tab" subject="the cross-tab table" [params]="exportParams()" [disabled]="!report() || !!report()?.isSuppressed" />
+      </div>
+    </div>
+    <div class="xt-toggle" role="group" aria-label="Show as">
+      <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')" data-testid="xt-view-grid">Grid</button>
+      <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'table'" [attr.aria-pressed]="view() === 'table'" (click)="setView('table')" data-testid="xt-view-table">Table</button>
+    </div>
+  </div>
+
+  <div class="xt-controls" role="group" aria-label="Cross-tab choices">
+    <div class="xt-toggle" role="group" aria-label="Presets" data-testid="xt-presets">
+      @for (p of presets; track p.id) {
+        <button type="button" class="flow-chip" [class.flow-chip--on]="activePreset()?.id === p.id" [attr.aria-pressed]="activePreset()?.id === p.id" (click)="choosePreset(p.id)" [attr.data-testid]="'xt-preset-' + p.id">{{ p.label }}</button>
+      }
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="xt-rows">Rows</label>
+      <select id="xt-rows" class="flow-input" [value]="rowDimension()" (change)="chooseDimension('rows', $any($event.target).value)" data-testid="xt-rows">
+        @for (d of dimensions; track d.id) {
+          <option [value]="d.id" [selected]="d.id === rowDimension()">{{ d.label }}</option>
+        }
+      </select>
+    </div>
+    <button type="button" class="flow-chip" (click)="swap()" aria-label="Swap rows and columns" data-testid="xt-swap">⇄ Swap</button>
+    <div class="flow-field">
+      <label class="flow-label" for="xt-columns">Columns</label>
+      <select id="xt-columns" class="flow-input" [value]="columnDimension()" (change)="chooseDimension('columns', $any($event.target).value)" data-testid="xt-columns">
+        @for (d of dimensions; track d.id) {
+          <option [value]="d.id" [selected]="d.id === columnDimension()">{{ d.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="xt-toggle" role="group" aria-label="Date range" data-testid="xt-ranges">
+      @for (days of ranges; track days) {
+        <button type="button" class="flow-chip" [class.flow-chip--on]="range() === days" [attr.aria-pressed]="range() === days" (click)="setRange(days)" [attr.data-testid]="'xt-range-' + days">Last {{ days }} days</button>
+      }
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="xt-error">{{ message }}</p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading cross-tab">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="xt-summary" data-testid="xt-summary">{{ summary() }}</p>
+    @if (r.ticketCount === 0) {
+      <p class="empty-state" data-testid="xt-empty">Nothing to show. Try the longer range.</p>
+    } @else if (r.isSuppressed) {
+      <p class="empty-state" data-testid="xt-suppressed">Only {{ r.ticketCount }} {{ r.ticketCount === 1 ? 'application' : 'applications' }} in this range, which is fewer than {{ r.minimumSampleSize }}. Try the longer range.</p>
+    } @else {
+      <div class="flow-frame" [class.flow-frame--stale]="loading()">
+        @if (view() === 'grid') {
+          @if (grid(); as input) {
+            <app-heat-grid [grid]="input" [rowHeading]="rowLabel()" [gridLabel]="'Applications by ' + rowLabel().toLowerCase() + ' and ' + columnLabel().toLowerCase()" totalHeading="Total" [interactive]="false" />
+          }
+          <p class="xt-hint">Use the arrow keys to move between cells; a screen reader reads each cell with its row and column.</p>
+        } @else {
+          @if (table(); as t) {
+            <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Cross-tab data table">
+              <table class="report-table flow-table" data-testid="xt-table">
+                <caption class="visually-hidden">Applications by {{ rowLabel().toLowerCase() }} and {{ columnLabel().toLowerCase() }}, with totals</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t.rowHeading }}</th>
+                    @for (c of t.columns; track c.key) {
+                      <th scope="col" class="text-right" [class.xt-catchall]="c.catchAll">{{ c.name }}</th>
+                    }
+                    <th scope="col" class="text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of t.rows; track row.key) {
+                    <tr>
+                      <th scope="row" [class.xt-catchall]="row.catchAll">{{ row.name }}</th>
+                      @for (cell of row.cells; track $index) {
+                        <td class="text-right font-mono">{{ cell }}</td>
+                      }
+                      <td class="text-right font-mono">{{ row.total }}</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    @for (c of t.columns; track c.key) {
+                      <td class="text-right font-mono">{{ c.total }}</td>
+                    }
+                    <td class="text-right font-mono">{{ t.grandTotal }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          }
+        }
+      </div>
+
+      @for (note of notes(); track note) {
+        <p class="xt-note" data-testid="xt-note">{{ note }}</p>
+      }
+    }
+
+    <details class="xt-how">
+      <summary>How the applications are counted</summary>
+      <p>
+        An application counts on the day it arrived (the day its ticket was created). It is placed by what is true of it and its job now: the job's specialty, the US state at the end of the job's location ("Unknown state" when there is none),
+        the job's facility and the facility's client, the recruiter the ticket is assigned to (else the job's recruiter; "Unassigned" when neither), the stage the ticket is in, and where it came from. It is not followed forward in time, so a stage column
+        shows where tickets that arrived in the range are now, not how far they got. Tickets of a confidential job you may not see are left out. Nothing about who the candidates are is used.
+      </p>
+    </details>
+  }
+</app-card>

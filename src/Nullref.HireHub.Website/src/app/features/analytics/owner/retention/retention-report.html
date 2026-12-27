@@ -1,0 +1,181 @@
+<app-card class="flow-card" data-testid="owner-retention-card">
+  <div class="owner-heading">
+    <div>
+      <h3 class="flow-title">
+        Retention
+        <app-hint title="Why this matters" guide="ins-assignments">
+          <strong>Question:</strong> do the clinicians we place stay with us, and do they come back after an assignment ends? <strong>Action:</strong> a cohort that drops off fast points at the first assignment (the match, the facility, the check-in); a low redeploy rate means ended assignments are not being turned into the next one. A cohort is the clinicians whose first assignment started in a month; each cell is the share of them on an assignment that many months later. A cohort or group of fewer than 5 is withheld.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">How many clinicians are still working for us, month by month after their first start, and how many return after an assignment ends.</p>
+    </div>
+    <div class="owner-toggle" role="group" aria-label="Months of cohorts" data-testid="owner-retention-months">
+      @for (m of monthChoices; track m) {
+        <button type="button" class="flow-chip" [class.flow-chip--on]="months() === m" [attr.aria-pressed]="months() === m" (click)="setMonths(m)" [attr.data-testid]="'owner-retention-months-' + m">{{ m }} months</button>
+      }
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="owner-retention-error">{{ message }}</p>
+    <button type="button" class="flow-chip" (click)="load()" data-testid="owner-retention-retry">Try again</button>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading retention">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report()) {
+    <div [class.flow-frame--stale]="loading()">
+      <div class="ret__head">
+        <h4 class="ret__subtitle" id="ret-cohorts-title">Clinicians still working, by month of first start</h4>
+        <app-export-csv-button path="/analytics/export" fileBase="retention-cohorts" subject="retention cohorts" [params]="exportParams('retention-cohorts')" [disabled]="!report()" />
+      </div>
+      <p class="owner-summary" data-testid="owner-retention-summary">{{ summary() }}</p>
+
+      <div class="ret__controls owner-toggle" role="group" aria-label="Show the cohorts as" data-testid="owner-retention-view">
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'table'" [attr.aria-pressed]="view() === 'table'" (click)="view.set('table')" data-testid="owner-retention-view-table">Table</button>
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="view.set('grid')" data-testid="owner-retention-view-grid">Grid</button>
+      </div>
+
+      <div [hidden]="view() !== 'grid'" data-testid="owner-retention-grid">
+        @if (heatInput(); as input) {
+          <app-heat-grid [grid]="input" [interactive]="false" rowHeading="First start" gridLabel="Share of each cohort of clinicians still on an assignment, by month since their first start" />
+        }
+        <p class="owner-note">Each cell is the percent of the cohort on an assignment that month; the arrow keys move between cells.</p>
+      </div>
+
+      <div [hidden]="view() !== 'table'" data-testid="owner-retention-table-wrap">
+        <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="ret-cohorts-title">
+          <table class="report-table flow-table" data-testid="owner-retention-table">
+            <caption class="visually-hidden">Percent of each cohort of clinicians still on an assignment, by month since their first start, with the number of clinicians in brackets</caption>
+            <thead>
+              <tr>
+                <th scope="col">First start</th>
+                <th scope="col" class="text-right">Clinicians</th>
+                @for (h of table().headings; track h) {
+                  <th scope="col" class="text-right">{{ h }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table().rows; track row.key) {
+                <tr data-testid="owner-retention-row">
+                  <th scope="row">{{ row.cohort }}</th>
+                  <td class="text-right font-mono">{{ row.size }}</td>
+                  @for (cell of row.cells; track $index) {
+                    <td class="text-right font-mono">{{ cell }}</td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="2 + table().headings.length">No clinician started in this range.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      @for (note of notes(); track $index) {
+        <p class="owner-note" data-testid="owner-retention-note">{{ note }}</p>
+      }
+
+      <div class="ret__head">
+        <h4 class="ret__subtitle" id="ret-redeploy-title">Redeploy rate</h4>
+        <app-export-csv-button path="/analytics/export" fileBase="redeploy-rate" subject="redeploy rate" [params]="exportParams('redeploy-rate')" [disabled]="!report()" />
+      </div>
+      <div class="ret__redeploy">
+        @if (tile(); as t) {
+          <app-kpi-tile label="Redeploy rate" [value]="t.value" [caption]="t.caption" [note]="t.note" data-testid="owner-retention-tile" />
+        }
+        <div>
+          <div class="ret__controls owner-toggle" role="group" aria-label="Redeploy rate by" data-testid="owner-retention-group">
+            <button type="button" class="flow-chip" [class.flow-chip--on]="redeployGroup() === 'recruiter'" [attr.aria-pressed]="redeployGroup() === 'recruiter'" (click)="redeployGroup.set('recruiter')" data-testid="owner-retention-group-recruiter">By recruiter</button>
+            <button type="button" class="flow-chip" [class.flow-chip--on]="redeployGroup() === 'specialty'" [attr.aria-pressed]="redeployGroup() === 'specialty'" (click)="redeployGroup.set('specialty')" data-testid="owner-retention-group-specialty">By specialty</button>
+          </div>
+          <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="ret-redeploy-title">
+            <table class="report-table flow-table" data-testid="owner-retention-redeploy">
+              <caption class="visually-hidden">Ended assignments followed by another start, by {{ redeployGroup() }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ redeployGroup() === 'recruiter' ? 'Recruiter' : 'Specialty' }}</th>
+                  <th scope="col" class="text-right">Ended</th>
+                  <th scope="col" class="text-right">Redeployed</th>
+                  <th scope="col" class="text-right">Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of redeployRows(); track row.key) {
+                  <tr data-testid="owner-retention-redeploy-row">
+                    <th scope="row">{{ row.label }}</th>
+                    <td class="text-right font-mono">{{ row.ended }}</td>
+                    <td class="text-right font-mono">{{ row.redeployed }}</td>
+                    <td class="text-right font-mono">{{ row.rate }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="4">No assignment ended in this range.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="ret__head">
+    <h4 class="ret__subtitle" id="ret-ltv-title" data-testid="owner-retention-ltv-title">{{ ltvTitle() }}</h4>
+    <app-export-csv-button path="/analytics/export" fileBase="clinician-ltv" subject="top clinicians" [params]="exportParams('clinician-ltv')" [disabled]="!ltv()" />
+  </div>
+  @if (ltvError(); as message) {
+    <p class="flow-error" role="alert" data-testid="owner-retention-ltv-error">{{ message }}</p>
+    <button type="button" class="flow-chip" (click)="loadLtv()" data-testid="owner-retention-ltv-retry">Try again</button>
+  } @else if (!ltv() && ltvLoading()) {
+    <div role="status" aria-busy="true" aria-label="Loading top clinicians">
+      <app-skeleton variant="block" height="10rem" />
+    </div>
+  } @else if (ltv(); as l) {
+    <p class="owner-summary" data-testid="owner-retention-ltv-summary">{{ ltvSummary() }}</p>
+    <div class="flow-table-wrap" [class.flow-frame--stale]="ltvLoading()" tabindex="0" role="region" aria-labelledby="ret-ltv-title">
+      <table class="report-table flow-table" data-testid="owner-retention-ltv">
+        <caption class="visually-hidden">{{ ltvTitle() }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Clinician</th>
+            <th scope="col" class="text-right">Assignments</th>
+            <th scope="col" class="text-right">Weeks worked</th>
+            <th scope="col">First start</th>
+            <th scope="col">Last end</th>
+            @if (l.canViewRates) {
+              <th scope="col" class="text-right">Lifetime GP</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of ltvRows(); track row.key) {
+            <tr data-testid="owner-retention-ltv-row">
+              <th scope="row">
+                @if (row.candidateId) {
+                  <a [routerLink]="['/candidates', row.candidateId]">{{ row.name }}</a>
+                } @else {
+                  {{ row.name }}
+                }
+              </th>
+              <td class="text-right font-mono">{{ row.assignments }}</td>
+              <td class="text-right font-mono">{{ row.weeks }}</td>
+              <td>{{ row.firstStart }}</td>
+              <td>{{ row.lastEnd }}</td>
+              @if (l.canViewRates) {
+                <td class="text-right font-mono">{{ row.grossProfit }}@if (row.unrated) {<span class="ret__unrated" data-testid="owner-retention-unrated">Includes unrated assignments</span>}</td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="l.canViewRates ? 6 : 5">No clinician has worked an assignment yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>

@@ -1,0 +1,76 @@
+<div class="hc" data-testid="heads-chart">
+  @if (chart().isEmpty) {
+    <p class="hc__empty" data-testid="hc-empty">{{ chart().emptyText }}</p>
+  } @else {
+    <ul class="hc__legend" aria-label="Chart key" data-testid="hc-legend">
+      <li class="hc__legend-item">
+        <svg class="hc__key" viewBox="0 0 34 12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="hc__line" /><circle cx="17" cy="6" r="3.5" class="hc__mark" /></svg>
+        <span>Solid line: people on billing, up to this week</span>
+      </li>
+      @if (chart().dashedPath) {
+        <li class="hc__legend-item">
+          <svg class="hc__key" viewBox="0 0 34 12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="hc__line hc__line--ahead" /><circle cx="17" cy="6" r="3.5" class="hc__mark hc__mark--ahead" /></svg>
+          <span>Dashed line, hollow markers: weeks ahead, from assignments already booked</span>
+        </li>
+      }
+      @if (chart().today) {
+        <li class="hc__legend-item">
+          <svg class="hc__key" viewBox="0 0 34 12" aria-hidden="true"><line x1="17" y1="0" x2="17" y2="12" class="hc__today" /></svg>
+          <span>Dashed vertical line: today</span>
+        </li>
+      }
+    </ul>
+
+    <div class="hc__scroll">
+      <svg class="hc__svg" [attr.viewBox]="'0 0 ' + chart().width + ' ' + chart().height" role="group" [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'" data-testid="hc-svg">
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} The plot is one stop for the keyboard: use the left and right arrow keys to read each week. The data table lists the same numbers.</desc>
+
+        @for (t of chart().ticks; track t.value) {
+          <line class="hc__grid" [attr.x1]="chart().plotLeft" [attr.x2]="chart().plotRight" [attr.y1]="t.y" [attr.y2]="t.y" aria-hidden="true" />
+          <text class="hc__tick" [attr.x]="chart().plotLeft - 6" [attr.y]="t.y + 3" text-anchor="end" aria-hidden="true">{{ t.text }}</text>
+        }
+        <text class="hc__axis-title" [attr.x]="chart().plotLeft" [attr.y]="chart().plotTop - 10" aria-hidden="true">People on billing</text>
+        @for (t of chart().xTicks; track t.index) {
+          <text class="hc__tick" [attr.x]="t.x" [attr.y]="chart().plotBottom + 16" text-anchor="middle" aria-hidden="true">{{ t.text }}</text>
+        }
+        <text class="hc__axis-title" [attr.x]="(chart().plotLeft + chart().plotRight) / 2" [attr.y]="chart().plotBottom + 34" text-anchor="middle" aria-hidden="true">Week starting (Monday)</text>
+        <line class="hc__axis" [attr.x1]="chart().plotLeft" [attr.x2]="chart().plotRight" [attr.y1]="chart().plotBottom" [attr.y2]="chart().plotBottom" aria-hidden="true" />
+
+        <g appGoalLine [goal]="chart().today" testId="hc-today" aria-hidden="true" />
+
+        @if (chart().solidPath) {
+          <path class="hc__line" [attr.d]="chart().solidPath" fill="none" data-testid="hc-solid" aria-hidden="true" />
+        }
+        @if (chart().dashedPath) {
+          <path class="hc__line hc__line--ahead" [attr.d]="chart().dashedPath" fill="none" data-testid="hc-dashed" aria-hidden="true" />
+        }
+        @for (p of chart().points; track p.index) {
+          @if (p.y !== null && (chart().points.length <= 20 || p.index % 2 === 0 || p.isCurrent)) {
+            <circle class="hc__mark" [class.hc__mark--ahead]="p.isFuture" [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" aria-hidden="true" />
+          }
+        }
+
+        @if (active(); as a) {
+          <line class="hc__cursor" [attr.x1]="a.x" [attr.x2]="a.x" [attr.y1]="chart().plotTop" [attr.y2]="chart().plotBottom" aria-hidden="true" />
+        }
+
+        <rect
+          class="hc__hit"
+          [attr.x]="chart().plotLeft"
+          [attr.y]="chart().plotTop"
+          [attr.width]="chart().plotRight - chart().plotLeft"
+          [attr.height]="chart().plotBottom - chart().plotTop"
+          tabindex="0"
+          role="img"
+          [attr.aria-label]="chartTitle() + '. ' + readout()"
+          data-testid="hc-hit"
+          (keydown)="onKey($event)"
+          (pointermove)="onPointer($event)"
+        />
+      </svg>
+    </div>
+
+    <p class="hc__readout" aria-live="polite" data-testid="hc-readout">{{ readout() }}</p>
+  }
+</div>

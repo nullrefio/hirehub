@@ -1,0 +1,151 @@
+@if (map(); as m) {
+  <div class="usmap">
+    @if (view() === 'grid') {
+      <app-us-state-map
+        [map]="m"
+        [mapLabel]="mapLabel()"
+        [emptyText]="emptyText()"
+        [detailsLabel]="detailsLabel()"
+        (stateSelected)="stateSelected.emit($event)"
+      />
+      @if (loadFailed()) {
+        <p class="usmap__note" role="status" data-testid="us-map-fallback-note">The map outline could not load; showing the grid.</p>
+      }
+    } @else {
+      <figure class="usm usmap__figure">
+        <p class="usm__summary" data-testid="us-map-summary">{{ m.summary }}</p>
+        @if (m.isEmpty) {
+          <p class="usm__empty" data-testid="us-map-empty">{{ emptyText() }}</p>
+        }
+        @if (shapes(); as atlas) {
+          <svg
+            class="usm__svg usmap__svg"
+            [attr.viewBox]="viewBox()"
+            role="group"
+            [attr.aria-label]="mapLabel()"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <defs>
+              <pattern [attr.id]="uid + '-hatch'" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="7" height="7" class="usm__hatch-bg" />
+                <line x1="0" y1="0" x2="0" y2="7" class="usm__hatch-line" />
+              </pattern>
+              <pattern [attr.id]="uid + '-privilege'" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" class="usm__hatch-bg" />
+                <path d="M0 4H8M4 0V8" class="usm__privilege-line" />
+              </pattern>
+              <pattern [attr.id]="uid + '-surplus'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" class="usm__surplus-bg" />
+                <line x1="0" y1="0" x2="0" y2="8" class="usm__surplus-line" />
+              </pattern>
+              <pattern [attr.id]="uid + '-unmet'" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" class="usm__unmet-bg" />
+                <circle cx="4" cy="4" r="1.6" class="usm__unmet-dot" />
+              </pattern>
+            </defs>
+            @for (s of drawn(); track s.tile.code) {
+              <g
+                class="usm__tile"
+                [class.usm__tile--actionable]="s.tile.actionable"
+            [class.usm__tile--solid]="s.tile.style === 'solid'"
+            [class.usm__tile--hatch]="s.tile.style === 'hatch'"
+            [class.usm__tile--privilege]="s.tile.style === 'privilege'"
+            [class.usm__tile--outline]="s.tile.style === 'outline'"
+            [class.usm__tile--none]="s.tile.style === 'none'"
+            [class.usm__tile--l1]="s.tile.style === 'l1'"
+            [class.usm__tile--l2]="s.tile.style === 'l2'"
+            [class.usm__tile--l3]="s.tile.style === 'l3'"
+            [class.usm__tile--l4]="s.tile.style === 'l4'"
+            [class.usm__tile--l5]="s.tile.style === 'l5'"
+            [class.usm__tile--gap-surplus]="s.tile.style === 'gap-surplus'"
+            [class.usm__tile--gap-unmet]="s.tile.style === 'gap-unmet'"
+            [class.usm__tile--gap-even]="s.tile.style === 'gap-even'"
+            [class.usm__tile--withheld]="s.tile.style === 'withheld'"
+                [attr.data-state]="s.tile.code"
+                [attr.data-style]="s.tile.style"
+                [attr.role]="s.tile.actionable ? 'button' : 'img'"
+                [attr.aria-label]="s.tile.ariaLabel"
+                [attr.tabindex]="isTabStop(s.tile) ? 0 : -1"
+                (focus)="onStateFocus(s.tile)"
+                (blur)="onStateBlur()"
+                (mouseenter)="onStateHover(s.tile)"
+                (mouseleave)="onStateHover(null)"
+                (click)="onStateActivate(s.tile)"
+                (keydown)="onStateKey($event, s.tile)"
+              >
+                <path class="usm__rect usmap__shape" [attr.d]="s.state.path" [attr.fill]="fill(s.tile.style)" />
+                @if (s.labelled) {
+                  <text class="usm__code" [attr.x]="s.state.centroid[0]" [attr.y]="s.state.centroid[1] - (s.tile.mark ? 1 : -4)" text-anchor="middle">{{ s.tile.code }}</text>
+                  @if (s.tile.mark) {
+                    <text class="usm__mark" [attr.x]="s.state.centroid[0]" [attr.y]="s.state.centroid[1] + 12" text-anchor="middle">{{ s.tile.mark }}</text>
+                  }
+                }
+              </g>
+            }
+            <path class="usmap__borders" [attr.d]="atlas.borders" />
+            @if (focusRing(); as ring) {
+              <path class="usmap__focus-ring" [attr.d]="ring" />
+            }
+            @for (r of drawnRings(); track $index) {
+              <g class="usmap__ring" role="img" [attr.aria-label]="r.ring.label">
+                <circle [attr.cx]="r.x" [attr.cy]="r.y" [attr.r]="r.r" />
+                <text [attr.x]="r.x" [attr.y]="r.y - r.r - 4" text-anchor="middle">{{ r.ring.label }}</text>
+              </g>
+            }
+            @for (a of drawnArcs(); track $index) {
+              <path class="usmap__arc" role="img" [attr.aria-label]="a.arc.ariaLabel" [attr.d]="a.d" [attr.stroke-width]="a.width" />
+            }
+            @for (d of drawnDots(); track d.dot.id) {
+              <g
+                class="usmap__dot"
+                [class.usmap__dot--actionable]="d.dot.actionable"
+                [class.usmap__dot--ring]="d.dot.shape === 'ring'"
+                [attr.data-dot]="d.dot.id"
+                [attr.data-shape]="d.dot.shape"
+                [attr.data-size]="d.dot.radius"
+                [attr.role]="d.dot.actionable ? 'button' : 'img'"
+                [attr.aria-label]="d.dot.ariaLabel"
+                [attr.tabindex]="d.dot.id === dotTabStop() ? 0 : -1"
+                (focus)="onDotFocus(d.dot)"
+                (blur)="onDotBlur()"
+                (click)="onDotActivate(d.dot)"
+                (keydown)="onDotKey($event, d.dot)"
+              >
+                @switch (d.dot.shape) {
+                  @case ('square') {
+                    <rect class="usmap__mark-shape" [attr.x]="d.x - d.r * 0.85" [attr.y]="d.y - d.r * 0.85" [attr.width]="d.r * 1.7" [attr.height]="d.r * 1.7" />
+                  }
+                  @case ('triangle') {
+                    <path class="usmap__mark-shape" [attr.d]="d.path" />
+                  }
+                  @default {
+                    <circle class="usmap__mark-shape" [attr.cx]="d.x" [attr.cy]="d.y" [attr.r]="d.r" />
+                  }
+                }
+                @if (d.dot.mark) {
+                  <text class="usm__mark usmap__dot-mark" [attr.x]="d.x + d.r + 3" [attr.y]="d.y + 4">{{ d.dot.mark }}</text>
+                }
+              </g>
+            }
+          </svg>
+        } @else {
+          <div class="usmap__loading" role="status" aria-busy="true">
+            <app-skeleton variant="block" width="100%" height="14rem" />
+            <span class="usmap__sr">Loading the map</span>
+          </div>
+        }
+        <p class="usm__focus" aria-hidden="true" data-testid="us-map-focus">{{ focusText() }}&nbsp;</p>
+        @if (notOnMap().length > 0) {
+          <p class="usmap__unmapped" data-testid="us-map-unmapped">Not on the map: {{ notOnMap().join('; ') }}</p>
+        }
+        <app-us-map-details [map]="m" [uid]="uid" [detailsLabel]="detailsLabel()" />
+      </figure>
+    }
+    @if (showGridToggle() && !loadFailed()) {
+      <div class="usmap__toggle" role="group" aria-label="Map style">
+        <button type="button" class="usmap__toggle-btn" [attr.aria-pressed]="view() === 'map'" (click)="setView('map')">Map view</button>
+        <button type="button" class="usmap__toggle-btn" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')">Grid view</button>
+      </div>
+    }
+  </div>
+}

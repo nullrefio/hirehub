@@ -1,0 +1,145 @@
+// Chunk 55a: My Desk. Words and shapes carry the meaning; colour only supports them.
+.desk {
+  &__heading {
+    font-size: 1.05rem;
+    margin: 1.25rem 0 0.75rem;
+  }
+
+  &__tiles {
+    display: grid;
+    // Three across (two rows for six tiles); two and one across on narrower screens.
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @media (max-width: 60rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 36rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0.75rem 0;
+  }
+
+  &__card {
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  &__link,
+  &__link-button {
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  &__link-button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__error {
+    color: var(--color-danger, #b3261e);
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+  }
+
+  &__table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.9rem;
+
+    caption {
+      text-align: left;
+      color: var(--color-text-muted);
+      padding-bottom: 0.5rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.3rem 0.6rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    td {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__rules {
+    margin: 0;
+
+    dt {
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    dd {
+      margin: 0.15rem 0 0;
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__footer {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  &__headline {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+  }
+
+  &__group-title {
+    font-size: 0.95rem;
+    margin: 0 0 0.5rem;
+  }
+
+  &__empty,
+  &__more {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0 0 0.5rem;
+    padding: 0;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__item-title {
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  &__item-detail {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+}

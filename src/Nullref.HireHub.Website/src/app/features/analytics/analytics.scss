@@ -1,0 +1,409 @@
+.analytics-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.analytics-header {
+  margin-bottom: 1.5rem;
+
+  &__title {
+    margin: 0 0 0.25rem;
+    font-size: 1.75rem;
+    color: var(--color-text, #172b4d);
+  }
+
+  &__subtitle {
+    margin: 0 0 1rem;
+    color: var(--color-text-muted, #6b778c);
+    font-size: 0.95rem;
+  }
+}
+
+.analytics-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  background: var(--color-surface, #fff);
+  padding: 1rem 1.25rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #ebecf0);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  &--actions {
+    margin-left: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.filter-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #6b778c);
+}
+
+.filter-select,
+.filter-input {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-border, #dfe1e6);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background-color: var(--color-surface, #fff);
+  color: var(--color-text, #172b4d);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-accent, #4c9aff);
+  }
+}
+
+// TIER0-CHUNK20-SPEC.md §6 -- one of these wraps the whole dashboard (the KPI strip and
+// dashboard-grid widgets both nest inside it now), grouping the eight existing report
+// widgets by Cohort/Activity/Snapshot; a section's own kpi-strip/dashboard-grid children are
+// unchanged from before this chunk.
+.report-type-section {
+  margin-bottom: 2rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &__header {
+    margin-bottom: 1rem;
+  }
+
+  &__title {
+    margin: 0 0 0.25rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--color-text, #172b4d);
+  }
+
+  &__description {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted, #6b778c);
+  }
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-tile {
+  padding: 1.25rem;
+
+  &__label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-muted, #6b778c);
+    margin-bottom: 0.5rem;
+  }
+
+  &__value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--color-primary, #0747a6);
+    margin-bottom: 0.35rem;
+  }
+
+  &__sample {
+    font-size: 0.8rem;
+    color: var(--color-text-muted, #6b778c);
+  }
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.widget-card {
+  padding: 1.25rem;
+
+  &--full {
+    grid-column: 1 / -1;
+  }
+
+  // The title takes the first row; the caption (left) and the Export button (right) share the row under it.
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border, #ebecf0);
+    padding-bottom: 0.5rem;
+  }
+
+  &__header > &__title {
+    flex: 0 0 100%;
+  }
+
+  &__header > app-export-csv-button {
+    order: 3;
+    margin-left: auto;
+  }
+
+  &__header > &__caption {
+    order: 2;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--color-text, #172b4d);
+  }
+
+  &__caption {
+    font-size: 0.85rem;
+    color: var(--color-text-muted, #6b778c);
+  }
+
+  // Chunk 55c: the link from Source effectiveness to the job-board yield tab.
+  &__link {
+    margin: 0 0 0.75rem;
+  }
+
+  &__link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent, #4c9aff);
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent, #4c9aff);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.subheading {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+  color: var(--color-text-muted, #6b778c);
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th {
+    text-align: left;
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--color-text-muted, #6b778c);
+    border-bottom: 2px solid var(--color-border, #ebecf0);
+  }
+
+  td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--color-border, #ebecf0);
+    color: var(--color-text, #172b4d);
+  }
+}
+
+.text-right {
+  text-align: right;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.font-mono {
+  font-family: monospace;
+  font-size: 0.95rem;
+}
+
+.text-muted {
+  color: var(--color-text-muted, #6b778c);
+  font-style: italic;
+}
+
+.text-danger {
+  color: #de350b;
+  font-weight: 600;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--color-text-muted, #6b778c);
+  padding: 2rem 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.pipeline-counts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pipeline-count-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-bg-subtle, #f4f5f7);
+  border-radius: 4px;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__count {
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--color-text, #172b4d);
+  }
+}
+
+.kind-badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--active {
+    background-color: #deebff;
+    color: #0052cc;
+
+    @media (prefers-color-scheme: dark) {
+      background-color: rgba(109, 148, 255, 0.2);
+      color: #6d94ff;
+    }
+  }
+
+  &--hired {
+    background-color: #e3fcef;
+    color: #006644;
+
+    @media (prefers-color-scheme: dark) {
+      background-color: rgba(74, 222, 128, 0.2);
+      color: #4ade80;
+    }
+  }
+
+  &--rejected {
+    background-color: #ffebe6;
+    color: #bf2600;
+
+    @media (prefers-color-scheme: dark) {
+      background-color: rgba(248, 113, 113, 0.2);
+      color: #f87171;
+    }
+  }
+
+  &--withdrawn {
+    background-color: #ebecf0;
+    color: #42526e;
+
+    @media (prefers-color-scheme: dark) {
+      background-color: rgba(162, 168, 181, 0.2);
+      color: #a2a8b5;
+    }
+  }
+
+  &--on-hold {
+    background-color: #fffae6;
+    color: #172b4d;
+
+    @media (prefers-color-scheme: dark) {
+      background-color: rgba(251, 191, 36, 0.2);
+      color: #fbbf24;
+    }
+  }
+
+  &--default {
+    background-color: #f4f5f7;
+    color: #6b778c;
+
+    @media (prefers-color-scheme: dark) {
+      background-color: rgba(162, 168, 181, 0.15);
+      color: #a2a8b5;
+    }
+  }
+}
+
+.time-in-stage-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Chunk 52f: tabs above the dashboard (Reports / Flow / Stage time).
+.analytics-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid var(--color-border, #ebecf0);
+  overflow-x: auto;
+}
+
+.analytics-tab {
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted, #6b778c);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text, #172b4d);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent, #4c9aff);
+    outline-offset: -2px;
+  }
+
+  &--active {
+    color: var(--color-text, #172b4d);
+    border-bottom-color: var(--color-primary, #1e3a8a);
+  }
+}
+
+.analytics-header__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}

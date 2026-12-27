@@ -1,0 +1,637 @@
+@use 'styles/marketing';
+
+/* Global styles and design tokens for HireHub.
+ * Theming approach: CSS custom properties on :root, overridden when
+ * [data-theme="dark"] is present on <html>. Components only ever consume
+ * the --color-* variables below, never raw hex values, so both themes
+ * share one set of component styles.
+ */
+
+:root {
+  /* Light theme (default) */
+  --color-primary: #1e3a8a; /* dark blue */
+  --color-primary-hover: #16306e;
+  --color-primary-soft: #e8edfb;
+  --color-primary-contrast: #ffffff;
+
+  --color-bg: #f6f7fb;
+  --color-bg-elevated: #eef1f8;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f7f9fd;
+  --color-bg-subtle: #f4f5f7;
+  --color-border: #dde2ea;
+  --color-border-strong: #c7cedb;
+
+  --color-text: #1a202c;
+  --color-text-muted: #5b6472;
+  --color-text-faint: #8a93a3;
+
+  --color-accent: #2563eb;
+  --color-success: #15803d;
+  --color-success-soft: #e3f5e9;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf1de;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fbe7e7;
+  /* Blocked cards (Chunk 52c): a pale yellow that is not the amber of the warning tokens and not the neutral integrity badge. */
+  --color-flag: #854d0e;
+  --color-flag-soft: #fff7c2;
+
+  /* Board card colours (Chunk 52d). The palette is defined ONCE, here, by key (shared/utils/board-palette.ts lists the keys, the
+   * server validates the same eight). Used for a card's colour bar, a job's colour and a colour rule; never as a free hex. */
+  --board-color-violet: #7c3aed;
+  --board-color-cyan: #0891b2;
+  --board-color-blue: #2563eb;
+  --board-color-slate: #64748b;
+  --board-color-amber: #d97706;
+  --board-color-teal: #0d9488;
+  --board-color-rose: #e11d48;
+  --board-color-green: #16a34a;
+
+  /* Chart series colours (Chunk 52f, flow reports). Eight categorical slots in a fixed order, validated for adjacent-pair colour-vision
+   * separation in both themes; a series keeps its slot (colour follows the entity). Charts always add a legend, tooltip and a data table,
+   * never colour alone. */
+  --chart-series-1: #2a78d6;
+  --chart-series-2: #eb6834;
+  --chart-series-3: #1baf7a;
+  --chart-series-4: #eda100;
+  --chart-series-5: #e87ba4;
+  --chart-series-6: #008300;
+  --chart-series-7: #4a3aa7;
+  --chart-series-8: #e34948;
+
+  /* Modal / slide-out backdrop ("screen cover"): dim + light blur in light theme. */
+  --backdrop-bg: rgba(15, 23, 42, 0.42);
+  --backdrop-filter: blur(3px);
+
+  /* Thin, Slack-style scrollbars (see .thin-scroll below). */
+  --scrollbar-thumb: rgba(15, 23, 42, 0.32);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+
+  --sidebar-width: 232px;
+  --topbar-height: 56px;
+
+  --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  /* Dark theme */
+  --color-primary: #4f6fe0;
+  --color-primary-hover: #6884e8;
+  --color-primary-soft: rgba(79, 111, 224, 0.16);
+  --color-primary-contrast: #ffffff;
+
+  --color-bg: #16181d;
+  --color-bg-elevated: #1c1f26;
+  --color-surface: #20232b;
+  --color-surface-hover: #262a33;
+  --color-bg-subtle: #262a33;
+  --color-border: #333844;
+  --color-border-strong: #454c5b;
+
+  --color-text: #e8e9ec;
+  --color-text-muted: #a2a8b5;
+  --color-text-faint: #767e8c;
+
+  --color-accent: #6d94ff;
+  --color-success: #4ade80;
+  --color-success-soft: rgba(74, 222, 128, 0.14);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgba(251, 191, 36, 0.14);
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.14);
+  --color-flag: #fde047;
+  --color-flag-soft: rgba(250, 204, 21, 0.13);
+
+  --board-color-violet: #a78bfa;
+  --board-color-cyan: #22d3ee;
+  --board-color-blue: #60a5fa;
+  --board-color-slate: #94a3b8;
+  --board-color-amber: #fbbf24;
+  --board-color-teal: #2dd4bf;
+  --board-color-rose: #fb7185;
+  --board-color-green: #4ade80;
+
+  --chart-series-1: #3987e5;
+  --chart-series-2: #d95926;
+  --chart-series-3: #199e70;
+  --chart-series-4: #c98500;
+  --chart-series-5: #d55181;
+  --chart-series-6: #008300;
+  --chart-series-7: #9085e9;
+  --chart-series-8: #e66767;
+
+  /* Dark on dark is invisible, so the dark backdrop is a lighter, cool-tinted frosted glass. */
+  --backdrop-bg: rgba(148, 163, 200, 0.16);
+  --backdrop-filter: blur(10px) saturate(140%);
+  --scrollbar-thumb: rgba(232, 233, 236, 0.3);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* The standard text box for search fields (candidate list style). */
+.search-input {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+  font-size: 0.9rem;
+
+  &::placeholder {
+    color: var(--color-text-faint);
+  }
+}
+
+/* The standard dropdown for filter bars (candidate list style). */
+.select-input {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+/* Multi-line text boxes are never user-resizable (keep a sensible `rows` instead). */
+textarea {
+  resize: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Shared page/content layout ---------------------------------- */
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-bottom: var(--space-6);
+}
+
+.page--wide {
+  max-width: 1400px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.page-header__title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+.page-header__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.page-section {
+  margin-bottom: var(--space-6);
+}
+
+.page-section__heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-3);
+}
+
+/* ---- Shared data table --------------------------------------------
+ * Used by any page that lists rows of records (approvals, candidates,
+ * ghosted worklist, admin lists, etc). Pair with <app-card> as the
+ * outer wrapper so the table always sits on an elevated surface
+ * instead of directly on the page background.
+ */
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.7rem var(--space-4);
+  }
+
+  thead th {
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--color-border-strong);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background-color 0.1s ease;
+  }
+
+  tbody tr:not(:last-child) td {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  tbody tr:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  tbody td.is-empty-state {
+    padding: var(--space-6);
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-muted);
+}
+
+.badge--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.badge--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.badge--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-5);
+  color: var(--color-text-muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* ---- Admin list look + icon-only row actions ----
+ * Admin pages use the same `.page` wrapper, `.page-header`, card surface (`.admin-card` is now
+ * visually identical to `<app-card [flush]>`) and `.data-table` as Candidates / Ghosted.
+ * Do not give an admin page its own max-width.
+---------------------
+ * `.admin-card` wraps an admin list table (white rounded card); `.data-table__actions` is the
+ * right-aligned ACTIONS column; `.icon-btn` is the small muted icon-only button used for Edit /
+ * Delete / etc. (~16px glyph in a 28px hit area). Always give an `.icon-btn` an aria-label and
+ * title; put the glyph in with `<app-icon name="pencil" />` (shared/components/icon).
+ * Every delete button must call ConfirmService before doing anything (see AGENTS.md).
+ */
+
+.admin-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
+
+.admin-card__footer {
+  padding: 0.6rem var(--space-4);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.data-table .data-table__actions {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.icon-btn-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+
+  &:hover:not(:disabled) {
+    color: var(--color-text);
+    background-color: var(--color-bg-elevated);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.icon-btn--danger:hover:not(:disabled) {
+  color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+}
+
+/* Popup dialog footer (see shared/components/modal). Lives here, not in the modal component,
+ * because the buttons are projected content that sits inside the caller's own <form>. Primary
+ * (Save) action is always right-aligned; a Cancel button goes to its left. */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Shared horizontal tab bar (role=tablist). Used by the ticket slide-out. */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tabs__tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &--active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+  }
+}
+
+.tabs__count {
+  min-width: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* Browsers without backdrop-filter get a stronger tint instead of the blur. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --backdrop-bg: rgba(15, 23, 42, 0.6);
+  }
+
+  :root[data-theme='dark'] {
+    --backdrop-bg: rgba(148, 163, 200, 0.34);
+  }
+}
+
+/* Reusable thin scrollbar: ~8px rounded thumb, transparent track, thumb only
+   visible while the container is hovered or focused (Slack-style). */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+
+  &:hover,
+  &:focus-within {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  &:hover::-webkit-scrollbar-thumb,
+  &:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+  }
+}
+
+/* Chunk 49c: printing a job flyer (features/jobs/job-flyer). The flyer component puts `flyer-printing` on <body> while it is
+ * open; these rules strip the app chrome and the scroll containers so the sheet prints as the whole page. Paper size
+ * (@page) is written by the component, since it is a user choice. */
+@media print {
+  body.flyer-printing {
+    height: auto;
+    background: #fff;
+
+    .shell {
+      display: block;
+      height: auto;
+    }
+
+    .shell__sidebar,
+    app-toast-host,
+    app-confirm-dialog,
+    app-tour-overlay {
+      display: none !important;
+    }
+
+    .shell__content {
+      height: auto;
+      overflow: visible;
+      padding: 0;
+      background: #fff;
+    }
+  }
+
+  html:has(body.flyer-printing) {
+    height: auto;
+  }
+}
+
+/* Printable Compare form (features/board/compare-dialog). The dialog puts `compare-printing` on <body> from the browser's
+ * beforeprint to afterprint. Everything is hidden except `.compare-print-area`, which is lifted out of the dialog and the
+ * scroll containers so it prints from the top of the first page and flows onto more pages if it must. @page (landscape)
+ * is written by the component. */
+@media print {
+  body.compare-printing {
+    height: auto;
+    overflow: visible !important;
+    background: #fff;
+    color: #000;
+
+    * {
+      visibility: hidden !important;
+    }
+
+    .shell {
+      display: block;
+      height: auto;
+    }
+
+    .shell__content {
+      height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .modal__backdrop,
+    .modal,
+    .modal__body {
+      position: static !important;
+      display: block;
+      max-height: none;
+      overflow: visible;
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .compare-print-area,
+    .compare-print-area * {
+      visibility: visible !important;
+    }
+
+    .compare-print-area {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: #fff;
+      color: #000;
+    }
+  }
+
+  html:has(body.compare-printing) {
+    height: auto;
+  }
+}

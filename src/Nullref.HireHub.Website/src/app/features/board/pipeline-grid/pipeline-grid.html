@@ -1,0 +1,80 @@
+<div class="pipeline-grid" data-tour="board-grid">
+  <div class="pipeline-grid__head">
+    <p class="pipeline-grid__note">{{ persistNote() }}</p>
+    <button
+      type="button"
+      class="pipeline-grid__due-first"
+      [attr.aria-pressed]="dueFirst()"
+      title="Sort by the time each ticket is due to leave its stage, soonest first"
+      (click)="toggleDueFirst()"
+    >
+      <app-icon name="hourglass" [size]="14" />
+      Due first
+    </button>
+    <app-export-csv-button
+      path="/tickets/grid/export"
+      fileBase="pipeline-grid"
+      subject="the pipeline grid"
+      [params]="exportParams"
+      [disabled]="loading() || totalItems() === 0"
+    />
+  </div>
+
+  @if (failed() && rows().length === 0) {
+    <p class="pipeline-grid__error" role="alert">Couldn't load the grid. Change a filter or switch back to the board to try again.</p>
+  }
+
+  <app-data-grid
+    caption="Pipeline grid"
+    emptyText="No tickets match these filters."
+    [columns]="columns()"
+    [rows]="rows()"
+    [rowId]="rowId"
+    [visibleKeys]="visibleKeys()"
+    [defaultKeys]="defaultKeys"
+    [sort]="sort()"
+    [selectable]="true"
+    [selectedIds]="selectedIds()"
+    [rowAccent]="accent"
+    [loading]="loading()"
+    (sortChange)="onSort($event)"
+    (visibleKeysChange)="onColumns($event)"
+    (selectionChange)="selectionToggled.emit($event)"
+    (selectAllChange)="onSelectAll($event)"
+    (cellEdit)="onEdit($event)"
+    (rowActivate)="ticketOpened.emit($event.ticketId)"
+  >
+    <ng-template appGridCell="candidate" let-row>
+      <a class="pipeline-grid__link" href="#" (click)="open(row, $event)">{{ row.candidateName }}</a>
+      @if (row.integrityFlagged) {
+        <span class="pipeline-grid__flag" title="Flagged as possible spam">Flagged</span>
+      }
+    </ng-template>
+
+    <ng-template appGridCell="due" let-row>
+      @if (dueClock(row); as clock) {
+        <span class="pipeline-grid__due pipeline-grid__due--{{ clock.tone }}" [title]="clock.title">
+          <app-icon [name]="clock.icon" [size]="12" />
+          {{ clock.text }}
+        </span>
+      }
+    </ng-template>
+
+    <ng-template appGridCell="daysInStage" let-row>
+      {{ daysText(row) }}
+      @if (pastTarget(row)) {
+        <span class="pipeline-grid__past-target" title="This ticket has reached or passed its stage target time"><span aria-hidden="true">&#9201;</span> Past target</span>
+      }
+    </ng-template>
+  </app-data-grid>
+
+  <app-paginator
+    [pageNumber]="pageNumber()"
+    [pageSize]="pageSize()"
+    [totalPages]="totalPages()"
+    [totalItems]="totalItems()"
+    [disabled]="loading()"
+    (pageChange)="goToPage($event)"
+    (pageSizeChange)="changePageSize($event)"
+  />
+</div>

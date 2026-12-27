@@ -1,0 +1,149 @@
+// Chunk 68b: the fills, patterns and text of a state shape, shared by the tile grid (us-state-map), the outline map (us-map) and the legend swatches (us-map-details).
+// Every state fact is also carried by a pattern, a mark and text, so colour is only ever a hint.
+.usm__rect {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.usm__hatch-bg {
+  fill: var(--color-surface);
+}
+
+.usm__hatch-line {
+  stroke: var(--color-primary);
+  stroke-width: 3;
+}
+
+// Licence styles.
+.usm__tile--solid .usm__rect,
+.usm__swatch--solid {
+  fill: var(--color-primary);
+  stroke: var(--color-primary);
+}
+
+.usm__tile--hatch .usm__rect,
+.usm__swatch--hatch {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+// Chunk 66b: a compact privilege. Grid lines (not the NLC's diagonals) and a heavier, double-weight look, so the two compact kinds differ by shape.
+.usm__privilege-line {
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  fill: none;
+}
+.usm__tile--privilege .usm__rect,
+.usm__swatch--privilege {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+// Expired: the tile is empty and outlined with a dashed line, so it reads as "was here, is not valid".
+.usm__tile--outline .usm__rect,
+.usm__swatch--outline {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+
+// Count shades (the same mixes as the heat grid).
+.usm__tile--l1 .usm__rect,
+.usm__swatch--l1 {
+  fill: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+}
+.usm__tile--l2 .usm__rect,
+.usm__swatch--l2 {
+  fill: color-mix(in srgb, var(--color-primary) 30%, var(--color-surface));
+}
+.usm__tile--l3 .usm__rect,
+.usm__swatch--l3 {
+  fill: color-mix(in srgb, var(--color-primary) 50%, var(--color-surface));
+}
+.usm__tile--l4 .usm__rect,
+.usm__swatch--l4 {
+  fill: color-mix(in srgb, var(--color-primary) 72%, var(--color-surface));
+}
+.usm__tile--l5 .usm__rect,
+.usm__swatch--l5 {
+  fill: color-mix(in srgb, var(--color-primary) 92%, var(--color-surface));
+}
+
+// Chunk 66a: the gap map. Surplus = blue diagonal lines, unmet = orange dots (the pattern is the fill; the colour only a hint), even = plain with a heavy outline, withheld = dashed and muted.
+.usm__surplus-bg {
+  fill: color-mix(in srgb, var(--chart-series-1) 14%, var(--color-surface));
+}
+.usm__surplus-line {
+  stroke: color-mix(in srgb, var(--chart-series-1) 65%, transparent);
+  stroke-width: 1.5;
+}
+.usm__unmet-bg {
+  fill: color-mix(in srgb, var(--chart-series-2) 14%, var(--color-surface));
+}
+.usm__unmet-dot {
+  fill: color-mix(in srgb, var(--chart-series-2) 75%, transparent);
+}
+.usm__tile--gap-surplus .usm__rect,
+.usm__swatch--gap-surplus {
+  stroke: var(--chart-series-1);
+  stroke-width: 1.5;
+}
+.usm__tile--gap-unmet .usm__rect,
+.usm__swatch--gap-unmet {
+  stroke: var(--chart-series-2);
+  stroke-width: 1.5;
+}
+.usm__tile--gap-even .usm__rect,
+.usm__swatch--gap-even {
+  fill: var(--color-surface);
+  stroke: var(--color-text);
+  stroke-width: 3;
+}
+.usm__tile--withheld .usm__rect,
+.usm__swatch--withheld {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.usm__tile--withheld .usm__code,
+.usm__tile--withheld .usm__mark {
+  font-style: italic;
+}
+
+// Text: dark on light fills, light on dark fills; over the hatch a halo in the surface colour keeps it legible.
+.usm__code,
+.usm__mark {
+  fill: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.usm__mark {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.usm__tile--solid .usm__code,
+.usm__tile--solid .usm__mark,
+.usm__tile--l4 .usm__code,
+.usm__tile--l4 .usm__mark,
+.usm__tile--l5 .usm__code,
+.usm__tile--l5 .usm__mark {
+  fill: var(--color-primary-contrast);
+  stroke: var(--color-primary);
+}
+
+.usm__tile--l4 .usm__code,
+.usm__tile--l4 .usm__mark,
+.usm__tile--l5 .usm__code,
+.usm__tile--l5 .usm__mark {
+  stroke: none;
+}

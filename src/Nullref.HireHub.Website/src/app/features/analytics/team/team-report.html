@@ -1,0 +1,167 @@
+<app-card class="flow-card" data-testid="team-report">
+  <div class="team-heading">
+    <div>
+      <h3 class="flow-title">
+        Who converts submittals to interviews, and who needs help?
+        <app-hint title="Why this matters" guide="ins-team">
+          <strong>Question:</strong> who converts submittals to interviews, and who needs help? <strong>Action:</strong> coach, or rebalance jobs between recruiters. It is a conversation starter, not a ranking: it does not measure job difficulty or specialty mix. A recruiter under 5 submittals shows the count only.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">
+        For each recruiter, the applications that first reached each step in the last {{ preset() }} days, credited to the recruiter who held the job when it happened. The bars share one scale; the ratio at the end of a row is interviews divided by submittals. Sorted by placements.
+      </p>
+      <div class="flow-export">
+        <app-export-csv-button path="/analytics/export" fileBase="recruiter-conversion" subject="the recruiter conversion table" [params]="exportParams()" [disabled]="!report()" />
+      </div>
+    </div>
+    <div class="team-controls">
+      <div class="team-toggle" role="group" aria-label="Date range" data-testid="team-presets">
+        @for (days of presets; track days) {
+          <button type="button" class="flow-chip" [class.flow-chip--on]="preset() === days" [attr.aria-pressed]="preset() === days" (click)="setPreset(days)" [attr.data-testid]="'team-preset-' + days">Last {{ days }} days</button>
+        }
+      </div>
+      <div class="team-toggle" role="group" aria-label="Show as">
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'diagram'" [attr.aria-pressed]="view() === 'diagram'" (click)="setView('diagram')" data-testid="team-view-diagram">Diagram</button>
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'table'" [attr.aria-pressed]="view() === 'table'" (click)="setView('table')" data-testid="team-view-table">Table</button>
+      </div>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="team-error">{{ message }}</p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading team conversion">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    @if (r.recruiters.length === 0) {
+      <p class="empty-state" data-testid="team-empty">{{ summary() }} Try the longer range.</p>
+    } @else {
+      <div class="flow-frame" [class.flow-frame--stale]="loading()">
+        @if (view() === 'diagram') {
+          <app-funnel-bars-chart
+            [steps]="steps()"
+            [rows]="chartRows()"
+            chartTitle="Submittals, interviews, offers and starts per recruiter"
+            [summary]="summary()"
+            emptyText="No recruiter has any movement in this range."
+          />
+        } @else {
+          <p class="team-summary" data-testid="team-summary">{{ summary() }}</p>
+          <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Team conversion data table">
+            <table class="report-table flow-table" data-testid="team-table">
+              <caption class="visually-hidden">Submittals, interviews, offers and starts per recruiter, sorted by placements</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Recruiter</th>
+                  @for (s of r.steps; track s.step) {
+                    <th scope="col" class="text-right" [attr.title]="s.description">{{ s.name }}</th>
+                  }
+                  <th scope="col" class="text-right">Submit to interview</th>
+                  <th scope="col" class="text-right" title="Median days from an opening coming up (or, for a job with none, the job being created) to the recruiter's first submittal, credited to the recruiter on the job at that moment." data-testid="team-speed-header">Speed to submit</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.key) {
+                  <tr>
+                    <th scope="row">{{ row.name }}</th>
+                    @if (row.suppressed) {
+                      <td class="text-right font-mono">{{ row.submittals }}</td>
+                      <td class="text-right team-withheld" [attr.colspan]="r.steps.length + 1" [attr.title]="'Fewer than ' + r.minimumSampleSize + ' submittals: results withheld'">Fewer than {{ r.minimumSampleSize }} submittals: results withheld</td>
+                    } @else {
+                      @for (s of r.steps; track s.step; let i = $index) {
+                        <td class="text-right font-mono">{{ cell(row, i) }}</td>
+                      }
+                      <td class="text-right font-mono">{{ ratioText(row.ratio) }}</td>
+                      <td class="text-right font-mono" data-testid="team-speed-cell">{{ row.speedToSubmit }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">Whole team</th>
+                  @for (count of r.teamStepCounts; track $index) {
+                    <td class="text-right font-mono">{{ count }}</td>
+                  }
+                  <td class="text-right font-mono">{{ ratioText(r.teamSubmitToInterviewRatio) }}</td>
+                  <td class="text-right font-mono" data-testid="team-speed-team">{{ teamSpeed() }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        }
+      </div>
+
+      @if (targetRows().length > 0) {
+        <section class="team-targets" aria-labelledby="team-targets-heading" data-testid="team-targets">
+          <h4 id="team-targets-heading" class="team-targets__title">Against target</h4>
+          <p class="team-note">
+            Each result is the recruiter's count for the last {{ preset() }} days against their weekly target scaled to those days (the weekly target divided by 7 for each day, at the target in force that day). A recruiter's own target replaces the team default for that step. A dash means no target.
+          </p>
+          <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Against target data table">
+            <table class="report-table flow-table" data-testid="team-targets-table">
+              <caption class="visually-hidden">Results against weekly targets per recruiter, scaled to the date range</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Recruiter</th>
+                  @for (s of r.steps; track s.step) {
+                    <th scope="col" class="text-right">{{ s.name }}: result / target</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of targetRows(); track row.key) {
+                  <tr>
+                    <th scope="row">{{ row.name }}</th>
+                    @for (cell of row.cells; track $index) {
+                      <td class="text-right" [attr.title]="cell.ariaLabel">
+                        <span class="font-mono">{{ cell.figures }}</span>
+                        @if (cell.percentText) {
+                          <span class="team-targets__percent" [class.team-targets__percent--met]="cell.met">{{ cell.met ? '✓ ' : '' }}{{ cell.percentText }}</span>
+                        }
+                        <span class="visually-hidden">{{ cell.ariaLabel }}</span>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (hasSuppressed()) {
+        <p class="team-note" data-testid="team-suppressed-note">
+          Recruiters with fewer than {{ r.minimumSampleSize }} submittals show only that number; their other results and ratio are withheld because a few people are too few for a fair ratio.
+        </p>
+      }
+      @if (hasUnassigned()) {
+        <p class="team-note" data-testid="team-unassigned-note">
+          Unassigned holds steps taken on jobs that had no recruiter on record at the time.
+        </p>
+      }
+    }
+
+    <aside class="team-caution" data-testid="team-caution" aria-label="What this chart does not measure">
+      <strong>This is a conversation starter, not a ranking.</strong>
+      It does not measure how hard a job is to fill, the mix of specialties a recruiter carries, how long they have held their jobs, or the quality of the candidates who applied. Recruiters are listed by placements only
+      because that is the outcome the agency is paid for; a recruiter with a hard specialty or a few new jobs will look worse here without doing worse work. Use it to ask who might want help or a different set of jobs, not to judge people.
+    </aside>
+
+    <details class="team-how">
+      <summary>How the steps are counted</summary>
+      <ul>
+        @for (s of r.steps; track s.step) {
+          <li><strong>{{ s.name }}</strong>: {{ s.description }}</li>
+        }
+      </ul>
+      <p>
+        Each application counts once per step, the first time it reaches it; moving back and forth does not count again, and a step an application was moved past without stopping is not counted.
+        A step is credited to the recruiter on the job at the moment it happened, so an application submitted under one recruiter and interviewed after a hand-over counts as a submittal for the first and an interview for the second;
+        a ratio can therefore pass 100% right after a hand-over. When a job has no recruiter on record for that moment, the person the ticket is assigned to is used, then the job's current recruiter.
+        Submittals count the first move into a Submitted to client stage; a pipeline without one counts the first stage past screening instead. Starts are the day the placement was recorded, not the first day on the job.
+      </p>
+    </details>
+  }
+</app-card>

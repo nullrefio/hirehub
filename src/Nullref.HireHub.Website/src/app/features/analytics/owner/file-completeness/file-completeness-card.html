@@ -1,0 +1,159 @@
+<app-card class="flow-card" data-testid="owner-file-card">
+  <div class="owner-heading">
+    <div>
+      <h3 class="flow-title">
+        Personnel-file completeness
+        <app-hint title="Why this matters" guide="ins-assignments">
+          <strong>Question:</strong> what share of this month's placements had a complete personnel file, and which files are not? <strong>Action:</strong> fix the incomplete files before an audit or an accreditation survey. A file is complete when it held every credential the job requires, a skills checklist or competency record, and a background check, on every day the clinician worked in the month. The figure follows the Joint Commission's HCSS-6 (per diem) and HCSS-7 (travel) definitions, but the position descriptions you set on your jobs decide what "required" means, and the figure is not a statement that your company is compliant. A group of fewer than 5 placements shows as &lt;5.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">The share of travel and per diem placements with a complete file in a month, and the files that are not.</p>
+    </div>
+    <div class="fc__field">
+      <label for="fc-month">Month</label>
+      <div>
+        <select id="fc-month" class="fc__select" [value]="month() ?? ''" (change)="setMonth($any($event.target).value)" data-testid="owner-file-month">
+          @for (m of monthChoices(); track m.value) {
+            <option [value]="m.value" [selected]="m.value === month()">{{ m.label }}</option>
+          }
+        </select>
+        @if (report(); as r) {
+          @if (!r.isMonthComplete) {
+            <span class="fc__badge" data-testid="owner-file-partial">so far</span>
+          }
+        }
+      </div>
+    </div>
+  </div>
+  @if (monthError(); as message) {
+    <p class="flow-error fc__error" role="alert" data-testid="owner-file-month-error">{{ message }}</p>
+  }
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="owner-file-error">{{ message }}</p>
+    <button type="button" class="flow-chip" (click)="load()" data-testid="owner-file-retry">Try again</button>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading personnel-file completeness">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <div [class.flow-frame--stale]="loading()">
+      <p class="owner-summary" data-testid="owner-file-summary">{{ summary() }}</p>
+
+      <div class="fc__tiles" data-testid="owner-file-tiles">
+        @for (t of tiles(); track t.key) {
+          <app-kpi-tile [label]="t.title" [value]="t.value" [caption]="t.caption" [note]="t.note" [attr.data-testid]="'owner-file-tile-' + t.key" />
+        }
+      </div>
+
+      <div class="fc__head">
+        <h4 class="fc__subtitle" id="fc-trend-title">Last 12 months</h4>
+        <app-export-csv-button path="/analytics/export" fileBase="file-completeness" subject="personnel-file completeness" [params]="exportParams('file-completeness')" [disabled]="!report()" />
+      </div>
+      <div class="fc__controls owner-toggle" role="group" aria-label="Show the trend as" data-testid="owner-file-view">
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'chart'" [attr.aria-pressed]="view() === 'chart'" (click)="view.set('chart')" data-testid="owner-file-view-chart">Chart</button>
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'table'" [attr.aria-pressed]="view() === 'table'" (click)="view.set('table')" data-testid="owner-file-view-table">Table</button>
+      </div>
+
+      <div [hidden]="view() !== 'chart'" data-testid="owner-file-chart-wrap">
+        <app-file-completeness-chart [chart]="chart()" [summary]="summary()" />
+      </div>
+
+      <div [hidden]="view() !== 'table'" data-testid="owner-file-table-wrap">
+        <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="fc-trend-title">
+          <table class="report-table flow-table" data-testid="owner-file-table">
+            <caption class="visually-hidden">Placements with a complete personnel file, by month, for each of the last 12 months</caption>
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">Month</th>
+                @for (h of headings(); track h) {
+                  <th scope="colgroup" colspan="3" class="text-right">{{ h }}</th>
+                }
+              </tr>
+              <tr>
+                @for (h of headings(); track h) {
+                  <th scope="col" class="text-right">Complete</th>
+                  <th scope="col" class="text-right">Placements</th>
+                  <th scope="col" class="text-right">Rate</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of trend(); track row.key) {
+                <tr data-testid="owner-file-row">
+                  <th scope="row">{{ row.month }}@if (row.isPartial) { <span class="fc__badge">so far</span> }</th>
+                  @for (c of row.cells; track $index) {
+                    <td class="text-right font-mono">{{ c.complete }}</td>
+                    <td class="text-right font-mono">{{ c.placements }}</td>
+                    <td class="text-right font-mono">{{ c.rate }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (r.canViewFiles) {
+        <div class="fc__head">
+          <h4 class="fc__subtitle" id="fc-files-title">Incomplete files in {{ monthLabel() }}</h4>
+          <app-export-csv-button path="/analytics/export" fileBase="incomplete-files" subject="incomplete personnel files" [params]="exportParams('incomplete-files')" [disabled]="!report()" />
+        </div>
+        <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="fc-files-title">
+          <table class="report-table flow-table" data-testid="owner-file-files">
+            <caption class="visually-hidden">Placements of {{ monthLabel() }} whose personnel file was not complete, and what is missing</caption>
+            <thead>
+              <tr>
+                <th scope="col">Candidate</th>
+                <th scope="col">Job</th>
+                <th scope="col">Facility</th>
+                <th scope="col">Type</th>
+                <th scope="col">Dates</th>
+                <th scope="col">What's missing</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of files(); track f.key) {
+                <tr data-testid="owner-file-file-row">
+                  <th scope="row"><a [routerLink]="['/tickets', f.ticketId]">{{ f.candidate }}</a></th>
+                  <td>{{ f.job }}</td>
+                  <td>{{ f.facility || '-' }}</td>
+                  <td>{{ f.type }}</td>
+                  <td>{{ f.dates }}</td>
+                  <td>
+                    <ul class="fc__gaps">
+                      @for (g of f.gaps; track $index) {
+                        <li>{{ g }}</li>
+                      }
+                    </ul>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" data-testid="owner-file-files-empty">Every counted file was complete in {{ monthLabel() }}.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @for (note of notes(); track $index) {
+        <p class="owner-note" data-testid="owner-file-note">{{ note }}</p>
+      }
+
+      @if (!canManage) {
+        @if (roles().backgroundCheck) {
+          <p class="fc__banner" role="note" data-testid="owner-file-banner-background">No document type is set up as a background check yet; ask an admin.</p>
+        }
+        @if (roles().competency) {
+          <p class="fc__banner" role="note" data-testid="owner-file-banner-competency">No document type is set up as a skills checklist or competency record yet; ask an admin.</p>
+        }
+      }
+    </div>
+  }
+
+  @if (canManage) {
+    <app-file-completeness-setup [needsSetup]="needsSetup()" (changed)="load()" />
+  }
+</app-card>

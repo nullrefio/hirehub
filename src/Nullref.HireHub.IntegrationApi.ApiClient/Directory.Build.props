@@ -1,0 +1,29 @@
+<Project>
+  <!-- MSBuild only picks up the nearest Directory.Build.props, so import the solution-level one explicitly -->
+  <PropertyGroup>
+    <_ParentDirectoryBuildProps>$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))</_ParentDirectoryBuildProps>
+  </PropertyGroup>
+  <Import Project="$(_ParentDirectoryBuildProps)" Condition="'$(_ParentDirectoryBuildProps)' != ''" />
+  <!--
+    Scoped to THIS project only (MSBuild uses the nearest Directory.Build.props): mirrors C:\code\Nullref.Common\src\Directory.Build.props
+    so the package is versioned and published like every other Nullref package, without giving the rest of the HireHub solution
+    timestamp versions or packing. Override the output folder on non-Windows machines: -p:PackageOutputPath=/some/dir
+  -->
+  <PropertyGroup>
+    <!-- Disable the SDK's PackRelease behaviour which forces dotnet pack to use Release by default -->
+    <PackRelease>false</PackRelease>
+    <!-- Output all NuGet packages to the shared local feed -->
+    <PackageOutputPath Condition="'$(PackageOutputPath)' == ''">C:\code\nullref-nuget</PackageOutputPath>
+    <LocalFeedFolder Condition="'$(LocalFeedFolder)' == ''">$(PackageOutputPath)</LocalFeedFolder>
+
+    <!-- Version = UTC time bucketed to 5 minutes: yyyy.MMdd.HHmm (NuGet drops leading zeros: 2026.930.605) -->
+    <_VerMonthDay>$([MSBuild]::Add($([MSBuild]::Multiply($([System.DateTime]::UtcNow.Month), 100)), $([System.DateTime]::UtcNow.Day)))</_VerMonthDay>
+    <_VerBucket>$([MSBuild]::Multiply($([System.Math]::Floor($([MSBuild]::Divide($([System.DateTime]::UtcNow.Minute), 5)))), 5))</_VerBucket>
+    <_VerHourMinute>$([MSBuild]::Add($([MSBuild]::Multiply($([System.DateTime]::UtcNow.Hour), 100)), $(_VerBucket)))</_VerHourMinute>
+    <BuildVersion Condition="'$(BuildVersion)' == ''">$([System.DateTime]::UtcNow.Year).$(_VerMonthDay).$(_VerHourMinute)</BuildVersion>
+    <Version>$(BuildVersion)</Version>
+    <AssemblyVersion>$(BuildVersion).0</AssemblyVersion>
+    <FileVersion>$(BuildVersion).0</FileVersion>
+    <InformationalVersion>$(BuildVersion)</InformationalVersion>
+  </PropertyGroup>
+</Project>

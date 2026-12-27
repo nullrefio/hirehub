@@ -1,0 +1,126 @@
+<div class="page clients-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Clients
+        <app-hint title="Why this matters" guide="ins-clients">
+          <strong>Question:</strong> what do we have open with this client, who have we sent, and who do I call? <strong>Action:</strong> keep each client's facilities and contacts here, pick the facility on every job, and open a client's Summary before you call them. Every job is placed at a facility, and a client's credential requirements count towards readiness on its jobs.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle">The health systems, hospitals, clinics and MSPs you place people with, their facilities and who to talk to there.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="clients" />
+      @if (canManage) {
+        <app-button (clicked)="editing.set(null)" data-testid="client-new">New client</app-button>
+      }
+    </div>
+  </div>
+
+  @if (canViewAnalytics) {
+    <div class="clients-page__views">
+      <div class="clients-page__toggle" role="group" aria-label="Show clients as" data-testid="client-views">
+        <button type="button" class="clients-page__chip" [class.clients-page__chip--on]="view() === 'list'" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')" data-testid="client-view-list">List</button>
+        <button type="button" class="clients-page__chip" [class.clients-page__chip--on]="view() === 'scorecards'" [attr.aria-pressed]="view() === 'scorecards'" (click)="setView('scorecards')" data-testid="client-view-scorecards">Scorecards</button>
+      </div>
+      @if (showScorecards()) {
+        <div class="clients-page__toggle" role="group" aria-label="Date range" data-testid="client-scorecard-presets">
+          @for (days of presets; track days) {
+            <button type="button" class="clients-page__chip" [class.clients-page__chip--on]="preset() === days" [attr.aria-pressed]="preset() === days" (click)="setPreset(days)" [attr.data-testid]="'client-scorecard-preset-' + days">Last {{ days }} days</button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (showScorecards()) {
+    @if (scorecardsError()) {
+      <p class="clients-page__error" role="alert" data-testid="client-scorecards-error">
+        Couldn't load the client scorecards.
+        <button type="button" class="clients-page__chip" (click)="loadScorecards(true)" data-testid="client-scorecards-retry">Try again</button>
+      </p>
+    } @else if (!scorecards()) {
+      <app-skeleton-table [rows]="5" [columns]="6" label="Loading client scorecards" />
+    } @else if (scorecards(); as report) {
+      <div [class.clients-page__stale]="scorecardsLoading()">
+        <app-client-scorecards-table [report]="report" />
+      </div>
+    }
+  } @else {
+  <div class="clients-page__filters">
+    <label class="clients-page__search">
+      <span class="clients-page__label">Search clients</span>
+      <input class="search-input" type="search" [ngModel]="search()" (ngModelChange)="onSearch($event)" placeholder="Name" aria-label="Search clients" data-testid="client-search" />
+    </label>
+    <app-toggle class="clients-page__toggle" [ngModel]="includeInactive()" (ngModelChange)="toggleInactive($event)" data-testid="client-inactive">Show retired clients</app-toggle>
+  </div>
+
+  @if (loadError()) {
+    <p class="clients-page__error" role="alert">Couldn't load the clients from the server.</p>
+  }
+
+  @if (loading() && clients().length === 0) {
+    <app-skeleton-table [rows]="5" [columns]="5" label="Loading clients" />
+  } @else {
+    <div class="admin-card">
+      <table class="data-table" data-testid="client-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Kind</th>
+            <th>Facilities</th>
+            <th>Open jobs</th>
+            <th>Active placements</th>
+            <th class="data-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of clients(); track c.id) {
+            <tr>
+              <td>
+                <a class="clients-page__name" [routerLink]="['/clients', c.id]" [attr.aria-label]="'Open ' + c.name">{{ c.name }}</a>
+                @if (!c.isActive) {<span class="clients-page__retired">Retired</span>}
+              </td>
+              <td>{{ kindLabel(c.kind) }}</td>
+              <td>{{ c.facilityCount }}</td>
+              <td>{{ c.openJobCount }}</td>
+              <td>{{ c.activePlacementCount }}</td>
+              <td class="data-table__actions">
+                <div class="icon-btn-group">
+                  <a class="icon-btn" [routerLink]="['/clients', c.id]" [attr.aria-label]="'Open ' + c.name" title="Open the client page">
+                    <app-icon name="building" />
+                  </a>
+                  @if (canManage) {
+                    <button type="button" class="icon-btn" [attr.aria-label]="'Edit ' + c.name" title="Edit" (click)="editing.set(c)">
+                      <app-icon name="pencil" />
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" data-testid="client-empty">
+                @if (search()) {No clients match “{{ search() }}”.} @else {No clients yet.@if (canManage) { Add the first one to start placing jobs at its facilities.}}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-paginator
+      [pageNumber]="pageNumber()"
+      [pageSize]="pageSize()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [disabled]="loading()"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+  }
+</div>
+
+@if (editing() !== undefined) {
+  <app-client-form-dialog [client]="editing() ?? null" (saved)="clientSaved($event)" (closed)="editing.set(undefined)" />
+}

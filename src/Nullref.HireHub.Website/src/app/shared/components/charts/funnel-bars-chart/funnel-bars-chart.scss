@@ -1,0 +1,137 @@
+// Chunk 55b: the stepped-funnel bar chart. Tokens follow styles.scss; step colours are --chart-series-N.
+:host {
+  display: block;
+}
+
+.fbc__summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.fbc__empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.fbc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.fbc__swatch {
+  width: 1rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+// On a phone the labels would shrink below readable text, so the chart scrolls inside its own box (the page itself never scrolls sideways).
+.fbc__scroll {
+  overflow-x: auto;
+}
+
+.fbc__svg {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  height: auto;
+}
+
+.fbc__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.fbc__axis {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.fbc__tick,
+.fbc__count {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fbc__count {
+  fill: var(--color-text);
+  font-weight: 600;
+}
+
+.fbc__name {
+  fill: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fbc__note {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-style: italic;
+}
+
+.fbc__end {
+  fill: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fbc__pattern {
+  stroke: rgba(255, 255, 255, 0.6);
+  fill: none;
+}
+
+.fbc__pattern-fill {
+  fill: rgba(255, 255, 255, 0.7);
+}
+
+.fbc__bar {
+  stroke: var(--color-surface);
+  stroke-width: 0.5;
+}
+
+.fbc__bar-pattern {
+  pointer-events: none;
+}
+
+.fbc__row-bg {
+  fill: transparent;
+}
+
+.fbc__row {
+  outline: none;
+
+  &:hover .fbc__row-bg {
+    fill: var(--color-surface-hover);
+  }
+
+  &:focus-visible .fbc__row-bg {
+    fill: var(--color-primary-soft);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+}
+
+// Chunk 62c: the legend key of the dashed target tick.
+.fbc__goal-key {
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}

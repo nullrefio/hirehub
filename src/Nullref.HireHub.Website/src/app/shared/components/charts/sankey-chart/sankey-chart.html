@@ -1,0 +1,93 @@
+<div class="sankey" data-testid="sankey-chart">
+  <p class="sankey__summary" data-testid="sankey-summary">{{ summary() }}</p>
+
+  @if (layout().isEmpty) {
+    <p class="sankey__empty" data-testid="sankey-empty">{{ emptyText() }}</p>
+  } @else {
+    <div class="sankey__scroll">
+      <div class="sankey__plot">
+        <svg
+          class="sankey__svg"
+          [attr.viewBox]="'0 0 ' + layout().width + ' ' + layout().height"
+          role="group"
+          [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'"
+          data-testid="sankey-svg"
+        >
+          <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+          <desc [attr.id]="uid + '-desc'">{{ summary() }} Each flow is a stop for the keyboard: use the arrow keys to move between flows. The data table lists the same numbers.</desc>
+
+          <defs>
+            <pattern [attr.id]="uid + '-stripes'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="6" class="sankey__pattern" stroke-width="2.2" />
+            </pattern>
+            <pattern [attr.id]="uid + '-dots'" width="7" height="7" patternUnits="userSpaceOnUse">
+              <circle cx="3.5" cy="3.5" r="1.4" class="sankey__pattern-fill" />
+            </pattern>
+            <pattern [attr.id]="uid + '-cross'" width="7" height="7" patternUnits="userSpaceOnUse">
+              <path d="M0 0L7 7M7 0L0 7" class="sankey__pattern" stroke-width="1.4" />
+            </pattern>
+          </defs>
+
+          <g class="sankey__ribbons" aria-label="Flows" [class.sankey__ribbons--active]="active() !== null">
+            @for (r of layout().ribbons; track r.key; let i = $index) {
+              <g
+                class="sankey__ribbon"
+                [class.sankey__ribbon--active]="activeKey() === r.key"
+                role="img"
+                [attr.tabindex]="tabStopKey() === r.key ? 0 : -1"
+                [attr.data-ribbon-index]="i"
+                [attr.data-testid]="'sankey-ribbon-' + r.key"
+                [attr.aria-label]="label(r)"
+                (pointerenter)="show(r.key)"
+                (pointerleave)="hide()"
+                (focus)="onFocus(r.key)"
+                (blur)="hide()"
+                (keydown)="onKey($event, i)"
+              >
+                <title>{{ label(r) }}</title>
+                <path class="sankey__ribbon-fill" [attr.d]="r.path" [style.fill]="'var(--chart-series-' + r.slot + ')'" />
+                @if (patternUrl(r.pattern); as url) {
+                  <path class="sankey__ribbon-pattern" [attr.d]="r.path" [attr.fill]="url" />
+                }
+              </g>
+            }
+          </g>
+
+          @for (n of layout().left; track n.key) {
+            <g class="sankey__node sankey__node--left" [attr.data-testid]="'sankey-left-' + n.key">
+              <title>{{ n.label }}: {{ n.value }} {{ noun() }}</title>
+              <rect class="sankey__bar sankey__bar--source" [attr.x]="n.x" [attr.y]="n.y" [attr.width]="n.width" [attr.height]="n.height" />
+              <text class="sankey__label" [attr.x]="n.labelX" [attr.y]="n.labelY + 4" text-anchor="end" aria-hidden="true">{{ short(n.label, 'left') }} <tspan class="sankey__count" dx="2">{{ n.value }}</tspan></text>
+            </g>
+          }
+          @for (n of layout().right; track n.key) {
+            <g class="sankey__node sankey__node--right" [attr.data-testid]="'sankey-right-' + n.key">
+              <title>{{ n.label }}: {{ n.value }} {{ noun() }}</title>
+              <rect class="sankey__bar" [attr.x]="n.x" [attr.y]="n.y" [attr.width]="n.width" [attr.height]="n.height" [style.fill]="'var(--chart-series-' + n.slot + ')'" />
+              @if (patternUrl(n.pattern); as url) {
+                <rect class="sankey__bar-pattern" [attr.x]="n.x" [attr.y]="n.y" [attr.width]="n.width" [attr.height]="n.height" [attr.fill]="url" />
+              }
+              <text class="sankey__label sankey__label--outcome" [attr.x]="n.labelX" [attr.y]="n.labelY + 4" text-anchor="start" aria-hidden="true">{{ short(n.label, 'right') }} <tspan class="sankey__count" dx="2">{{ n.value }}</tspan></text>
+            </g>
+          }
+        </svg>
+
+        @if (active(); as a) {
+          <div
+            class="sankey__tooltip"
+            [class.sankey__tooltip--flip]="a.leftPercent > 55"
+            [style.left.%]="a.leftPercent"
+            [style.top.%]="a.topPercent"
+            aria-hidden="true"
+            data-testid="sankey-tooltip"
+          >
+            <div class="sankey__tooltip-title">{{ a.ribbon.sourceLabel }} to {{ a.ribbon.targetLabel }}</div>
+            <div><strong>{{ a.ribbon.value }}</strong> {{ a.ribbon.value === 1 ? 'ticket' : noun() }}</div>
+            <div>{{ a.share }} of {{ a.ribbon.sourceLabel }}</div>
+            <div>{{ a.targetShare }} of all who ended at {{ a.ribbon.targetLabel }}</div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

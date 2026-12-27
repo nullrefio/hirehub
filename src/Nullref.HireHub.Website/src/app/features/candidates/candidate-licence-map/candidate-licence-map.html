@@ -1,0 +1,35 @@
+<section class="licence-map" aria-labelledby="licence-map-heading">
+  <h3 id="licence-map-heading" class="licence-map__title">
+    Licensed in
+    <app-hint title="Licensed in" guide="ins-licence">
+      <strong>Question:</strong> which states can this clinician work in? <strong>Action:</strong> filter candidates for a job by licence state before you submit. Only verified licences count. A compact (NLC) licence covers its member states; a PT, OT, ASLP-IC or Counseling compact privilege counts for its own state only. Each compact's list says whether it has been checked against its source.
+    </app-hint>
+  </h3>
+  @if (loading()) {
+    <app-skeleton-list [rows]="2" [lines]="1" [cards]="false" label="Loading licences" />
+  } @else if (failed()) {
+    <p class="licence-map__note" role="alert">
+      Couldn't load the licence map.
+      <button type="button" class="licence-map__link" (click)="load()">Try again</button>
+    </p>
+  } @else {
+    <app-us-map
+      [map]="layout()"
+      mapLabel="States the candidate is licensed in"
+      emptyText="No verified state licences yet. Verify a licence under Documents and it shows here."
+      detailsLabel="Licences by state, as text"
+    />
+    @if (hasCompact() && compactNotes().length > 0) {
+      <div class="licence-map__note" data-testid="licence-provenance">
+        <p class="licence-map__note-title">Where the compact lists come from</p>
+        <ul class="licence-map__notes">
+          @for (n of compactNotes(); track n.key) {
+            <li data-testid="licence-provenance-item">{{ n.text }}@if (!n.verified) { Confirm the state with its board before placing.}</li>
+          }
+        </ul>
+      </div>
+    } @else if (hasCompact() && provenance()) {
+      <p class="licence-map__note" data-testid="licence-provenance">{{ provenance() }}</p>
+    }
+  }
+</section>

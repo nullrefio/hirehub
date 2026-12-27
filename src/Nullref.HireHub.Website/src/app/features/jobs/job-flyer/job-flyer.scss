@@ -1,0 +1,203 @@
+// The sheet is paper: fixed black-on-white regardless of the app's light/dark theme, so what the person sees is
+// what prints. Only the company accent colour comes from data (--flyer-accent, the career-site brand colour).
+.flyer-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-bottom: var(--space-6);
+}
+
+.flyer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+
+  &__back {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__paper {
+    display: inline-flex;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  &__paper-btn {
+    border: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+
+    &.is-active {
+      background: var(--color-primary);
+      color: var(--color-primary-contrast);
+    }
+  }
+}
+
+.flyer-status {
+  color: var(--color-text-muted);
+
+  &--error {
+    color: var(--color-warning);
+  }
+}
+
+.flyer-sheet {
+  --flyer-accent: #1e3a8a;
+  --sheet-w: 8.5in;
+  --sheet-h: 11in;
+
+  box-sizing: border-box;
+  width: var(--sheet-w);
+  // 1mm shorter than the paper: a sheet exactly as tall as the page can spill a blank second page.
+  height: calc(var(--sheet-h) - 1mm);
+  margin: 0 auto;
+  padding: 0.75in 0.8in;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #111;
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  border-top: 0.35in solid var(--flyer-accent);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  &--a4 {
+    --sheet-w: 210mm;
+    --sheet-h: 297mm;
+  }
+
+  &--letter {
+    --sheet-w: 8.5in;
+    --sheet-h: 11in;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 0.7in;
+  }
+
+  &__logo {
+    max-height: 0.7in;
+    max-width: 2.4in;
+    object-fit: contain;
+  }
+
+  &__company {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  &__kicker {
+    margin: 0.5in 0 0.1in;
+    color: var(--flyer-accent);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 2.9rem;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  &__details {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0.2in 0 0;
+    font-size: 1.15rem;
+    color: #333;
+
+    span + span::before {
+      content: '\00b7';
+      margin: 0 0.6rem;
+    }
+  }
+
+  &__pay {
+    margin: 0.12in 0 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  &__blurb {
+    margin: 0.3in 0 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: #222;
+    overflow-wrap: anywhere;
+  }
+
+  &__scan {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  &__qr {
+    width: 3.4in;
+    height: 3.4in;
+  }
+
+  &__cta {
+    margin: 0.1in 0 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  &__url {
+    margin: 0.06in 0 0;
+    font-size: 1rem;
+    color: #333;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media print {
+  .flyer-toolbar,
+  .flyer-status {
+    display: none;
+  }
+
+  .flyer-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .flyer-sheet {
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    box-shadow: none;
+    margin: 0;
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,36 @@
+.hotlists-page__name {
+  font-weight: 600;
+}
+
+.hotlists-page__sub {
+  display: block;
+  color: var(--color-text-muted, #5b6472);
+  font-size: 0.875rem;
+}
+
+.hotlists-page__scope {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.hotlists-page__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.hotlists-page__error {
+  color: var(--color-danger, #b42318);
+}
+
+.hotlists-page__link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

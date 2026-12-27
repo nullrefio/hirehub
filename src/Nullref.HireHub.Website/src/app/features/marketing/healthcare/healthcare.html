@@ -1,0 +1,138 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Healthcare and clinics</span>
+    <h1 class="mk-display">Hiring for clinical teams, without the <span class="mk-hl">paperwork chase</span>.</h1>
+    <p class="mk-lead">
+      Your roles are specialised, your hiring managers are busy clinicians and your candidates are
+      on shift. HireHub keeps the process short for them and the record complete for you.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container mk-split mk-split--reverse">
+    <div>
+      <span class="mk-eyebrow">Built for clinical hiring</span>
+      <h2 class="mk-h2">Short for clinicians, complete for you.</h2>
+      <ol class="rail">
+        @for (p of points; track p.title; let i = $index) {
+          <li>
+            <span class="rail__n">{{ '0' + (i + 1) }}</span>
+            <div>
+              <h3 class="mk-h3">{{ p.title }}</h3>
+              <p class="mk-body">{{ p.body }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-float score">
+        <div class="score__head">
+          <strong>Clinical scorecard · RN, ICU</strong>
+          <span class="score__demo">DEMO</span>
+        </div>
+        <div class="score__row"><span>Clinical judgement</span><span class="dots">●●●●○</span></div>
+        <div class="score__row"><span>Patient safety</span><span class="dots">●●●●●</span></div>
+        <div class="score__row"><span>Bedside manner</span><span class="dots">●●●●○</span></div>
+        <div class="score__foot"><span class="mk-btn mk-btn--primary">Submit scorecard</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mk-section mk-section--surface">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">Fields built for clinical jobs</span>
+      <h2 class="mk-h2">A job record that speaks clinical.</h2>
+      <p class="mk-lead">
+        Permanent roles, locum tenens and travel contracts each need different details. They live
+        on the job, not in a description that nobody can filter.
+      </p>
+      <ul class="chips">
+        <li class="mk-chip">Specialty and facility</li>
+        <li class="mk-chip">Employment type: permanent, locum tenens, travel contract</li>
+        <li class="mk-chip">Shift pattern, start date and duration in weeks</li>
+        <li class="mk-chip">Pay range shown on the public posting</li>
+      </ul>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Cedar Grove Health · Job record</strong></div>
+        <div class="mk-mock__rows">
+          <h3 class="job__title">ICU Registered Nurse</h3>
+          <dl class="job__facts">
+            <div><dt>Specialty</dt><dd>Critical Care (ICU)</dd></div>
+            <div><dt>Facility</dt><dd>Riverside Medical Center</dd></div>
+            <div><dt>Type</dt><dd>Travel contract</dd></div>
+            <div><dt>Shift</dt><dd>Nights, 12-hour</dd></div>
+            <div><dt>Starts</dt><dd>In 3 weeks</dd></div>
+            <div><dt>Duration</dt><dd>13 weeks</dd></div>
+          </dl>
+          <small class="job__note">Demo data for a fictional health system.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">Credentials and placements</span>
+      <h2 class="mk-h2">From credential check to placement, in one place.</h2>
+      <p class="mk-lead">
+        A travel nurse cannot start until the facility's packet is complete, and cannot keep
+        working if a card lapses mid-contract. These are built into HireHub today.
+      </p>
+    </div>
+
+    <div class="mk-grid mk-grid--2">
+      @for (f of available; track f.title) {
+        <div class="mk-card">
+          <span class="mk-pill mk-pill--green">Available</span>
+          <h3 class="mk-h3 avail__title">{{ f.title }}</h3>
+          <p class="mk-body">{{ f.body }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="mk-section-head insights__head">
+      <h3 class="mk-h3">For agency owners: see the risk and the return.</h3>
+      <p class="mk-body">Also built in, on the Owner tab, Queues and the wallboard.</p>
+    </div>
+
+    <div class="mk-grid mk-grid--2">
+      @for (f of insights; track f.title) {
+        <div class="mk-card">
+          <span class="mk-pill mk-pill--green">Available</span>
+          <h3 class="mk-h3 avail__title">{{ f.title }}</h3>
+          <p class="mk-body">{{ f.body }}</p>
+        </div>
+      }
+    </div>
+
+    <p class="mk-note">
+      Your team checks each credential and marks it verified in HireHub. HireHub does not check
+      licences with the board or issuer that granted them, so confirm at the source as you do today.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section mk-section--tint mk-section--tight">
+  <div class="mk-container demo">
+    <div>
+      <h2 class="mk-h3">See the Cedar Grove Health demo.</h2>
+      <p class="mk-body">
+        A sample healthcare provider with clinical pipelines, scorecards and months of hiring
+        history. Pick a person and you are in.
+      </p>
+    </div>
+    <a routerLink="/demo" class="mk-btn mk-btn--secondary mk-btn--lg">Sign in to the Cedar Grove Health demo</a>
+  </div>
+</section>
+
+<app-cta-band heading="Hire clinicians with less friction." />

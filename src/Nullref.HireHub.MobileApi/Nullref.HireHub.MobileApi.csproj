@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>nullref-hirehub-mobileapi</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Mobile host (M1, MOBILE-APP-PLAN.md section 2.2): a thin host on Hosting + Services.Core, like the IntegrationApi.
+         It does NOT reference RestApi (two hosts in one process would clash on the global Program class). -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Asp.Versioning.Mvc" />
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
+    <PackageReference Include="Nullref.Common.DependencyInjection" />
+    <PackageReference Include="Nullref.Common.SwaggerConfiguration" />
+    <PackageReference Include="Nullref.Docuparse.Parsing" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nullref.HireHub.Hosting\Nullref.HireHub.Hosting.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.Services.Core\Nullref.HireHub.Services.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Lets Nullref.HireHub.MobileApi.Tests reference this project's internal controller-route consts. -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>$(AssemblyName).Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

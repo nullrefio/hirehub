@@ -1,0 +1,88 @@
+<div class="page application-integrity-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Application Integrity<app-hint title="Application integrity" guide="a11">Block junk applications by exact email, email domain or IP address. Blocked applicants only see "Unable to process this application."</app-hint></h1>
+      <p class="page-header__subtitle">Blocklist entries that hard-block a matching application before a ticket/candidate is ever created. Matching is always an exact, case-insensitive comparison -- there is no wildcard or regex support, so an entry like "*.spam.com" will not do what it looks like it should.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="application-integrity" />
+    </div>
+  </div>
+
+  @if (auth.hasPermission(Permission.ManageApplicationIntegrity)) {
+    <app-card class="application-integrity-page__add-card">
+      <h2>Add entry</h2>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="application-integrity-page__form">
+        <app-form-field label="Type">
+          <select formControlName="type">
+            @for (type of entryTypes; track type) {
+              <option [value]="type">{{ typeLabel(type) }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field label="Value" [hint]="valueHint()" [error]="duplicateError()">
+          <app-hint title="Blocklist value" guide="a11">Matched exactly, ignoring upper and lower case. Wildcards such as *.spam.com don't work: enter the domain itself.</app-hint>
+          <input type="text" formControlName="value" />
+        </app-form-field>
+        <app-form-field label="Notes" hint="Optional.">
+          <textarea formControlName="notes" rows="2"></textarea>
+        </app-form-field>
+        <div class="application-integrity-page__form-actions">
+          <app-button type="submit" [disabled]="saving()">Add entry</app-button>
+        </div>
+      </form>
+    </app-card>
+  }
+
+  <h2 class="page-section__heading">Blocklist</h2>
+  <div>
+    @if (loading()) {
+      <app-skeleton-table [rows]="5" [columns]="5" label="Loading blocklist entries" />
+    } @else if (loadError()) {
+      <p class="application-integrity-page__load-error">Couldn't load blocklist entries.</p>
+    } @else {
+      <div class="admin-card">
+<table class="data-table application-integrity-page__table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Value</th>
+            <th>Notes</th>
+            <th>Added by</th>
+            <th class="data-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track entry.id) {
+            <tr>
+              <td>{{ typeLabel(entry.type) }}</td>
+              <td>{{ entry.value }}</td>
+              <td>{{ entry.notes || '—' }}</td>
+              <td>{{ userDisplayName(entry.addedByUserId) }}</td>
+              <td class="data-table__actions">
+                @if (auth.hasPermission(Permission.ManageApplicationIntegrity)) {
+                  <div class="icon-btn-group">
+                    <button
+                      type="button"
+                      class="icon-btn icon-btn--danger"
+                      aria-label="Delete"
+                      title="Delete"
+                      (click)="remove(entry)"
+                    >
+                      <app-icon name="trash" />
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No blocklist entries yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+</div>
+    }
+  </div>
+</div>

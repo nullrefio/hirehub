@@ -1,0 +1,47 @@
+<div
+  class="outcome-reason-prompt__overlay"
+  role="button"
+  tabindex="0"
+  (click)="cancel()"
+  (keydown.escape)="cancel()"
+>
+  <div class="outcome-reason-prompt" role="dialog" aria-modal="true" (mousedown)="$event.stopPropagation()">
+    <h3 class="outcome-reason-prompt__title">
+      {{ stageKind === StageKindConstants.Rejected ? 'Reject' : 'Mark as withdrawn' }}
+    </h3>
+    <p class="outcome-reason-prompt__subtitle">{{ candidateName }}</p>
+
+    @if (loading()) {
+      <div class="outcome-reason-prompt__field" role="status" aria-busy="true" aria-label="Loading reasons">
+        <app-skeleton width="30%" height="0.85rem" />
+        <app-skeleton variant="block" height="2.25rem" />
+      </div>
+    } @else {
+      <label class="outcome-reason-prompt__field">
+        <span>
+          Reason
+          @if (stageKind === StageKindConstants.Rejected) {
+            <span class="outcome-reason-prompt__required">*</span>
+          }
+        </span>
+        <select [value]="selectedReasonId()" (change)="onReasonChange($event)">
+          <option value="">
+            {{ stageKind === StageKindConstants.Rejected ? 'Select a reason…' : 'No reason (optional)' }}
+          </option>
+          @for (reason of reasons(); track reason.id) {
+            <option [value]="reason.id">{{ reason.name }}</option>
+          }
+        </select>
+      </label>
+
+      @if (reasons().length === 0) {
+        <p class="outcome-reason-prompt__hint">No reasons configured yet for this outcome.</p>
+      }
+    }
+
+    <div class="outcome-reason-prompt__actions">
+      <app-button type="button" variant="ghost" (clicked)="cancel()">Cancel</app-button>
+      <app-button type="button" [disabled]="!canConfirm" (clicked)="confirm()">Confirm</app-button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.msbuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Nullref.Common.SwaggerGeneration" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.console">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Deliberately references ONLY the IntegrationApi host (not RestApi): the two hosts both expose a
+         global `Program` class, and the architecture tests must see exactly the IntegrationApi's own
+         controllers, services and schemes. -->
+    <ProjectReference Include="..\Nullref.HireHub.IntegrationApi\Nullref.HireHub.IntegrationApi.csproj" />
+    <!-- The NuGet client boards use (ApiClientTests): it has no Program, so referencing it is safe. Its types share names with the server-side models
+         (IntegrationProblem, PingModel, ...): ApiClientTests uses a namespace alias, and no other test file imports Nullref.HireHub.IntegrationApi.ApiClient. -->
+    <ProjectReference Include="..\Nullref.HireHub.IntegrationApi.ApiClient\Nullref.HireHub.IntegrationApi.ApiClient.csproj" />
+  </ItemGroup>
+
+</Project>

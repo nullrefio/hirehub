@@ -1,0 +1,115 @@
+<div class="page notifications-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Slack &amp; Teams<app-hint title="Slack and Teams" guide="a13">Post a short message to a Slack or Microsoft Teams channel when something happens. Create an incoming webhook in Slack or Teams, paste its URL here, and choose the events to send. The URL is a secret: it is stored encrypted and never shown again, only its last few characters.</app-hint></h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="notifications" />
+      <app-button (clicked)="startCreate()">New channel</app-button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <app-modal [title]="editingId() ? 'Edit channel' : 'New channel'" size="md" (closed)="cancel()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="notifications-page__form-help">
+          <app-page-help key="notifications-channel" [page]="false" />
+        </div>
+        <app-form-field label="Name">
+          <input type="text" formControlName="name" />
+        </app-form-field>
+        <app-form-field label="Provider">
+          <select formControlName="provider">
+            @for (p of providers; track p) {
+              <option [value]="p">{{ p === 'Teams' ? 'Microsoft Teams' : 'Slack' }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field label="Webhook URL" [hint]="editingId() ? 'Leave blank to keep the saved URL.' : 'Slack: https://hooks.slack.com/... Teams: a webhook.office.com or logic.azure.com URL.'">
+          <input type="password" autocomplete="off" formControlName="webhookUrl" />
+        </app-form-field>
+
+        <fieldset class="notifications-page__events">
+          <legend>Send a message when</legend>
+          @for (option of eventOptions; track option.kind) {
+            <label class="notifications-page__check">
+              <input type="checkbox" [checked]="isEventSelected(option.kind)" (change)="toggleEvent(option.kind, $any($event.target).checked)" />
+              {{ option.label }}
+            </label>
+          }
+        </fieldset>
+
+        <label class="notifications-page__check">
+          <input type="checkbox" formControlName="includeCandidateNames" />
+          Include candidate names
+        </label>
+        <label class="notifications-page__check">
+          <input type="checkbox" formControlName="isActive" />
+          Active
+        </label>
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editingId() ? 'Save changes' : 'Save channel' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="4" [columns]="6" label="Loading channels" />
+  } @else {
+    <div class="admin-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Provider</th>
+            <th>Webhook</th>
+            <th>Events</th>
+            <th>Status</th>
+            <th class="data-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (channel of channels(); track channel.id) {
+            <tr>
+              <td>{{ channel.name }}</td>
+              <td>{{ channel.provider }}</td>
+              <td class="notifications-page__hint">••••{{ channel.webhookUrlHint }}</td>
+              <td>
+                {{ eventsText(channel) }}
+                @if (channel.includeCandidateNames) { <div>Names included</div> }
+              </td>
+              <td>
+                {{ channel.isActive ? 'Active' : 'Paused' }}
+                @if (channel.lastError) {
+                  <div class="notifications-page__error">Last error: {{ channel.lastError }}</div>
+                } @else if (channel.lastDeliveredAt) {
+                  <div>Last sent {{ channel.lastDeliveredAt | date: 'medium' }}</div>
+                }
+              </td>
+              <td class="data-table__actions">
+                <div class="icon-btn-group">
+                  <button type="button" class="icon-btn" aria-label="Send test" title="Send test" [disabled]="testingId() !== null" (click)="sendTest(channel)">
+                    <app-icon name="message-square" />
+                  </button>
+                  <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEdit(channel)">
+                    <app-icon name="pencil" />
+                  </button>
+                  <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="remove(channel)">
+                    <app-icon name="trash" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">No channels yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

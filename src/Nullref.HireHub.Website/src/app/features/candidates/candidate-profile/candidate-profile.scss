@@ -1,0 +1,316 @@
+.candidate-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  &__tabs {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text);
+    }
+
+    &--active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+    }
+  }
+
+  &__tab-count {
+    min-width: 1.25rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--color-bg-elevated);
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  /* Fixed minimum height so switching tabs doesn't make the dialog jump. */
+  &__panel {
+    min-height: 320px;
+  }
+
+  &__not-found {
+    color: var(--color-text-muted);
+  }
+
+  &__contact {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0 0 1rem;
+
+    dt {
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__resume {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__resume-empty {
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  &__dropzone {
+    flex: 1 1 100%;
+  }
+
+  &__resume-status {
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  &__resume-error {
+    color: var(--color-danger);
+    margin: 0;
+  }
+
+  &__parsed-prompt {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-elevated);
+  }
+
+  &__parsed-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.5rem 0;
+    font-size: 0.85rem;
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.25rem 0.5rem;
+    }
+
+    th {
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+  }
+
+  &__parsed-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  &__tag-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0 0 1rem;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    font-size: 0.85rem;
+  }
+
+  &__chip-remove {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    line-height: 1;
+    padding: 0;
+    font-size: 0.95rem;
+
+    &:hover {
+      color: var(--color-danger);
+    }
+  }
+
+  &__tag-empty,
+  &__note-empty,
+  &__timeline-empty {
+    color: var(--color-text-muted);
+    list-style: none;
+  }
+
+  &__tag-add {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  &__note-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__note {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__note-body {
+    margin: 0 0 0.25rem;
+    white-space: pre-wrap;
+  }
+
+  &__note-when {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  &__timeline-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  &__timeline-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  &__timeline-badge {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--color-bg-elevated);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+
+    &--Created {
+      color: var(--color-success);
+      border-color: var(--color-success);
+    }
+
+    &--SourceChanged {
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+
+    &--Applied {
+      color: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    &--StageChanged {
+      color: var(--color-warning);
+      border-color: var(--color-warning);
+    }
+  }
+
+  &__timeline-when {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  &__timeline-job {
+    color: var(--color-text-muted);
+  }
+}
+
+.candidate-profile__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.candidate-profile__skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.candidate-profile__skeleton-tags {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.candidate-profile__help {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.candidate-profile__home {
+  margin: 1rem 0;
+}
+
+.candidate-profile__home-heading {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.candidate-profile__home-value {
+  margin: 0 0 0.25rem;
+}
+
+.candidate-profile__home-status,
+.candidate-profile__home-hint {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.candidate-profile__home-row {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr;
+  gap: 0.75rem;
+}
+
+.candidate-profile__home-error {
+  margin: 0 0 0.5rem;
+  color: var(--color-danger, #b42318);
+}

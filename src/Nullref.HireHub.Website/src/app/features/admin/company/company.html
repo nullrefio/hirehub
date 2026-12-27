@@ -1,0 +1,217 @@
+<div class="page company-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Company Information<app-hint title="Company information" guide="a3">Your agency's profile and eleven workspace switches that turn optional behaviour on. Ten start <strong>Off</strong> (interview-feedback reminders start <strong>On</strong>); click <strong>Edit</strong> to change them.</app-hint></h1>
+      <p class="page-header__subtitle">Your company profile and workspace settings.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="company" />
+      <app-button [disabled]="loading()" (clicked)="startEdit()">Edit</app-button>
+    </div>
+  </div>
+
+  @if (loadError()) {
+    <p class="company-page__load-error">
+      Couldn't load the company profile from the server — showing an empty form.
+    </p>
+  }
+
+  @if (saved()) {
+    <p class="company-page__saved" role="status">Saved.</p>
+  }
+
+  @if (loading()) {
+    <app-card>
+      <div class="company-page__skeleton" role="status" aria-busy="true" aria-label="Loading company profile">
+        @for (i of [0, 1, 2]; track i) {
+          <div class="company-page__skeleton-field">
+            <app-skeleton width="30%" height="0.85rem" />
+            <app-skeleton variant="block" [height]="i === 2 ? '5rem' : '2.25rem'" />
+          </div>
+        }
+        @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+          <app-skeleton [width]="i % 2 === 0 ? '60%' : '70%'" />
+        }
+      </div>
+    </app-card>
+  } @else {
+    <app-card>
+      <dl class="company-page__summary">
+        <div class="company-page__summary-row">
+          <dt>Company name</dt>
+          <dd>{{ summary().name || '—' }}</dd>
+        </div>
+        <div class="company-page__summary-row">
+          <dt>Website</dt>
+          <dd>{{ summary().website || '—' }}</dd>
+        </div>
+        <div class="company-page__summary-row">
+          <dt>Address</dt>
+          <dd class="company-page__address">{{ summary().address || '—' }}</dd>
+        </div>
+        <div class="company-page__summary-row">
+          <dt>Logo URL</dt>
+          <dd>{{ summary().logoUrl || '—' }}</dd>
+        </div>
+        <div class="company-page__summary-row">
+          <dt>Brand colour</dt>
+          <dd>{{ summary().primaryColorHex || '—' }}</dd>
+        </div>
+        <div class="company-page__summary-row">
+          <dt>Career site headline</dt>
+          <dd>{{ summary().headline || '—' }}</dd>
+        </div>
+        <div class="company-page__summary-row">
+          <dt>Career site description</dt>
+          <dd class="company-page__address">{{ summary().careerSiteDescription || '—' }}</dd>
+        </div>
+      </dl>
+    </app-card>
+
+    <h2 class="page-section__heading company-page__settings-heading">Settings</h2>
+    <div class="admin-card">
+      <table class="data-table company-page__settings-table">
+        <thead>
+          <tr>
+            <th>Setting<app-hint title="Settings" guide="a3">Each switch applies to the whole workspace. Click <strong>Edit</strong> and use the <strong>?</strong> next to each switch to see what it does.</app-hint></th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (toggle of toggles; track toggle.key) {
+            <tr>
+              <td>{{ toggle.label }}</td>
+              <td>
+                <span class="badge" [class.badge--success]="summary()[toggle.key]">{{ summary()[toggle.key] ? 'On' : 'Off' }}</span>
+              </td>
+            </tr>
+          }
+          <tr>
+            <td>Interview feedback reminder delay</td>
+            <td>{{ summary().feedbackReminderAfterHours }} hours</td>
+          </tr>
+          <tr>
+            <td>Client reply window for submittals</td>
+            <td>{{ summary().submittalFeedbackHours }} hours</td>
+          </tr>
+          <tr>
+            <td>Client ownership window for submittals</td>
+            <td>{{ summary().submittalOwnershipDays }} days</td>
+          </tr>
+          <tr>
+            <td>Hide finished cards on the board</td>
+            <td>{{ hideClosedSummary() }}</td>
+          </tr>
+          <tr>
+            <td>Local radius</td>
+            <td>{{ localRadiusSummary() }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (savedCompany(); as savedCompany) {
+    <app-board-settings [company]="savedCompany" (saved)="onBoardSettingsSaved($event)" />
+  }
+
+  @if (!loading()) {
+    <app-kiosk-panel />
+    <app-embed-jobs-panel />
+  }
+
+  @if (showForm()) {
+    <app-modal title="Edit company information" size="md" (closed)="cancel()">
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="company-page__form-help">
+          <app-page-help key="company-edit" [page]="false" />
+        </div>
+        <app-form-field label="Company name">
+          <app-hint title="Company name" guide="a1">Your agency's trading name. Your careers-site address was made from the name when the workspace was created and can't be changed.</app-hint>
+          <input type="text" formControlName="name" />
+        </app-form-field>
+        <app-form-field label="Website">
+          <input type="url" formControlName="website" placeholder="https://…" />
+        </app-form-field>
+        <app-form-field label="Address">
+          <textarea formControlName="address" rows="3"></textarea>
+        </app-form-field>
+        <app-form-field label="Logo URL" hint="A link to your logo image. Shown on your careers site.">
+          <input type="url" formControlName="logoUrl" placeholder="https://…" />
+        </app-form-field>
+        <app-form-field
+          label="Brand colour"
+          hint="A hex colour such as #1e3a8a."
+          [error]="form.controls.primaryColorHex.touched && form.controls.primaryColorHex.invalid ? 'Use # followed by six hex digits, for example #1e3a8a.' : null"
+        >
+          <input type="text" formControlName="primaryColorHex" placeholder="#1e3a8a" />
+        </app-form-field>
+        <app-form-field label="Career site headline">
+          <input type="text" formControlName="headline" />
+        </app-form-field>
+        <app-form-field label="Career site description">
+          <textarea formControlName="careerSiteDescription" rows="3"></textarea>
+        </app-form-field>
+
+        @for (toggle of toggles; track toggle.key) {
+          <app-toggle [formControlName]="toggle.key" [hint]="toggle.hint">{{ toggle.label }}<app-hint [title]="toggle.label" guide="a3">{{ toggle.help }}</app-hint></app-toggle>
+        }
+
+        <app-form-field
+          label="Feedback reminder delay (hours)"
+          hint="The first reminder goes out this many hours after an interview ends, the final one at three times that. 1 to 168."
+          [error]="form.controls.feedbackReminderAfterHours.touched && form.controls.feedbackReminderAfterHours.invalid ? 'Enter a whole number of hours from 1 to 168.' : null"
+        >
+          <input type="number" formControlName="feedbackReminderAfterHours" min="1" max="168" step="1" />
+        </app-form-field>
+
+        <app-form-field
+          label="Client reply window for submittals (hours)"
+          hint="A submittal the client has not answered after this many hours shows as No reply on the Submittals list and the summary, and can fire the Submittal awaiting feedback automation. 1 to 720."
+          [error]="form.controls.submittalFeedbackHours.touched && form.controls.submittalFeedbackHours.invalid ? 'Enter a whole number of hours from 1 to 720.' : null"
+        >
+          <input type="number" formControlName="submittalFeedbackHours" min="1" max="720" step="1" />
+        </app-form-field>
+
+        <app-form-field
+          label="Client ownership window for submittals (days)"
+          hint="A candidate already sent to a client within this many days shows an Already submitted warning when someone sends them to that client again, at any of its facilities. A withdrawn submittal does not count. 1 to 365."
+          [error]="form.controls.submittalOwnershipDays.touched && form.controls.submittalOwnershipDays.invalid ? 'Enter a whole number of days from 1 to 365.' : null"
+        >
+          <input type="number" formControlName="submittalOwnershipDays" min="1" max="365" step="1" />
+        </app-form-field>
+
+        <app-form-field
+          label="Hide finished cards after (days)"
+          hint="Hired, Rejected and Withdrawn cards leave the board this many days after they entered that stage. On Hold cards are never hidden, and hidden candidates stay searchable. 1 to 365."
+          [error]="!form.controls.boardNeverHide.value && form.controls.boardHideClosedAfterDays.touched && form.controls.boardHideClosedAfterDays.invalid ? 'Enter a whole number of days from 1 to 365.' : null"
+        >
+          <input type="number" formControlName="boardHideClosedAfterDays" min="1" max="365" step="1" />
+        </app-form-field>
+        <label class="company-never-hide">
+          <input type="checkbox" formControlName="boardNeverHide" />
+          Never hide finished cards
+        </label>
+
+        <app-form-field
+          label="Local radius (miles)"
+          hint="Used from a later update to flag candidates who live within this distance of a facility, so your team can check your agency's stipend policy. 1 to 500. Distances are straight lines between ZIP codes."
+          [error]="!form.controls.localRadiusOff.value && form.controls.localRadiusMiles.touched && form.controls.localRadiusMiles.invalid ? 'Enter a whole number of miles from 1 to 500.' : null"
+        >
+          <input type="number" formControlName="localRadiusMiles" min="1" max="500" step="1" aria-label="Local radius (miles)" />
+        </app-form-field>
+        <label class="company-never-hide">
+          <input type="checkbox" formControlName="localRadiusOff" />
+          Off (do not flag local candidates)
+        </label>
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save changes' }}
+          </app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+</div>

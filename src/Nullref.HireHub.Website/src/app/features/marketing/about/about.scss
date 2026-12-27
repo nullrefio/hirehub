@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.about-beliefs__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.about-belief {
+  display: grid;
+  grid-template-columns: 3.5rem auto minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--color-border);
+
+  .mk-icon-tile {
+    margin: 0;
+  }
+
+  .mk-body {
+    max-width: 38rem;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    > div {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.about-belief__n {
+  font-family: var(--mk-font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--color-text-faint);
+  padding-top: 0.8rem;
+}
+
+.about-stance__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 1.25rem 1.25rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px dashed var(--color-border);
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+}

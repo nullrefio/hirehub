@@ -1,0 +1,114 @@
+<div class="page targets-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Targets
+        <app-hint title="Weekly targets" guide="ins-targets">
+          <strong>Question:</strong> am I on track against my target this week? <strong>Action:</strong> set a weekly number for the team, and a different one for a recruiter who needs it. My Desk shows "Submittals 7 / 10" with a progress bar, and the Team tab shows each recruiter's result as a percent of target. Until you add a target, those pages look as they always did.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle">Weekly targets for the team and for individual recruiters.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-button (clicked)="startCreate()" [disabled]="!!error()">New target</app-button>
+    </div>
+  </div>
+
+  <ul class="targets-page__rules" data-testid="targets-rules">
+    <li>A target is a number a <strong>week</strong> (Monday to Sunday) and applies from the day you pick until a later row for the same person and number replaces it. Earlier rows stay as history.</li>
+    <li>A <strong>personal</strong> target replaces the <strong>team default</strong> for that number, for that person only. Remove it to go back to the default.</li>
+    <li>A target of <strong>0</strong> means "no target from this date": it ends a target, or excuses one person from the team default.</li>
+    @if (canViewRates) {
+      <li>A <strong>spread</strong> target is money and is only shown to people who can view rates.</li>
+    }
+  </ul>
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="5" [columns]="6" label="Loading targets" />
+  } @else if (error(); as message) {
+    <p class="targets-page__error" role="alert" data-testid="targets-error">
+      {{ message }}
+      <button type="button" class="targets-page__link" (click)="load()">Try again</button>
+    </p>
+  } @else {
+    <div class="admin-card">
+      <table class="data-table targets-page__table" data-testid="targets-table">
+        <caption class="visually-hidden">Weekly targets, the team default first, then each recruiter</caption>
+        <thead>
+          <tr>
+            <th scope="col">Who</th>
+            <th scope="col">Number</th>
+            <th scope="col">Target</th>
+            <th scope="col">From</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="data-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr [attr.data-testid]="'target-row-' + row.id">
+              <th scope="row">{{ whoText(row) }}</th>
+              <td>{{ metricLabel(row.metric) }}</td>
+              <td>{{ perWeekText(row.metric, row.perWeek) }}</td>
+              <td>{{ dateText(row.effectiveFrom) }}</td>
+              <td>
+                <span class="targets-page__status targets-page__status--{{ row.status }}"><span aria-hidden="true">{{ statusMark(row.status) }}</span> {{ statusText(row.status) }}</span>
+              </td>
+              <td class="data-table__actions">
+                <div class="icon-btn-group">
+                  <button type="button" class="icon-btn" aria-label="Edit this target" title="Edit" (click)="startEdit(row)">
+                    <app-icon name="pencil" />
+                  </button>
+                  <button type="button" class="icon-btn icon-btn--danger" aria-label="Remove this target" title="Remove" (click)="remove(row)">
+                    <app-icon name="trash" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" data-testid="targets-empty">No targets yet. Add a team default to see progress bars on My Desk.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (showForm()) {
+    <app-modal [title]="editing() ? 'Edit target' : 'New target'" size="md" (closed)="cancel()">
+      <form (ngSubmit)="submit()" data-testid="target-form">
+        <app-form-field label="Who" hint="The team default applies to everyone without a personal target.">
+          <select name="who" (change)="onWho($event)" [disabled]="!!editing()" data-testid="target-who">
+            <option value="" [selected]="formWho() === ''">Team default</option>
+            @for (person of whoChoices(); track person.userId) {
+              <option [value]="person.userId" [selected]="person.userId === formWho()">{{ person.firstName }} {{ person.lastName }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field label="Number" [hint]="choiceHelp()">
+          <select name="metric" (change)="onMetric($event)" [disabled]="!!editing()" data-testid="target-metric">
+            @for (choice of choices; track choice.value) {
+              <option [value]="choice.value" [selected]="choice.value === formMetric()">{{ choice.label }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field [label]="isSpread() ? 'Target a week (dollars)' : 'Target a week'" hint="0 means no target from the date below.">
+          <input type="number" name="perWeek" min="0" step="any" [value]="formPerWeek() ?? ''" (input)="onPerWeek($event)" data-testid="target-per-week" />
+        </app-form-field>
+        <app-form-field label="Applies from" hint="A Monday starts a clean week; any day works.">
+          <input type="date" name="from" [value]="formFrom()" (input)="onFrom($event)" data-testid="target-from" />
+        </app-form-field>
+
+        @if (formError(); as problem) {
+          <p class="targets-page__error" role="alert" data-testid="target-form-error">{{ problem }}</p>
+        }
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add target' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+</div>

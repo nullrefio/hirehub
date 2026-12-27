@@ -1,0 +1,22 @@
+<div class="skeleton-list">
+  @for (i of rowIndexes; track i) {
+    @if (cards) {
+      <app-card>
+        <ng-container [ngTemplateOutlet]="row" />
+      </app-card>
+    } @else {
+      <div class="skeleton-list__bare-row">
+        <ng-container [ngTemplateOutlet]="row" />
+      </div>
+    }
+  }
+</div>
+
+<ng-template #row>
+  <div class="skeleton-list__row">
+    <app-skeleton width="40%" height="1.1rem" />
+    @for (d of detailIndexes; track d) {
+      <app-skeleton [width]="d % 2 === 0 ? '75%' : '55%'" />
+    }
+  </div>
+</ng-template>

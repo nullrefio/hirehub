@@ -1,0 +1,88 @@
+<div class="page offer-letter-templates-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Offer Letter Templates<app-hint title="Offer letter templates" guide="a8">The letter the candidate reads and signs online. An offer can't be sent to a candidate without one.</app-hint></h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="offer-letter-templates" />
+      <app-button (clicked)="startCreate()">New template</app-button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <app-modal [title]="editingId() ? 'Edit template' : 'New template'" size="lg" (closed)="cancel()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="offer-letter-templates-page__form-help">
+          <app-page-help key="offer-letter-templates-form" [page]="false" />
+        </div>
+        <app-form-field label="Name">
+          <input type="text" formControlName="name" />
+        </app-form-field>
+
+        <div class="offer-letter-templates-page__token-hint">
+          Allowed tokens: <code>{{ '{{' }}candidate.first_name{{ '}}' }}</code>,
+          <code>{{ '{{' }}candidate.last_name{{ '}}' }}</code>,
+          <code>{{ '{{' }}job.title{{ '}}' }}</code>,
+          <code>{{ '{{' }}company.name{{ '}}' }}</code>,
+          <code>{{ '{{' }}offer.compensation{{ '}}' }}</code>,
+          <code>{{ '{{' }}offer.start_date{{ '}}' }}</code> — any other token is rejected on save.
+        </div>
+
+        <app-form-field label="Subject">
+          <input type="text" formControlName="subject" />
+        </app-form-field>
+        <app-form-field label="Body">
+          <app-hint title="Placeholders" guide="a8">Besides the four email placeholders, offer letters can use <code>{{ '{{' }}offer.compensation{{ '}}' }}</code> (e.g. "49.00 USD") and <code>{{ '{{' }}offer.start_date{{ '}}' }}</code> (e.g. "2026-11-02"). Any other placeholder is rejected when you save.</app-hint>
+          <textarea formControlName="body" rows="8"></textarea>
+        </app-form-field>
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editingId() ? 'Save changes' : 'Save template' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="5" [columns]="5" label="Loading offer letter templates" />
+  } @else {
+  <div class="admin-card">
+<table class="data-table offer-letter-templates-page__table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Subject</th>
+        <th>Body</th>
+        <th>Version<app-hint title="Version" guide="a8">Goes up each time you save the template. Offers already sent keep the wording they were sent with.</app-hint></th>
+        <th class="data-table__actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (template of templates(); track template.id) {
+        <tr>
+          <td>{{ template.name }}</td>
+          <td>{{ template.subject }}</td>
+          <td>{{ bodyPreview(template.body) }}</td>
+          <td>{{ template.version }}</td>
+          <td class="data-table__actions">
+            <div class="icon-btn-group">
+              <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEdit(template)">
+                <app-icon name="pencil" />
+              </button>
+              <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="remove(template)">
+                <app-icon name="trash" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No offer letter templates yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+  }
+</div>

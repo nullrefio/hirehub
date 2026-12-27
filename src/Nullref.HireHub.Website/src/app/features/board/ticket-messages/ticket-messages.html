@@ -1,0 +1,52 @@
+<h3 class="ticket-messages__title">Messages</h3>
+
+@if (loading()) {
+  <app-skeleton-list [rows]="1" [lines]="3" [cards]="false" label="Loading messages" />
+} @else if (failed()) {
+  <div class="ticket-messages__note" role="alert">
+    <p>We couldn't load the conversation for this card.</p>
+    <app-button variant="secondary" (clicked)="load()">Try again</app-button>
+  </div>
+} @else if (conversation(); as c) {
+  <div class="ticket-messages__thread">
+    <p class="ticket-messages__meta">
+      Last message {{ c.lastMessageTimestamp | date: 'medium' }}
+      @if (c.unreadCount > 0) {
+        <span class="badge badge--warning">{{ c.unreadCount }} unread</span>
+      }
+    </p>
+    @if (c.lastMessagePreview) {
+      <p class="ticket-messages__preview">{{ c.lastMessagePreview }}</p>
+    }
+    <a class="ticket-messages__open" [routerLink]="['/messages', c.conversationId]">Open conversation</a>
+  </div>
+} @else if (!canStart()) {
+  <p class="ticket-messages__note">You can read messages but not start a conversation with your role.</p>
+} @else if (candidateEmail() === undefined) {
+  <app-skeleton-list [rows]="1" [lines]="2" [cards]="false" label="Loading candidate" />
+} @else if (!candidateEmail()) {
+  <p class="ticket-messages__note">This candidate has no email address on file, so they can't be messaged.</p>
+} @else {
+  <form class="ticket-messages__form" (submit)="submit($event)">
+    <p class="ticket-messages__help">
+      Start a conversation with this candidate. They are emailed a link to reply in their candidate hub.
+    </p>
+    <label class="ticket-messages__label" for="ticket-messages-body">First message</label>
+    <textarea
+      id="ticket-messages-body"
+      rows="5"
+      placeholder="Write a message to the candidate..."
+      [attr.maxlength]="maxLength"
+      [value]="draft()"
+      [disabled]="saving()"
+      (input)="onInput($event)"
+    ></textarea>
+    <span class="ticket-messages__count">{{ draft().length }}/{{ maxLength }} characters</span>
+    @if (sendError(); as message) {
+      <p class="ticket-messages__error" role="alert">{{ message }}</p>
+    }
+    <div class="ticket-messages__actions">
+      <app-button type="submit" [disabled]="saving() || draft().trim().length === 0">Send message</app-button>
+    </div>
+  </form>
+}

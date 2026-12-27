@@ -1,0 +1,39 @@
+<div class="embed" #root [style.--color-primary]="accent()" [style.--color-accent]="accent()">
+  @if (loading()) {
+    <p class="embed__status" role="status" aria-busy="true">Loading open positions...</p>
+  } @else if (unavailable()) {
+    <p class="embed__status">Open positions are unavailable right now.</p>
+  } @else if (jobs().length === 0) {
+    <p class="embed__status">There are no open positions right now.</p>
+  } @else {
+    <ul class="embed__jobs">
+      @for (job of visibleJobs(); track job.id) {
+        <li>
+          <a class="embed__job" [href]="jobUrl(job)" target="_blank" rel="noopener">
+            <span class="embed__job-title">{{ job.title }}</span>
+            <span class="embed__job-meta">
+              @if (job.location) {
+                <span>{{ job.location }}</span>
+              }
+              @if (job.employmentType) {
+                <span>{{ job.employmentType }}</span>
+              }
+              @if (formatCompensation(job); as compensation) {
+                <span>{{ compensation }}</span>
+              }
+              @if (job.externalUrl) {
+                <span class="embed__job-source">Apply on {{ job.externalSourceLabel || 'the source site' }}</span>
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+    @if (hiddenCount() > 0) {
+      <p class="embed__more">
+        <a [href]="allJobsUrl" target="_blank" rel="noopener">See all {{ jobs().length }} open positions</a>
+      </p>
+    }
+  }
+  <p class="embed__powered">Powered by HireHub</p>
+</div>

@@ -1,0 +1,10 @@
+global using Microsoft.AspNetCore.Http;
+global using Nullref.Common.ModelBases.Exceptions;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.Common.ModelBases;
+global using Microsoft.AspNetCore.Builder;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using Nullref.HireHub.DataStorage.Domain.Types;
+global using Nullref.HireHub.Infrastructure;

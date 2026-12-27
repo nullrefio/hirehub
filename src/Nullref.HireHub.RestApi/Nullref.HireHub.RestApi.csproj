@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>nullref-hirehub-restapi</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Asp.Versioning.Mvc" />
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Nullref.Common.DependencyInjection" />
+    <PackageReference Include="Nullref.Common.SwaggerConfiguration" />
+    <PackageReference Include="Nullref.Docuparse.Parsing" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.AdminDataContext\Nullref.HireHub.DataStorage.AdminDataContext.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.TenantDataContext\Nullref.HireHub.DataStorage.TenantDataContext.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.DemographicDataContext\Nullref.HireHub.DataStorage.DemographicDataContext.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.Services.Core\Nullref.HireHub.Services.Core.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.Hosting\Nullref.HireHub.Hosting.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Lets Nullref.HireHub.RestApi.Tests reference this project's internal
+         controller-route consts (e.g. PermissionController.ControllerMainPath) the same way
+         Reference.RestApi.Tests does for Reference.RestApi
+         (Reference.RestApi.csproj). -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>$(AssemblyName).Tests</_Parameter1>
+    </AssemblyAttribute>
+    <!-- TIER0-CHUNK17-SPEC.md §5/§10: lets Services.Core.Tests (which already references this
+         project for CheckPermissionFilter/HasPermissionAttribute) drive
+         AutomationPollingBackgroundService.PollOnce/PollTenant directly in
+         AutomationPollingBackgroundServiceTests, without waiting on the real PeriodicTimer. -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Nullref.HireHub.Services.Core.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

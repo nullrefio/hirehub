@@ -1,0 +1,191 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Reporting</span>
+    <h1 class="mk-display">Answers you can trust, because <span class="mk-hl">the history is real</span>.</h1>
+    <p class="mk-lead">
+      Most hiring tools only know where a candidate is now. HireHub records every stage move as it
+      happens, so your reports show what actually happened, not what someone edited later.
+    </p>
+  </div>
+</section>
+
+<!-- 1. Drop-off -->
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">Lead report</span>
+      <h2 class="mk-h2">See which question makes candidates quit.</h2>
+      <p class="mk-lead">
+        HireHub records how far applicants get through your application form, question by question.
+        A required cover letter or an early salary question shows up as a cliff in the chart, and you
+        can fix it.
+      </p>
+      <p class="mk-body">
+        It is the report that turns &ldquo;we get too few applicants&rdquo; into &ldquo;this one
+        question loses us half of them&rdquo;.
+      </p>
+      <dl class="stats" aria-hidden="true">
+        <div><dt>Resume upload</dt><dd>100%</dd></div>
+        <div><dt>Cover letter</dt><dd class="stats__cliff">41%</dd></div>
+        <div><dt>Submit</dt><dd>38%</dd></div>
+      </dl>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Application drop-off · Data Analyst</strong></div>
+        <div class="drop">
+          @for (row of dropOff; track row.question) {
+            <div class="drop__row">
+              <span class="drop__label">{{ row.question }}</span>
+              <span class="drop__track"><span class="drop__fill" [class.drop__fill--cliff]="row.reached < 50" [style.width.%]="row.reached"></span></span>
+              <span class="drop__value">{{ row.reached }}%</span>
+            </div>
+          }
+          <small class="drop__note">Share of applicants who reached each step. Illustrative data.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Catalog -->
+<section class="mk-section mk-section--surface">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">The report catalog</span>
+      <h2 class="mk-h2">The dashboard, grouped by the question it answers.</h2>
+      <p class="mk-lead">
+        Reports are labelled by type so you never compare a cohort with a snapshot by accident.
+      </p>
+    </div>
+
+    <div class="mk-grid mk-grid--3">
+      @for (g of groups; track g.name; let i = $index) {
+        <div class="mk-card">
+          <span class="group__n">{{ '0' + (i + 1) }}</span>
+          <h3 class="mk-h3">{{ g.name }}</h3>
+          <p class="mk-body group__blurb">{{ g.blurb }}</p>
+          <ul class="chips">
+            @for (r of g.reports; track r) {
+              <li class="mk-chip">{{ r }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 2b. Placement and agency charts -->
+<section class="mk-section">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">Charts for staffing agencies</span>
+      <h2 class="mk-h2">Every chart starts from a question a recruiter actually asks.</h2>
+      <p class="mk-lead">
+        If a chart does not help someone call, submit, renew, redeploy or rebalance, it is not
+        here. Each one is captioned with the question it answers.
+      </p>
+    </div>
+
+    <div class="mk-grid mk-grid--3">
+      @for (c of gallery; track c.name) {
+        <figure class="gal">
+          <div class="gal__frame" role="img" [attr.aria-label]="c.name + ': screenshot to be added'">
+            <span class="gal__name">{{ c.name }}</span>
+            <span class="gal__todo">Screenshot to be added</span>
+          </div>
+          <figcaption class="gal__cap">
+            <strong>&ldquo;{{ c.question }}&rdquo;</strong>
+            <span>{{ c.note }}</span>
+          </figcaption>
+        </figure>
+      }
+    </div>
+
+    <p class="mk-note">
+      Counts come from the recorded stage history. Where a rate would rest on fewer than five
+      people, HireHub shows the count only. Nothing here ranks people by an algorithm, and no chart
+      uses personal attributes.
+    </p>
+  </div>
+</section>
+
+<!-- 2c. Owners and executives -->
+<section class="mk-section mk-section--surface">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">For owners and executives</span>
+      <h2 class="mk-h2">The Owner tab answers the questions you take to the board.</h2>
+      <p class="mk-lead">
+        For staffing agencies: what is booked, which clients and job boards pay off, where your
+        people are working and what could go wrong, each with a table and a CSV.
+      </p>
+    </div>
+
+    <div class="mk-grid mk-grid--2">
+      @for (o of owners; track o.question) {
+        <div class="mk-card">
+          <h3 class="mk-h3">{{ o.question }}</h3>
+          <p class="mk-body">{{ o.answer }}</p>
+        </div>
+      }
+    </div>
+
+    <p class="mk-note">
+      Money is shown only to people who have permission to see rates. A group of fewer than five
+      shows as &lt;5. Do Not Return is never shown to candidates.
+    </p>
+  </div>
+</section>
+
+<!-- 3. Real history -->
+<section class="mk-section">
+  <div class="mk-container mk-split mk-split--reverse">
+    <div>
+      <span class="mk-eyebrow">Built on real stage history</span>
+      <h2 class="mk-h2">Computed from events, not from edited fields.</h2>
+      <p class="mk-lead">
+        Every stage move is appended to a permanent history with who made it and when. Funnel,
+        time-in-stage and time-to-hire are calculated from that history, so a number cannot drift
+        because someone tidied up a record.
+      </p>
+      <ul class="mk-checklist">
+        <li>Funnel pass-through by stage, job and time period.</li>
+        <li>Which sources bring people who get hired, not just people who apply.</li>
+        <li>Stalled candidates, based on how long they really sat in a stage.</li>
+      </ul>
+    </div>
+    <div class="pane"><app-funnel-mock /></div>
+  </div>
+</section>
+
+<!-- 4. Small-N -->
+<section class="mk-section mk-section--tint">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">Small-sample protection</span>
+      <h2 class="mk-h2">No percentages from three people.</h2>
+      <p class="mk-lead">
+        A rate calculated from a very small group misleads more than it informs. HireHub hides
+        rates from small groups and shows &ldquo;Insufficient data&rdquo; instead, while still
+        showing the count so you know how many people are behind it.
+      </p>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Source effectiveness</strong></div>
+        <div class="mk-mock__rows">
+          <div class="mk-stage"><span>Source</span><span>Applicants · hired</span></div>
+          <div class="src"><span>Referral</span><span>24 applicants</span><strong>21% hired</strong></div>
+          <div class="src"><span>Career site</span><span>131 applicants</span><strong>5% hired</strong></div>
+          <div class="src src--low"><span>Agency intro</span><span>3 applicants</span><span class="mk-pill mk-pill--amber">Insufficient data</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-cta-band heading="See the numbers on real history." />

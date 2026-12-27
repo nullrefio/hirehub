@@ -1,0 +1,59 @@
+@if (map(); as m) {
+  <ul class="usm__legend" data-testid="us-map-legend">
+    @for (item of m.legend; track item.text) {
+      <li class="usm__legend-item">
+        <svg class="usm__swatch" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <rect
+            class="usm__rect"
+            [class.usm__swatch--solid]="item.style === 'solid'"
+            [class.usm__swatch--hatch]="item.style === 'hatch'"
+            [class.usm__swatch--privilege]="item.style === 'privilege'"
+            [class.usm__swatch--outline]="item.style === 'outline'"
+            [class.usm__swatch--none]="item.style === 'none'"
+            [class.usm__swatch--l1]="item.style === 'l1'"
+            [class.usm__swatch--l2]="item.style === 'l2'"
+            [class.usm__swatch--l3]="item.style === 'l3'"
+            [class.usm__swatch--l4]="item.style === 'l4'"
+            [class.usm__swatch--l5]="item.style === 'l5'"
+            [class.usm__swatch--gap-surplus]="item.style === 'gap-surplus'"
+            [class.usm__swatch--gap-unmet]="item.style === 'gap-unmet'"
+            [class.usm__swatch--gap-even]="item.style === 'gap-even'"
+            [class.usm__swatch--withheld]="item.style === 'withheld'"
+            x="1"
+            y="1"
+            width="24"
+            height="24"
+            rx="3"
+            [attr.fill]="fill(item.style)"
+          />
+          @if (item.mark) {
+            <text class="usm__mark" x="13" y="18" text-anchor="middle">{{ item.mark }}</text>
+          }
+        </svg>
+        <span>{{ item.text }}</span>
+      </li>
+    }
+  </ul>
+
+  @if (!m.isEmpty) {
+    <details class="usm__details">
+      <summary>{{ detailsLabel() }}</summary>
+      <table class="usm__table" data-testid="us-map-table">
+        <thead>
+          <tr>
+            <th scope="col">State</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of m.table; track row.code) {
+            <tr>
+              <th scope="row">{{ row.name }} ({{ row.code }})</th>
+              <td>{{ row.text }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  }
+}

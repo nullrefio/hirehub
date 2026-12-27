@@ -1,0 +1,324 @@
+<app-card class="flow-card" data-testid="yield-report">
+  <div class="flow-controls" role="group" aria-label="Job-board yield filters">
+    <div class="flow-field">
+      <label class="flow-label" for="yield-from">Applied from</label>
+      <input id="yield-from" type="date" class="flow-input" [ngModel]="from()" (ngModelChange)="onFromChange($event)" />
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="yield-to">Applied to</label>
+      <input id="yield-to" type="date" class="flow-input" [ngModel]="to()" (ngModelChange)="onToChange($event)" />
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="yield-specialty">Specialty</label>
+      <select id="yield-specialty" class="flow-input" [ngModel]="specialty()" (ngModelChange)="onSpecialtyChange($event)" data-testid="yield-specialty">
+        <option value="">All specialties</option>
+        @for (s of report()?.specialties ?? []; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </div>
+    <div class="flow-presets" role="group" aria-label="Date range presets">
+      @for (days of presets; track days) {
+        <button type="button" class="flow-chip" (click)="preset(days)">Last {{ days }} days</button>
+      }
+    </div>
+  </div>
+  @if (rangeError(); as message) {
+    <p class="flow-error" role="alert">{{ message }}</p>
+  }
+
+  <div class="yield-heading">
+    <div>
+      <h3 class="flow-title">
+        Which job board sends people we actually place?
+        <app-hint title="Why this matters" guide="ins-yield">
+          <strong>Question:</strong> which job board sends people we actually place? <strong>Action:</strong> shift sourcing effort or spend, and show each board its own results. The width of a flow is the number of applications. A source with under 5 applications shows its count only.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">
+        Each application, by where it came from (left) and the furthest stage it reached (right). The width of a flow is a number of tickets. Applications are grouped by the day they arrived and followed to where they are now.
+      </p>
+      <div class="flow-export">
+        <app-export-csv-button path="/analytics/export" fileBase="source-yield" subject="the source yield table" [params]="exportParams()" [disabled]="!report() || !!rangeError()" />
+      </div>
+    </div>
+    <div class="yield-view" role="group" aria-label="Show as">
+      <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'diagram'" [attr.aria-pressed]="view() === 'diagram'" (click)="setView('diagram')" data-testid="yield-view-diagram">Diagram</button>
+      <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'table'" [attr.aria-pressed]="view() === 'table'" (click)="setView('table')" data-testid="yield-view-table">Table</button>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="yield-error">{{ message }}</p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading job-board yield">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="flow-n" data-testid="yield-n">
+      {{ r.ticketCount }} {{ r.ticketCount === 1 ? 'ticket' : 'tickets' }} applied in this range; {{ r.chartedTicketCount }} of them from sources big enough to chart.
+    </p>
+
+    @if (r.ticketCount === 0) {
+      <p class="empty-state" data-testid="yield-empty">{{ summary() }} Widen the dates or pick another specialty.</p>
+    } @else {
+      <div class="flow-frame" [class.flow-frame--stale]="loading()">
+        @if (view() === 'diagram') {
+          <div class="yield-layout">
+            <div class="yield-diagram">
+              <app-sankey-chart
+                [data]="chartInput()"
+                chartTitle="Where each source's applications ended up"
+                [summary]="summary()"
+                noun="tickets"
+                emptyText="No source has enough tickets in this range to chart. They are listed in the table, with their counts only."
+              />
+            </div>
+
+            <div class="yield-side">
+              <h4 class="yield-side__title">Placements by source</h4>
+              <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Placements and placement rate per source">
+                <table class="report-table flow-table" data-testid="yield-side-table">
+                  <caption class="visually-hidden">Placements and placement rate per source</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Source</th>
+                      <th scope="col" class="text-right">Tickets</th>
+                      <th scope="col" class="text-right">Placed</th>
+                      <th scope="col" class="text-right">Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of rows(); track row.key) {
+                      <tr>
+                        <th scope="row">{{ row.name }}</th>
+                        <td class="text-right font-mono">{{ row.tickets }}</td>
+                        @if (row.suppressed) {
+                          <td class="text-right yield-withheld" colspan="2" [attr.title]="'Fewer than ' + r.minimumSampleSize + ' tickets: results withheld'">Fewer than {{ r.minimumSampleSize }}</td>
+                        } @else {
+                          <td class="text-right font-mono">{{ row.placed }}</td>
+                          <td class="text-right font-mono">{{ rateText(row.rate) }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              @if (hasSuppressed()) {
+                <p class="yield-note" data-testid="yield-suppressed-note">
+                  Sources with fewer than {{ r.minimumSampleSize }} tickets show only how many; their results are withheld because a few people are too few for a fair rate.
+                </p>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="yield-summary" data-testid="yield-summary">{{ summary() }}</p>
+          <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Job-board yield data table">
+            <table class="report-table flow-table" data-testid="yield-table">
+              <caption class="visually-hidden">Tickets by source and furthest stage reached</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Source</th>
+                  <th scope="col" class="text-right">Tickets</th>
+                  @for (st of r.stages; track st.stage) {
+                    <th scope="col" class="text-right" [attr.title]="st.description">{{ st.name }}</th>
+                  }
+                  <th scope="col" class="text-right">Placement rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.key) {
+                  <tr>
+                    <th scope="row">
+                      {{ row.name }}
+                      @if (row.isIntegrationClient) {
+                        <span class="yield-badge">Job board</span>
+                      }
+                    </th>
+                    <td class="text-right font-mono">{{ row.tickets }}</td>
+                    @if (row.suppressed) {
+                      <td class="text-right yield-withheld" [attr.colspan]="r.stages.length + 1">Fewer than {{ r.minimumSampleSize }} tickets: results withheld</td>
+                    } @else {
+                      @for (st of r.stages; track st.stage; let i = $index) {
+                        <td class="text-right font-mono">{{ cell(row, i) }}</td>
+                      }
+                      <td class="text-right font-mono">{{ rateText(row.rate) }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+
+    <details class="yield-how">
+      <summary>How the stages are counted</summary>
+      <ul>
+        @for (st of r.stages; track st.stage) {
+          <li><strong>{{ st.name }}</strong>: {{ st.description }}</li>
+        }
+      </ul>
+      <p>
+        A rejected or withdrawn stage is not a step forward, so a candidate rejected after a screen counts as <em>Screened</em>, not as having reached the stage the rejection happens to sit after.
+        Recent applicants have had little time to progress, so a range that ends today understates placements; compare sources over the same dates.
+        A source is the job board (integration client) that sent the application, otherwise where the application says it came from; applications a recruiter added themselves are listed as manual.
+      </p>
+    </details>
+  }
+
+  <p class="yield-link">
+    <button type="button" class="yield-link__button" (click)="openSourceEffectiveness.emit()" data-testid="yield-open-effectiveness">
+      See Source effectiveness (hires by where the candidate first came from)
+    </button>
+  </p>
+</app-card>
+
+<app-card class="flow-card roi-card" data-testid="roi-card">
+  <div class="yield-heading">
+    <div>
+      <h3 class="flow-title">
+        Cost per source
+        <app-hint title="Why this matters">
+          <strong>Question:</strong> what does a start cost us from each job board, and which boards pay off? <strong>Action:</strong> move advertising spend to the boards that produce starts. Spend is what you enter under Admin, Source Spend, month by month. A cost per figure is blank when there is no spend or nothing to divide by; it is never shown as $0.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">What each source cost per application, submittal and start, and the gross profit it returned per dollar spent.</p>
+    </div>
+    <div class="yield-view" role="group" aria-label="Show cost per source as">
+      <button type="button" class="flow-chip" [class.flow-chip--on]="roiView() === 'chart'" [attr.aria-pressed]="roiView() === 'chart'" (click)="setRoiView('chart')" data-testid="roi-view-chart">Chart and table</button>
+      <button type="button" class="flow-chip" [class.flow-chip--on]="roiView() === 'table'" [attr.aria-pressed]="roiView() === 'table'" (click)="setRoiView('table')" data-testid="roi-view-table">Table only</button>
+    </div>
+  </div>
+
+  <div class="flow-controls" role="group" aria-label="Cost per source months">
+    <div class="flow-field">
+      <label class="flow-label" for="roi-from">From month</label>
+      <input id="roi-from" type="month" class="flow-input" [ngModel]="roiFrom()" (ngModelChange)="onRoiFromChange($event)" data-testid="roi-from" />
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="roi-to">To month</label>
+      <input id="roi-to" type="month" class="flow-input" [ngModel]="roiTo()" (ngModelChange)="onRoiToChange($event)" data-testid="roi-to" />
+    </div>
+    <app-export-csv-button path="/analytics/export" fileBase="source-roi" subject="the cost per source table" [params]="roiExportParams()" [disabled]="!roiReport() || !!roiMonthsError()" />
+    @if (canEnterSpend) {
+      <a class="roi-card__link" routerLink="/admin/source-spend" data-testid="roi-enter-spend">Enter spend</a>
+    }
+  </div>
+  <p class="flow-n">Counts here use whole months, so they can differ from the diagram above.</p>
+  @if (roiMonthsError(); as message) {
+    <p class="flow-error" role="alert" data-testid="roi-months-error">{{ message }}</p>
+  }
+
+  @if (roiError(); as message) {
+    <p class="flow-error" role="alert" data-testid="roi-error">{{ message }}</p>
+  } @else if (!roiReport() && roiLoading()) {
+    <div role="status" aria-busy="true" aria-label="Loading cost per source">
+      <app-skeleton variant="block" height="10rem" />
+    </div>
+  } @else if (roiReport(); as r) {
+    <div class="flow-frame" [class.flow-frame--stale]="roiLoading()">
+      @if (!roiShowMoney()) {
+        <p class="yield-note" data-testid="roi-no-rates">Spend and cost need the View Rates permission.</p>
+      } @else {
+        <p class="yield-summary" data-testid="roi-summary">{{ roiSummary() }}</p>
+      }
+
+      @if (roiShowMoney() && roiView() === 'chart') {
+        <app-source-roi-bars [rows]="roiCharted()" [currency]="r.currency ?? 'USD'" chartTitle="Cost per start by source" [summary]="roiSummary()" />
+        @if (roiUncharted().length > 0) {
+          <div class="roi-card__uncharted" data-testid="roi-uncharted">
+            <p class="roi-card__uncharted-title">Not charted</p>
+            <ul>
+              @for (row of roiUncharted(); track row.key) {
+                <li>{{ row.name }}: {{ roiReason(row.reason!, r.minimumSampleSize) }}</li>
+              }
+            </ul>
+          </div>
+        }
+      }
+
+      @if (roiRows().length === 0) {
+        <p class="empty-state" data-testid="roi-empty">No applications or spend in these months. Widen the months or enter spend.</p>
+      } @else {
+        <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Cost per source data table">
+          <table class="report-table flow-table" data-testid="roi-table">
+            <caption class="visually-hidden">Applications, submittals and starts by source{{ roiShowMoney() ? ', with spend and cost per figure' : '' }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Source</th>
+                @if (roiShowMoney()) {
+                  <th scope="col" class="text-right">Spend</th>
+                }
+                <th scope="col" class="text-right">Applications</th>
+                <th scope="col" class="text-right">Submittals</th>
+                <th scope="col" class="text-right">Starts</th>
+                @if (roiShowMoney()) {
+                  <th scope="col" class="text-right">Cost per application</th>
+                  <th scope="col" class="text-right">Cost per submittal</th>
+                  <th scope="col" class="text-right">Cost per start</th>
+                  <th scope="col" class="text-right">GP per $1</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of roiRows(); track row.key) {
+                <tr [attr.data-testid]="'roi-row-' + $index">
+                  <th scope="row">
+                    {{ row.name }}
+                    @if (row.isIntegrationClient) {
+                      <span class="yield-badge">Job board</span>
+                    }
+                    @if (roiShowMoney() && row.monthsWithSpend > 0 && row.monthsWithSpend < (r.monthCount)) {
+                      <span class="roi-card__months">spend entered for {{ row.monthsWithSpend }} of {{ r.monthCount }} months</span>
+                    }
+                  </th>
+                  @if (roiShowMoney()) {
+                    <td class="text-right font-mono">{{ row.mixedCurrency ? 'Mixed currencies' : roiMoney(row.spend, r.currency) }}</td>
+                  }
+                  <td class="text-right font-mono">{{ row.applications }}</td>
+                  @if (row.suppressed) {
+                    <td class="text-right yield-withheld" [attr.title]="'Fewer than ' + r.minimumSampleSize + ' applications: results withheld'">{{ withheld }}</td>
+                    <td class="text-right yield-withheld" [attr.title]="'Fewer than ' + r.minimumSampleSize + ' applications: results withheld'">{{ withheld }}</td>
+                    @if (roiShowMoney()) {
+                      <td class="text-right font-mono">{{ roiMoney(row.costPerApplication, r.currency) }}</td>
+                      <td class="text-right yield-withheld">{{ withheld }}</td>
+                      <td class="text-right yield-withheld">{{ withheld }}</td>
+                      <td class="text-right yield-withheld">{{ withheld }}</td>
+                    }
+                  } @else {
+                    <td class="text-right font-mono">{{ roiCount(row.submittals) }}</td>
+                    <td class="text-right font-mono">{{ roiCount(row.starts) }}</td>
+                    @if (roiShowMoney()) {
+                      <td class="text-right font-mono">{{ roiMoney(row.costPerApplication, r.currency) }}</td>
+                      <td class="text-right font-mono">{{ roiMoney(row.costPerSubmittal, r.currency) }}</td>
+                      <td class="text-right font-mono">{{ roiMoney(row.costPerStart, r.currency) }}</td>
+                      <td class="text-right font-mono">{{ roiGp(row.gpPerDollar) }}</td>
+                    }
+                  }
+                </tr>
+              }
+            </tbody>
+            @if (roiShowMoney()) {
+              <tfoot>
+                <tr>
+                  <th scope="row">All sources</th>
+                  <td class="text-right font-mono">{{ roiMoney(r.totalSpend, r.currency) }}</td>
+                  <td class="text-right font-mono">{{ r.applicationCount }}</td>
+                  <td colspan="6"></td>
+                </tr>
+              </tfoot>
+            }
+          </table>
+        </div>
+        <p class="yield-note" data-testid="roi-notes">
+          A dash means there is nothing to work it out from (no spend entered, or no starts to divide by). {{ withheld }} means the source has fewer than {{ r.minimumSampleSize }} applications, so its counts are withheld.
+          @if (roiShowMoney() && r.startsWithoutRates > 0) {
+            {{ r.startsWithoutRates }} {{ r.startsWithoutRates === 1 ? 'start has' : 'starts have' }} no billing rate, so {{ r.startsWithoutRates === 1 ? 'its' : 'their' }} gross profit is left out.
+          }
+        </p>
+      }
+    </div>
+  }
+</app-card>

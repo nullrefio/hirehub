@@ -1,0 +1,131 @@
+<div class="sbc" data-testid="stacked-bar-chart">
+  <p class="sbc__summary" data-testid="sbc-summary">{{ summary() }}</p>
+
+  @if (model().isEmpty) {
+    <p class="sbc__empty" data-testid="sbc-empty">Nothing to chart: there are no {{ noun() }} in this range.</p>
+  } @else {
+    <div class="sbc__scroll">
+      <svg
+        class="sbc__svg"
+        [attr.viewBox]="'0 0 ' + width + ' ' + height"
+        role="group"
+        [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'"
+        data-testid="sbc-svg"
+      >
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} Each bar is a button that filters the table below; the data table lists the same numbers.</desc>
+
+        <defs>
+          <pattern [attr.id]="uid + '-stripes'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" class="sbc__pattern" stroke-width="2.2" />
+          </pattern>
+          <pattern [attr.id]="uid + '-dots'" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="3.5" cy="3.5" r="1.4" class="sbc__pattern-fill" />
+          </pattern>
+          <pattern [attr.id]="uid + '-cross'" width="7" height="7" patternUnits="userSpaceOnUse">
+            <path d="M0 0L7 7M7 0L0 7" class="sbc__pattern" stroke-width="1.4" />
+          </pattern>
+        </defs>
+
+        @for (t of yTicks(); track t.v) {
+          <line class="sbc__grid" [attr.x1]="margin.left" [attr.x2]="width - margin.right" [attr.y1]="t.y" [attr.y2]="t.y" />
+          <text class="sbc__tick" [attr.x]="margin.left - 6" [attr.y]="t.y + 4" text-anchor="end">{{ t.v }}</text>
+        }
+        @for (x of dividers(); track x) {
+          <line class="sbc__divider" [attr.x1]="x" [attr.x2]="x" [attr.y1]="margin.top - 6" [attr.y2]="baseline + 4" />
+        }
+
+        @for (bar of bars(); track bar.key) {
+          <g
+            class="sbc__bar"
+            [class.sbc__bar--selected]="isSelected(bar)"
+            role="button"
+            tabindex="0"
+            [attr.data-bar-index]="bar.index"
+            [attr.data-testid]="'sbc-bar-' + bar.key"
+            [attr.aria-pressed]="isSelected(bar)"
+            [attr.aria-label]="label(bar)"
+            (click)="choose(bar)"
+            (keydown)="onKey($event, bar)"
+          >
+            <title>{{ label(bar) }}</title>
+            <rect class="sbc__slot" [attr.x]="bar.slotX" [attr.y]="margin.top - 6" [attr.width]="bar.slotWidth" [attr.height]="baseline - margin.top + 6" />
+            @for (seg of bar.segments; track seg.seriesIndex) {
+              <rect class="sbc__segment" [attr.x]="bar.x" [attr.y]="seg.y" [attr.width]="bar.width" [attr.height]="seg.height" [style.fill]="'var(--chart-series-' + model().series[seg.seriesIndex].slot + ')'" />
+              @if (patternUrl(model().series[seg.seriesIndex].pattern); as url) {
+                <rect class="sbc__segment-pattern" [attr.x]="bar.x" [attr.y]="seg.y" [attr.width]="bar.width" [attr.height]="seg.height" [attr.fill]="url" />
+              }
+              @if (seg.showValue) {
+                <text class="sbc__value" [attr.x]="bar.centerX" [attr.y]="seg.y + seg.height / 2 + 4" text-anchor="middle">{{ seg.value }}</text>
+              }
+            }
+            @if (bar.total > 0) {
+              <text class="sbc__total" [attr.x]="bar.centerX" [attr.y]="bar.topY - 4" text-anchor="middle">{{ bar.total }}</text>
+            }
+            @if (model().categories[bar.index].marked) {
+              <polygon class="sbc__now" [attr.points]="(bar.centerX - 5) + ',1 ' + (bar.centerX + 5) + ',1 ' + bar.centerX + ',8'" />
+            }
+            <text class="sbc__label" [class.sbc__label--marked]="model().categories[bar.index].marked" [attr.x]="bar.centerX" [attr.y]="baseline + 16" text-anchor="middle">{{ model().categories[bar.index].label }}</text>
+            @if (model().categories[bar.index].sublabel; as sub) {
+              <text class="sbc__sublabel" [class.sbc__label--marked]="model().categories[bar.index].marked" [attr.x]="bar.centerX" [attr.y]="baseline + 30" text-anchor="middle">{{ sub }}</text>
+            }
+          </g>
+        }
+        <line class="sbc__axis" [attr.x1]="margin.left" [attr.x2]="width - margin.right" [attr.y1]="baseline" [attr.y2]="baseline" />
+      </svg>
+    </div>
+
+    <ul class="sbc__legend" aria-label="Chart key" data-testid="sbc-legend">
+      @for (s of legend(); track s.key) {
+        <li class="sbc__legend-item">
+          <svg class="sbc__swatch" viewBox="0 0 16 12" aria-hidden="true">
+            <rect width="16" height="12" rx="2" [style.fill]="'var(--chart-series-' + s.slot + ')'" />
+            @if (patternUrl(s.pattern); as url) {
+              <rect width="16" height="12" rx="2" [attr.fill]="url" />
+            }
+          </svg>
+          <span>{{ s.label }}</span>
+          <span class="sbc__legend-count">{{ s.total }}</span>
+        </li>
+      }
+    </ul>
+
+    <button
+      type="button"
+      class="sbc__toggle"
+      [attr.aria-expanded]="showTable()"
+      [attr.aria-controls]="uid + '-table'"
+      (click)="showTable.set(!showTable())"
+      data-testid="sbc-table-toggle"
+    >
+      {{ showTable() ? 'Hide data table' : 'Show data table' }}
+    </button>
+    @if (showTable()) {
+      <div [attr.id]="uid + '-table'" class="sbc__table-wrap" tabindex="0" role="region" [attr.aria-label]="chartTitle() + ' data table'">
+        <table class="sbc__table" data-testid="sbc-table">
+          <caption class="sbc__hidden">{{ chartTitle() }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Period</th>
+              @for (s of model().series; track s.key) {
+                <th scope="col" class="sbc__num">{{ s.label }}</th>
+              }
+              <th scope="col" class="sbc__num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of model().categories; track c.key; let i = $index) {
+              <tr>
+                <th scope="row">{{ c.description }}</th>
+                @for (s of model().series; track s.key; let j = $index) {
+                  <td class="sbc__num">{{ c.values[j] ?? 0 }}</td>
+                }
+                <td class="sbc__num">{{ model().totals[i] }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

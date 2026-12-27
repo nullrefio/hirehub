@@ -1,0 +1,76 @@
+<div class="bgc" data-testid="booked-gp-chart">
+  @if (chart().isEmpty) {
+    <p class="bgc__empty" data-testid="bgc-empty">{{ chart().emptyText }}</p>
+  } @else {
+    <ul class="bgc__legend" aria-label="Chart key" data-testid="bgc-legend">
+      <li class="bgc__legend-item">
+        <svg class="bgc__key" viewBox="0 0 34 12" aria-hidden="true"><rect x="0" y="0" width="34" height="12" rx="2" class="bgc__fill bgc__fill--contracted" /></svg>
+        <span>Solid fill: contracted, assignments already booked</span>
+      </li>
+      @if (chart().hasUpside) {
+        <li class="bgc__legend-item">
+          <svg class="bgc__key" viewBox="0 0 34 12" aria-hidden="true"><rect x="0" y="0" width="34" height="12" rx="2" class="bgc__fill bgc__fill--upside" /><rect x="0" y="0" width="34" height="12" rx="2" [attr.fill]="'url(#' + uid + '-hatch)'" /></svg>
+          <span>Hatched fill: upside, if the assignments ending are extended</span>
+        </li>
+      }
+      @if (chart().hasExpected) {
+        <li class="bgc__legend-item">
+          <svg class="bgc__key" viewBox="0 0 34 12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="bgc__expected" /></svg>
+          <span>Dashed line: expected, at your extension rate</span>
+        </li>
+      }
+    </ul>
+
+    <div class="bgc__scroll">
+      <svg class="bgc__svg" [attr.viewBox]="'0 0 ' + chart().width + ' ' + chart().height" role="group" [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'" data-testid="bgc-svg">
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} The plot is one stop for the keyboard: use the left and right arrow keys to read each week. The data table lists the same numbers.</desc>
+        <defs>
+          <pattern [attr.id]="uid + '-hatch'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" class="bgc__hatch" stroke-width="2" />
+          </pattern>
+        </defs>
+
+        @for (t of chart().ticks; track t.value) {
+          <line class="bgc__grid" [attr.x1]="chart().plotLeft" [attr.x2]="chart().plotRight" [attr.y1]="t.y" [attr.y2]="t.y" aria-hidden="true" />
+          <text class="bgc__tick" [attr.x]="chart().plotLeft - 6" [attr.y]="t.y + 3" text-anchor="end" aria-hidden="true">{{ t.text }}</text>
+        }
+        <text class="bgc__axis-title" [attr.x]="chart().plotLeft" [attr.y]="chart().plotTop - 10" aria-hidden="true">Gross profit per week</text>
+        @for (t of chart().xTicks; track t.index) {
+          <text class="bgc__tick" [attr.x]="t.x" [attr.y]="chart().plotBottom + 16" text-anchor="middle" aria-hidden="true">{{ t.text }}</text>
+        }
+        <text class="bgc__axis-title" [attr.x]="(chart().plotLeft + chart().plotRight) / 2" [attr.y]="chart().plotBottom + 34" text-anchor="middle" aria-hidden="true">Week starting (Monday)</text>
+        <line class="bgc__axis" [attr.x1]="chart().plotLeft" [attr.x2]="chart().plotRight" [attr.y1]="chart().plotBottom" [attr.y2]="chart().plotBottom" aria-hidden="true" />
+
+        <path class="bgc__fill bgc__fill--contracted" [attr.d]="chart().contractedPath" data-testid="bgc-contracted" aria-hidden="true" />
+        @if (chart().hasUpside) {
+          <path class="bgc__fill bgc__fill--upside" [attr.d]="chart().upsidePath" aria-hidden="true" />
+          <path [attr.d]="chart().upsidePath" [attr.fill]="'url(#' + uid + '-hatch)'" data-testid="bgc-upside" aria-hidden="true" />
+        }
+        @if (chart().hasExpected) {
+          <path class="bgc__expected" [attr.d]="chart().expectedPath" fill="none" data-testid="bgc-expected" aria-hidden="true" />
+        }
+
+        @if (active(); as a) {
+          <line class="bgc__cursor" [attr.x1]="a.x" [attr.x2]="a.x" [attr.y1]="chart().plotTop" [attr.y2]="chart().plotBottom" aria-hidden="true" />
+        }
+
+        <rect
+          class="bgc__hit"
+          [attr.x]="chart().plotLeft"
+          [attr.y]="chart().plotTop"
+          [attr.width]="chart().plotRight - chart().plotLeft"
+          [attr.height]="chart().plotBottom - chart().plotTop"
+          tabindex="0"
+          role="img"
+          [attr.aria-label]="chartTitle() + '. ' + readout()"
+          data-testid="bgc-hit"
+          (keydown)="onKey($event)"
+          (pointermove)="onPointer($event)"
+        />
+      </svg>
+    </div>
+
+    <p class="bgc__readout" aria-live="polite" data-testid="bgc-readout">{{ readout() }}</p>
+  }
+</div>

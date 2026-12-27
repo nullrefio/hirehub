@@ -1,0 +1,184 @@
+.portal-page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+.portal-skeleton {
+  &__header {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--space-6);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+}
+
+.portal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 2rem;
+  text-align: center;
+
+  &__logo {
+    max-height: 50px;
+    max-width: 180px;
+    margin-bottom: 0.75rem;
+    object-fit: contain;
+  }
+
+  &__company {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text, #172b4d);
+  }
+}
+
+.portal-card {
+  padding: 2rem;
+
+  &__role-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted, #6b778c);
+    margin-bottom: 0.25rem;
+  }
+
+  &__job-title {
+    margin: 0 0 1.5rem;
+    font-size: 1.75rem;
+    color: var(--color-primary, #0747a6);
+  }
+}
+
+.portal-status-block {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  background: var(--color-bg-subtle, #f4f5f7);
+  border-radius: 6px;
+  text-align: center;
+
+  &__badge {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 20px;
+  }
+}
+
+.portal-badge--active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-accent);
+}
+
+.portal-badge--hired {
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.portal-badge--rejected {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.portal-badge--withdrawn {
+  background-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.portal-badge--on-hold {
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.portal-outcome-reason {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background-color: var(--color-surface-hover);
+  border-left: 3px solid var(--color-border-strong);
+  border-radius: 4px;
+
+  &__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-muted, #6b778c);
+  }
+
+  &__value {
+    margin: 0.25rem 0 0;
+    color: var(--color-text, #172b4d);
+    font-size: 0.95rem;
+  }
+}
+
+.portal-contact {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border, #ebecf0);
+
+  &__title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-muted, #6b778c);
+    margin: 0 0 0.5rem;
+  }
+
+  &__name {
+    margin: 0 0 0.25rem;
+    font-weight: 500;
+    color: var(--color-text, #172b4d);
+  }
+
+  &__email {
+    color: var(--color-accent, #0052cc);
+    text-decoration: none;
+    font-size: 0.95rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.portal-error-card {
+  text-align: center;
+  padding: 3rem 1.5rem;
+
+  &__icon {
+    font-size: 2.5rem;
+    color: var(--color-warning);
+    margin-bottom: 1rem;
+  }
+
+  &__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+  }
+
+  &__message {
+    color: var(--color-text-muted, #6b778c);
+    margin-bottom: 1.5rem;
+  }
+}
+
+.portal-btn {
+  display: inline-block;
+  padding: 0.6rem 1.25rem;
+  background: var(--color-primary, #0747a6);
+  color: var(--color-primary-contrast);
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: 500;
+}

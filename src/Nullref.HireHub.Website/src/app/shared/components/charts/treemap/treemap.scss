@@ -1,0 +1,123 @@
+// Chunk 65b: treemap. Tokens follow styles.scss. Folded "Other" nodes are hatched and every cell with room carries its name, so colour is a bonus.
+:host {
+  display: block;
+}
+
+.tm__empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.tm__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.tm__key {
+  width: 1.5rem;
+  height: 0.9rem;
+  flex: none;
+}
+
+.tm__scroll {
+  overflow-x: auto;
+}
+
+.tm__svg {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  height: auto;
+}
+
+.tm__cell {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+
+  &--child {
+    fill-opacity: 0.55;
+  }
+  &--frame {
+    fill-opacity: 0.22;
+    stroke: var(--color-border-strong);
+  }
+  @for $i from 1 through 8 {
+    &--s#{$i} {
+      fill: var(--chart-series-#{$i});
+    }
+  }
+  &--other {
+    stroke: var(--color-text-muted);
+  }
+}
+
+.tm__hatch-bg {
+  fill: var(--color-surface);
+}
+
+.tm__hatch-line {
+  stroke: var(--color-text-muted);
+}
+
+.tm__label {
+  fill: var(--color-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 3px;
+
+  &--head {
+    font-size: 11px;
+    font-weight: 700;
+  }
+}
+
+.tm__caption {
+  fill: var(--color-text);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 3px;
+}
+
+.tm__cursor {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+  pointer-events: none;
+}
+
+.tm__hit {
+  fill: transparent;
+  outline: none;
+
+  &:focus-visible {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+}
+
+.tm__readout {
+  margin: 0.5rem 0 0;
+  min-height: 1.4em;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,45 @@
+<div class="sel-list" [attr.role]="mode() === 'radio' ? 'radiogroup' : 'group'" [attr.aria-label]="label() || null">
+  @for (item of items(); track item.key) {
+    <div class="sel-card" [class.is-checked]="isChecked(item)" [class.is-locked]="item.locked">
+      <label class="sel-card__main">
+        <input
+          class="sel-card__input"
+          [type]="mode()"
+          [name]="name"
+          [checked]="isChecked(item)"
+          [disabled]="item.locked"
+          (change)="toggle(item, $any($event.target).checked)"
+        />
+        <span class="sel-card__body">
+          <span class="sel-card__title">
+            {{ item.title }}
+            @if (item.badge) {
+              <span class="badge">{{ item.badge }}</span>
+            }
+          </span>
+          @if (item.description) {
+            <span class="sel-card__text">{{ item.description }}</span>
+          }
+        </span>
+      </label>
+      @if (item.detail?.length) {
+        @if (detailMode() === 'expandable') {
+          <details class="sel-card__more">
+            <summary>Show {{ detailLabel() }} ({{ item.detail!.length }})</summary>
+            <ul class="sel-chips">
+              @for (chip of item.detail; track chip.label) {
+                <li class="sel-chips__chip" [class.is-emphasis]="chip.emphasis">{{ chip.label }}</li>
+              }
+            </ul>
+          </details>
+        } @else {
+          <ul class="sel-chips" [attr.aria-label]="item.title + ' ' + detailLabel()">
+            @for (chip of item.detail; track chip.label) {
+              <li class="sel-chips__chip" [class.is-emphasis]="chip.emphasis">{{ chip.label }}</li>
+            }
+          </ul>
+        }
+      }
+    </div>
+  }
+</div>

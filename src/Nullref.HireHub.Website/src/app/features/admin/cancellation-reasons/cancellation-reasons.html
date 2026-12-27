@@ -1,0 +1,103 @@
+<div class="page cancellation-reasons-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Cancellation reasons
+        <app-hint title="Cancellation reasons" guide="a8">
+          <strong>Question:</strong> why do placements fall off? <strong>Action:</strong> keep this list to the handful of reasons you would say out loud. A recruiter picks one, and who called it off, when they cancel a placement or end one early; the Fall-offs section of the Owner tab groups by them. The usual party only pre-selects "Who called it off?". Retire a reason instead of deleting it: placements already closed keep it.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle">The reasons offered when a placement is cancelled before it starts or ended early.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="cancellation-reasons" />
+      <app-button (clicked)="startCreate()" [disabled]="!!loadError()">New reason</app-button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <app-modal [title]="editingId() ? 'Edit reason' : 'New reason'" size="sm" (closed)="cancel()">
+      <form [formGroup]="form" (ngSubmit)="submit()" data-testid="reason-form">
+        <app-form-field label="Name" [error]="form.controls.name.touched && form.controls.name.invalid ? 'Give the reason a name (up to 200 characters).' : null">
+          <input type="text" formControlName="name" maxlength="200" aria-label="Reason name" data-testid="reason-name" />
+        </app-form-field>
+        <app-form-field label="Usually called off by" hint="Pre-selects 'Who called it off?' when this reason is picked and nobody has been chosen yet.">
+          <select formControlName="defaultCancelledBy" aria-label="Usually called off by" data-testid="reason-party">
+            <option value="">No usual party</option>
+            @for (p of parties; track p.value) {
+              <option [value]="p.value">{{ p.label }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field label="Sort order" hint="Lower numbers come first in the list (0 to 999).">
+          <input type="number" formControlName="sortOrder" min="0" max="999" step="1" aria-label="Sort order" data-testid="reason-sort" />
+        </app-form-field>
+        @if (editingId()) {
+          <label class="cancellation-reasons-page__check">
+            <input type="checkbox" formControlName="isActive" data-testid="reason-active" />
+            <span>Offered in the cancel and end-early dialogs</span>
+          </label>
+        }
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editingId() ? 'Save changes' : 'Save reason' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="5" [columns]="5" label="Loading cancellation reasons" />
+  } @else if (loadError(); as message) {
+    <p class="cancellation-reasons-page__error" role="alert" data-testid="reasons-error">
+      {{ message }}
+      <button type="button" class="cancellation-reasons-page__link" (click)="load()">Try again</button>
+    </p>
+  } @else {
+    <div class="admin-card">
+      <table class="data-table cancellation-reasons-page__table" data-testid="reasons-table">
+        <caption class="visually-hidden">Cancellation reasons, offered ones first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Usually called off by</th>
+            <th scope="col" class="text-right">Sort order</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="data-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (reason of sorted(); track reason.id) {
+            <tr [attr.data-testid]="'reason-row-' + reason.id" [class.cancellation-reasons-page__retired]="!reason.isActive">
+              <th scope="row">{{ reason.name }}</th>
+              <td>{{ reason.defaultCancelledBy ? partyWords[reason.defaultCancelledBy] : 'No usual party' }}</td>
+              <td class="text-right font-mono">{{ reason.sortOrder }}</td>
+              <td>{{ reason.isActive ? 'Offered' : 'Retired' }}</td>
+              <td class="data-table__actions">
+                <div class="icon-btn-group">
+                  <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEdit(reason)">
+                    <app-icon name="pencil" />
+                  </button>
+                  @if (reason.isActive) {
+                    <button type="button" class="icon-btn icon-btn--danger" [attr.aria-label]="'Retire ' + reason.name" title="Retire" (click)="setActive(reason, false)" data-testid="reason-retire">
+                      <app-icon name="archive" />
+                    </button>
+                  } @else {
+                    <button type="button" class="icon-btn" [attr.aria-label]="'Bring back ' + reason.name" title="Bring back" (click)="setActive(reason, true)" data-testid="reason-restore">
+                      <app-icon name="power" />
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No cancellation reasons yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

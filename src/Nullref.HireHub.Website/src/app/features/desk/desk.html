@@ -1,0 +1,190 @@
+<div class="page desk">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        My Desk
+        <app-hint title="Why this matters" guide="ins-desk">
+          <strong>Question:</strong> what do I need to do today, and am I on track this week? <strong>Action:</strong> work down the to-do list, and use the tiles to see whether your week is ahead of or behind last week. Counts only, for applications assigned to you or on jobs you run. Nothing here is a ranking.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle" data-testid="desk-summary" aria-live="polite">{{ summary() || 'Your week and your to-do list.' }}</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="my-desk" />
+      <a routerLink="/board" class="desk__link" data-testid="desk-board-link">Open the board</a>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="desk__error" role="alert" data-testid="desk-error">
+      {{ message }}
+      <button type="button" class="desk__link-button" (click)="load()">Try again</button>
+    </p>
+  } @else if (!model() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading your desk">
+      <app-skeleton variant="block" height="9rem" />
+    </div>
+  } @else if (model(); as m) {
+    <section aria-labelledby="desk-week-heading">
+      <h2 id="desk-week-heading" class="desk__heading">This week</h2>
+      <div class="desk__tiles" data-testid="desk-tiles">
+        @for (tile of tiles(); track tile.metric) {
+          <app-kpi-tile
+            [label]="tile.label"
+            [value]="tile.value"
+            [caption]="tile.caption"
+            [trend]="tile.trend"
+            [note]="tile.note"
+            [progress]="tile.progress"
+            [series]="tile.series"
+            [seriesGoal]="tile.goal"
+            [seriesLabels]="tile.seriesLabels"
+            [noun]="tile.noun"
+            [attr.data-testid]="'desk-tile-' + tile.metric"
+          />
+        }
+        @if (credentials(); as c) {
+          <app-kpi-tile
+            label="Expiring credentials"
+            [value]="c.value"
+            [caption]="c.caption"
+            [note]="c.note"
+            link="/credential-expiries"
+            data-testid="desk-tile-credentials"
+          />
+        }
+        @if (spread(); as sp) {
+          <app-kpi-tile
+            label="Weekly spread"
+            [value]="sp.value"
+            [caption]="sp.caption"
+            [note]="sp.note"
+            [progress]="sp.progress"
+            data-testid="desk-tile-spread"
+          />
+        }
+        @if (bookedGp(); as gp) {
+          <app-kpi-tile
+            [label]="gp.label"
+            [value]="gp.value"
+            [caption]="gp.caption"
+            [note]="gp.note"
+            [link]="gp.link"
+            [linkParams]="gp.linkParams"
+            data-testid="desk-tile-booked-gp"
+          />
+        }
+        @if (clearToStart(); as cs) {
+          <app-kpi-tile
+            [label]="cs.label"
+            [value]="cs.value"
+            [caption]="cs.caption"
+            [note]="cs.note"
+            [link]="cs.link"
+            [linkParams]="cs.linkParams"
+            data-testid="desk-tile-clear-to-start"
+          />
+        }
+      </div>
+
+      <div class="desk__tools">
+        <button type="button" class="desk__link-button" [attr.aria-expanded]="showTable()" aria-controls="desk-table" (click)="showTable.set(!showTable())" data-testid="desk-table-toggle">
+          {{ showTable() ? 'Hide the weekly numbers' : 'Show the weekly numbers as a table' }}
+        </button>
+        <button type="button" class="desk__link-button" [attr.aria-expanded]="showRules()" aria-controls="desk-rules" (click)="showRules.set(!showRules())" data-testid="desk-rules-toggle">
+          {{ showRules() ? 'Hide how these are counted' : 'How these are counted' }}
+        </button>
+        <a class="desk__link" routerLink="/wallboard" data-testid="desk-wallboard-link">Open the wallboard (for a TV)</a>
+      </div>
+
+      @if (showTable()) {
+        <app-card class="desk__card">
+          <div id="desk-table" class="desk__table-wrap">
+            <table class="desk__table" data-testid="desk-table">
+              <caption>Counts per week, newest week last. The week starting on the Monday shown.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Week of</th>
+                  @for (key of metricOrder; track key) {
+                    <th scope="col">{{ metricText[key].label }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of table(); track row.startsOn) {
+                  <tr>
+                    <th scope="row">{{ row.label }}@if (row.isCurrentWeek) { <span> (this week so far)</span> }</th>
+                    @for (count of row.counts; track $index) {
+                      <td>{{ count }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+              @if (targets().length > 0) {
+                <tfoot>
+                  <tr data-testid="desk-table-targets">
+                    <th scope="row">Weekly target (the dashed line, as it is now)</th>
+                    @for (cell of targets(); track $index) {
+                      <td>{{ cell ?? '—' }}</td>
+                    }
+                  </tr>
+                </tfoot>
+              }
+            </table>
+          </div>
+        </app-card>
+      }
+
+      @if (showRules()) {
+        <app-card class="desk__card">
+          <div id="desk-rules" data-testid="desk-rules">
+            <dl class="desk__rules">
+              @for (key of metricOrder; track key) {
+                <dt>{{ metricText[key].label }}</dt>
+                <dd>{{ metricText[key].rule }}</dd>
+              }
+            </dl>
+            <p class="desk__footer">{{ rulesFooter }}</p>
+          </div>
+        </app-card>
+      }
+    </section>
+
+    <section aria-labelledby="desk-todo-heading">
+      <h2 id="desk-todo-heading" class="desk__heading">To do</h2>
+      <p class="desk__headline" data-testid="desk-todo-headline" aria-live="polite">{{ headline() }}</p>
+
+      @for (group of groups(); track group.kind) {
+        <app-card class="desk__card">
+          <section [attr.aria-labelledby]="'desk-group-' + group.kind" [attr.data-testid]="'desk-group-' + group.kind">
+            <h3 class="desk__group-title" [id]="'desk-group-' + group.kind">{{ group.title }} ({{ group.total }})</h3>
+            @if (group.items.length === 0) {
+              <p class="desk__empty" data-testid="desk-group-empty">{{ group.empty }}</p>
+            } @else {
+              <ul class="desk__list">
+                @for (item of group.items; track item.key) {
+                  <li class="desk__item" data-testid="desk-todo-item">
+                    @if (item.route) {
+                      <a [routerLink]="item.route" class="desk__item-title">{{ item.title }}</a>
+                    } @else {
+                      <span class="desk__item-title">{{ item.title }}</span>
+                    }
+                    <span class="desk__item-detail">{{ item.detail }}</span>
+                  </li>
+                }
+              </ul>
+              @if (group.more) {
+                <p class="desk__more" data-testid="desk-group-more">{{ group.more }}</p>
+              }
+              @if (group.seeAll; as all) {
+                <a [routerLink]="all.route" [queryParams]="all.queryParams" class="desk__link">{{ all.label }}</a>
+              }
+            }
+          </section>
+        </app-card>
+      }
+    </section>
+
+    <app-digest-settings />
+  }
+</div>

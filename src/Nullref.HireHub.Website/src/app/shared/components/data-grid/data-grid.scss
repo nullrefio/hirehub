@@ -1,0 +1,206 @@
+.data-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+  min-width: 0;
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__hint {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  &__chooser {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  &__chooser-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.25rem 1rem;
+    width: 100%;
+  }
+
+  &__chooser-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    label {
+      flex: 1;
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    &.is-hidden label {
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__move {
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+    padding: 0.1rem 0.35rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  &__scroll {
+    position: relative;
+    overflow: auto;
+    max-height: 70vh;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+  }
+
+  &__th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--color-bg-elevated, var(--color-surface));
+    text-align: left;
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-border-strong, var(--color-border));
+    white-space: nowrap;
+  }
+
+  &__sort {
+    all: unset;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__sort-glyph {
+    font-size: 0.65rem;
+    min-width: 0.7rem;
+  }
+
+  &__td {
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    vertical-align: middle;
+    max-width: 22rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: -2px;
+    }
+
+    &.is-editable:hover {
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  &__th--select,
+  &__td--select {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    text-align: center;
+  }
+
+  &__row.is-selected &__td {
+    background-color: var(--color-primary-soft, var(--color-surface-hover));
+  }
+
+  // The accent is a 4px bar on the row's first cell; the label next to it says the same in words.
+  &__row.has-accent &__td:first-child,
+  &__row.has-accent &__td--select + &__td {
+    box-shadow: inset 4px 0 0 var(--row-accent);
+  }
+
+  &__accent {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  &__accent-swatch {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    background-color: var(--accent, var(--color-border-strong));
+    border: 1px solid var(--color-border-strong);
+  }
+
+  &__editor {
+    width: 100%;
+    min-width: 8rem;
+    font: inherit;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  &__empty,
+  &__loading {
+    margin: 0;
+    padding: 1rem;
+    color: var(--color-text-muted);
+  }
+
+  &__loading {
+    position: absolute;
+    top: 2.5rem;
+    left: 0;
+    right: 0;
+    background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

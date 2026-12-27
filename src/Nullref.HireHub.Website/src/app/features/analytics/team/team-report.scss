@@ -1,0 +1,96 @@
+// Chunk 55b: the Team tab. The controls, table and tooltip styles it shares with the flow tabs are in ../flow/flow-shared.scss.
+.team-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.team-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.team-toggle {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.flow-chip--on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+.team-summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.team-withheld {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.team-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.team-caution {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+.team-how {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+
+  summary {
+    cursor: pointer;
+    color: var(--color-text);
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  ul {
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+  }
+}
+
+// Chunk 62b: the "against target" table. The percent is written out; a met target also gets a check mark and bold text, so colour is never the only signal.
+.team-targets {
+  margin-top: 1rem;
+}
+
+.team-targets__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.team-targets__percent {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.team-targets__percent--met {
+  font-weight: 700;
+  color: var(--color-success);
+}
+

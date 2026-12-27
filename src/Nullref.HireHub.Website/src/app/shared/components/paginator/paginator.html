@@ -1,0 +1,63 @@
+@if (visible()) {
+  <nav class="paginator" aria-label="Pagination" [attr.aria-busy]="disabled()">
+    <div class="paginator__pages">
+      <button
+        type="button"
+        class="paginator__btn paginator__btn--nav"
+        [disabled]="disabled() || !hasPrevious()"
+        (click)="goTo(pageNumber() - 1)"
+      >
+        <app-icon name="chevron-left" [size]="14" />
+        Previous
+      </button>
+
+      <div class="paginator__numbers">
+        @for (item of items(); track $index) {
+          @if (item === 'gap') {
+            <span class="paginator__gap" aria-hidden="true">…</span>
+          } @else {
+            <button
+              type="button"
+              class="paginator__btn"
+              [class.paginator__btn--active]="item === pageNumber()"
+              [attr.aria-current]="item === pageNumber() ? 'page' : null"
+              [attr.aria-label]="'Page ' + item"
+              [disabled]="disabled()"
+              (click)="goTo(item)"
+            >
+              {{ item }}
+            </button>
+          }
+        }
+      </div>
+
+      <button
+        type="button"
+        class="paginator__btn paginator__btn--nav"
+        [disabled]="disabled() || !hasNext()"
+        (click)="goTo(pageNumber() + 1)"
+      >
+        Next
+        <app-icon name="chevron-right" [size]="14" />
+      </button>
+    </div>
+
+    <div class="paginator__per-page" role="group" aria-label="Items per page">
+      <span class="paginator__per-page-label">Per page</span>
+      @for (size of pageSizes(); track size) {
+        <button
+          type="button"
+          class="paginator__btn paginator__btn--size"
+          [class.paginator__btn--active]="size === pageSize()"
+          [attr.aria-pressed]="size === pageSize()"
+          [disabled]="disabled()"
+          (click)="selectSize(size)"
+        >
+          {{ size }}
+        </button>
+      }
+    </div>
+
+    <span class="paginator__status" aria-live="polite">{{ rangeText() }}</span>
+  </nav>
+}

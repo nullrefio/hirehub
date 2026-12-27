@@ -1,0 +1,186 @@
+<div class="page record-keeping-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Record Keeping<app-hint title="Record keeping" guide="a11">How long application records are kept (a new workspace starts at 365 days, based on the US federal rule 29 CFR 1602.14) and legal holds. Ask your legal adviser what period applies to you.</app-hint></h1>
+      <p class="page-header__subtitle">Legal holds and the retention policy for ticket/application records. Every hold or policy change here is a compliance-sensitive action -- see the server's own audit log for a full history of who changed what.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="record-keeping" />
+    </div>
+  </div>
+
+  <app-card>
+    <h2>Retention policy</h2>
+
+    @if (policyLoading()) {
+      <div class="record-keeping-page__skeleton" role="status" aria-busy="true" aria-label="Loading current policy">
+        @for (i of [0, 1, 2]; track i) {
+          <div class="record-keeping-page__skeleton-attribute">
+            <app-skeleton width="5rem" height="0.75rem" />
+            <app-skeleton width="8rem" />
+          </div>
+        }
+      </div>
+    } @else if (policyLoadError()) {
+      <p class="record-keeping-page__load-error">Couldn't load the current retention policy.</p>
+    } @else if (currentPolicy(); as policy) {
+      <div class="record-keeping-page__current-policy">
+        <div class="record-keeping-page__attribute">
+          <span class="record-keeping-page__attribute-label">Duration</span>
+          <span>{{ policy.durationDays }} days</span>
+        </div>
+        <div class="record-keeping-page__attribute">
+          <span class="record-keeping-page__attribute-label">Basis</span>
+          <span>{{ policy.basis }}</span>
+        </div>
+        <div class="record-keeping-page__attribute">
+          <span class="record-keeping-page__attribute-label">Jurisdiction</span>
+          <span>{{ policy.jurisdiction ?? '—' }}</span>
+        </div>
+        <div class="record-keeping-page__attribute">
+          <span class="record-keeping-page__attribute-label">Valid from</span>
+          <span>{{ policy.validFrom | date: 'medium' }}</span>
+        </div>
+        <div class="record-keeping-page__attribute">
+          <span class="record-keeping-page__attribute-label">Set by</span>
+          <span>{{ userDisplayName(policy.setByUserId) }}</span>
+        </div>
+      </div>
+    } @else {
+      <p class="record-keeping-page__status">
+        No retention policy has been set yet for ticket/application records.
+      </p>
+    }
+
+    @if (auth.hasPermission(Permission.ManageRecordRetention)) {
+      <div class="record-keeping-page__replace-block">
+        <h3>Replace current policy<app-hint title="Replacing the policy" guide="a11">Nothing is actually deleted unless <strong>Enable scheduled purging of tickets past their retention window</strong> is on in Admin › Company.</app-hint></h3>
+        <p class="record-keeping-page__hint">
+          Setting a new policy closes the current one (if any) and opens this one in its place --
+          it does not edit the current policy in place.
+        </p>
+        <form [formGroup]="policyForm" (ngSubmit)="submitPolicy()">
+          <app-form-field label="Duration (days)">
+            <input type="number" min="1" formControlName="durationDays" />
+          </app-form-field>
+          <app-form-field label="Basis" hint="Why this duration applies, e.g. a statute or company policy.">
+            <input type="text" formControlName="basis" />
+          </app-form-field>
+          <app-form-field label="Jurisdiction" hint="Optional.">
+            <input type="text" formControlName="jurisdiction" />
+          </app-form-field>
+          <div class="record-keeping-page__form-actions">
+            <app-button type="submit" [disabled]="savingPolicy()">Replace policy</app-button>
+          </div>
+        </form>
+      </div>
+    }
+
+    <h3>History</h3>
+    @if (historyLoading()) {
+      <app-skeleton-table [rows]="3" [columns]="6" label="Loading history" />
+    } @else if (historyLoadError()) {
+      <p class="record-keeping-page__load-error">Couldn't load retention policy history.</p>
+    } @else if (sortedPolicyHistory().length === 0) {
+      <p class="record-keeping-page__status">No retention policy history yet.</p>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Duration</th>
+            <th>Basis</th>
+            <th>Jurisdiction</th>
+            <th>Valid from</th>
+            <th>Valid to</th>
+            <th>Set by</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of sortedPolicyHistory(); track row.id) {
+            <tr>
+              <td>{{ row.durationDays }} days</td>
+              <td>{{ row.basis }}</td>
+              <td>{{ row.jurisdiction ?? '—' }}</td>
+              <td>{{ row.validFrom | date: 'medium' }}</td>
+              <td>{{ row.validTo ? (row.validTo | date: 'medium') : 'Current' }}</td>
+              <td>{{ userDisplayName(row.setByUserId) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </app-card>
+
+  <app-card>
+    <div class="record-keeping-page__section-header">
+      <h2>Legal holds<app-hint title="Legal holds" guide="a11">A hold freezes a job's or a ticket's records so they can't be purged while a dispute is open.</app-hint></h2>
+      @if (auth.hasPermission(Permission.ManageRecordRetention)) {
+        <app-button (clicked)="toggleHoldForm()">
+          {{ showHoldForm() ? 'Cancel' : 'Open a new hold' }}
+        </app-button>
+      }
+    </div>
+
+    @if (showHoldForm()) {
+      <form [formGroup]="holdForm" (ngSubmit)="submitHold()" class="record-keeping-page__inline-form">
+        <app-form-field label="Scope">
+          <select formControlName="scope">
+            @for (scope of holdScopes; track scope) {
+              <option [value]="scope">{{ scope }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field [label]="scopeIdLabel()">
+          <input type="text" formControlName="scopeId" />
+        </app-form-field>
+        <app-form-field
+          label="Matter reference"
+          hint="The litigation/charge reference this hold is opened for."
+        >
+          <input type="text" formControlName="matterRef" />
+        </app-form-field>
+        <div class="record-keeping-page__form-actions">
+          <app-button type="submit" [disabled]="savingHold()">Open hold</app-button>
+          <app-button variant="ghost" type="button" (clicked)="toggleHoldForm()">Cancel</app-button>
+        </div>
+      </form>
+    }
+
+    @if (holdsLoading()) {
+      <app-skeleton-list [rows]="3" [lines]="2" [cards]="false" label="Loading legal holds" />
+    } @else if (holdsLoadError()) {
+      <p class="record-keeping-page__load-error">Couldn't load legal holds.</p>
+    } @else if (sortedHolds().length === 0) {
+      <p class="record-keeping-page__status">No legal holds have been opened.</p>
+    } @else {
+      <ul class="record-keeping-page__item-list">
+        @for (hold of sortedHolds(); track hold.id) {
+          <li class="record-keeping-page__item-row">
+            <div class="record-keeping-page__item-summary">
+              <span
+                class="record-keeping-page__status-pill"
+                [class.record-keeping-page__status-pill--inactive]="!!hold.closedAt"
+              >
+                {{ hold.closedAt ? 'Closed' : 'Open' }}
+              </span>
+              <span class="record-keeping-page__item-detail">{{ hold.scope }}</span>
+              <span class="record-keeping-page__item-detail">{{ hold.scopeId }}</span>
+              <span class="record-keeping-page__item-detail">"{{ hold.matterRef }}"</span>
+              <span class="record-keeping-page__item-detail">
+                Opened {{ hold.openedAt | date: 'medium' }} by {{ userDisplayName(hold.openedByUserId) }}
+              </span>
+              @if (hold.closedAt) {
+                <span class="record-keeping-page__item-detail">
+                  Closed {{ hold.closedAt | date: 'medium' }} by {{ userDisplayName(hold.closedByUserId) }}
+                </span>
+              }
+            </div>
+            @if (!hold.closedAt && auth.hasPermission(Permission.ManageRecordRetention)) {
+              <app-button variant="secondary" (clicked)="closeHold(hold)">Close</app-button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </app-card>
+</div>

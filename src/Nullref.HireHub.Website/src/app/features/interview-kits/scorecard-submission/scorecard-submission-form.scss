@@ -1,0 +1,81 @@
+.submission-form-page {
+  max-width: 720px;
+
+  h1 {
+    margin-top: 0.5rem;
+  }
+
+  &__back {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+  }
+
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  &__skeleton-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  &__skeleton-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__load-error {
+    color: var(--color-warning);
+  }
+
+  &__submitted-note {
+    background-color: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.6rem;
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+  }
+
+  &__section-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  &__attribute-list,
+  &__question-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__attribute-row,
+  &__question-row {
+    padding: 0.3rem 0;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  &__hint {
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    margin-top: 0.4rem;
+  }
+}
+
+.submission-form-page__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}

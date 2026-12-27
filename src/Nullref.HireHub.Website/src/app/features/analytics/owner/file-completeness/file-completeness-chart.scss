@@ -1,0 +1,118 @@
+// Chunk 70: personnel-file completeness trend. Travel is solid with round markers, per diem dashed with square markers, so colour is a bonus.
+:host {
+  display: block;
+}
+
+.fcc__empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.fcc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.fcc__key {
+  width: 2.1rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+.fcc__scroll {
+  overflow-x: auto;
+}
+
+.fcc__svg {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  height: auto;
+}
+
+.fcc__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.fcc__axis {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.fcc__tick,
+.fcc__axis-title {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fcc__axis-title {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.fcc__line {
+  fill: none;
+  stroke: var(--chart-series-1);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+
+  &--2 {
+    stroke: var(--chart-series-2);
+  }
+
+  &--dashed {
+    stroke-dasharray: 7 4;
+  }
+}
+
+.fcc__mark {
+  fill: var(--chart-series-1);
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+
+  &--2 {
+    fill: var(--chart-series-2);
+  }
+}
+
+.fcc__cursor {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.fcc__hit {
+  fill: transparent;
+  outline: none;
+
+  &:focus-visible {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+}
+
+.fcc__readout {
+  margin: 0.5rem 0 0;
+  min-height: 1.4em;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}

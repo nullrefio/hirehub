@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#6252F0</color>
+    <!-- Brand violet: tints the small notification icon (local notifications and the FCM default). -->
+    <color name="notification_accent">#6252F0</color>
+</resources>

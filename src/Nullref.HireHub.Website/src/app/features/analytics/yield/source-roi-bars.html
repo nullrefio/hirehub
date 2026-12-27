@@ -1,0 +1,72 @@
+<div class="roi-bars" data-testid="roi-bars">
+  @if (layout().bars.length === 0) {
+    <p class="roi-bars__empty" data-testid="roi-bars-empty">No source has both spend and a start in these months, so there is nothing to chart. The table lists every source.</p>
+  } @else {
+    <ul class="roi-bars__legend" aria-label="Chart key" data-testid="roi-bars-legend">
+      <li class="roi-bars__legend-item">
+        <svg class="roi-bars__swatch" viewBox="0 0 16 12" aria-hidden="true"><rect width="16" height="12" rx="2" style="fill: var(--chart-series-3)" /></svg>
+        <span>Solid: lowest cost per start</span>
+      </li>
+      <li class="roi-bars__legend-item">
+        <svg class="roi-bars__swatch" viewBox="0 0 16 12" aria-hidden="true">
+          <rect width="16" height="12" rx="2" style="fill: var(--chart-series-8)" />
+          <rect width="16" height="12" rx="2" [attr.fill]="'url(#' + uid + '-stripes)'" />
+        </svg>
+        <span>Striped: highest cost per start</span>
+      </li>
+      <li class="roi-bars__legend-item">
+        <svg class="roi-bars__swatch" viewBox="0 0 16 12" aria-hidden="true">
+          <rect width="16" height="12" rx="2" style="fill: var(--chart-series-1)" />
+          <rect width="16" height="12" rx="2" [attr.fill]="'url(#' + uid + '-dots)'" />
+        </svg>
+        <span>Dotted: in between</span>
+      </li>
+    </ul>
+
+    <div class="roi-bars__scroll">
+      <svg
+        class="roi-bars__svg"
+        [attr.viewBox]="'0 0 ' + layout().width + ' ' + layout().height"
+        role="group"
+        [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'"
+        data-testid="roi-bars-svg"
+      >
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} Each bar is a stop for the keyboard: use the arrow keys to move between bars. The data table lists the same numbers.</desc>
+
+        <defs>
+          <pattern [attr.id]="uid + '-stripes'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" class="roi-bars__pattern" stroke-width="2.2" />
+          </pattern>
+          <pattern [attr.id]="uid + '-dots'" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="3.5" cy="3.5" r="1.4" class="roi-bars__pattern-fill" />
+          </pattern>
+        </defs>
+
+        @for (bar of layout().bars; track bar.key) {
+          <g
+            class="roi-bars__row"
+            role="img"
+            [attr.tabindex]="tabStopKey() === bar.key ? 0 : -1"
+            [attr.data-bar-index]="bar.index"
+            [attr.data-testid]="'roi-bar-' + bar.index"
+            [attr.aria-label]="bar.ariaLabel"
+            (focus)="onFocus(bar.key, bar.ariaLabel)"
+            (keydown)="onKey($event, bar.index)"
+          >
+            <title>{{ bar.ariaLabel }}</title>
+            <rect class="roi-bars__row-bg" x="0" [attr.y]="bar.y - 6" [attr.width]="layout().width" [attr.height]="bar.height + 12" />
+            <text class="roi-bars__name" [attr.x]="layout().nameX" [attr.y]="bar.y + bar.height / 2 + 4" text-anchor="end" aria-hidden="true">{{ bar.label }}</text>
+            <rect class="roi-bars__bar" [attr.x]="layout().plotLeft" [attr.y]="bar.y" [attr.width]="bar.width" [attr.height]="bar.height" [style.fill]="'var(--chart-series-' + bar.slot + ')'" />
+            @if (patternUrl(bar.pattern); as url) {
+              <rect class="roi-bars__bar-pattern" [attr.x]="layout().plotLeft" [attr.y]="bar.y" [attr.width]="bar.width" [attr.height]="bar.height" [attr.fill]="url" />
+            }
+            <text class="roi-bars__value" [attr.x]="layout().plotLeft + bar.width + 8" [attr.y]="bar.y + bar.height / 2 + 4" aria-hidden="true">{{ bar.valueText }}</text>
+          </g>
+        }
+        <line class="roi-bars__axis" [attr.x1]="layout().plotLeft" [attr.x2]="layout().plotLeft" y1="0" [attr.y2]="layout().height" aria-hidden="true" />
+      </svg>
+    </div>
+    <div class="roi-bars__live" role="status" aria-live="polite" aria-atomic="true" data-testid="roi-bars-live">{{ announcement() }}</div>
+  }
+</div>

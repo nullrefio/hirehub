@@ -1,0 +1,31 @@
+# Caddy gets and renews HTTPS certificates itself. With SITE_DOMAIN=localhost it uses a local certificate.
+{$SITE_DOMAIN} {
+	request_body {
+		max_size 12MB
+	}
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv
+		# Mobile deep-link files must be served as JSON.
+		@wellknown path /.well-known/apple-app-site-association /.well-known/assetlinks.json
+		header @wellknown Content-Type application/json
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+integration.{$SITE_DOMAIN} {
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy integrationapi:8080
+}
+
+mobile.{$SITE_DOMAIN} {
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy mobileapi:8080
+}

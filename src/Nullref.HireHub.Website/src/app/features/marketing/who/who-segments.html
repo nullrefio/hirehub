@@ -1,0 +1,95 @@
+<section class="mk-section">
+  <div class="mk-container">
+    <div class="head">
+      <div>
+        <span class="mk-eyebrow">Four kinds of team</span>
+        <h2 class="mk-h2">Made for teams hiring <em class="mk-em">5 to 50</em> people a year.</h2>
+      </div>
+      <p class="mk-lead head__lead">
+        Big enough to need a process, small enough that you don't want an enterprise implementation project.
+      </p>
+    </div>
+
+    <div class="seg">
+      <div class="tabs" role="tablist" aria-label="Who HireHub is for" aria-orientation="vertical">
+        @for (s of segments; track s.title; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [id]="'seg-tab-' + i"
+            aria-controls="seg-panel"
+            [attr.aria-selected]="active() === i"
+            [attr.tabindex]="active() === i ? 0 : -1"
+            (click)="select(i)"
+            (keydown)="onKey($event, i)"
+          >
+            <span class="tab__num">0{{ i + 1 }}</span>
+            <span class="tab__text">
+              <span class="tab__title">{{ s.title }}</span>
+              <span class="tab__short">{{ s.short }}</span>
+            </span>
+            <app-mk-icon class="tab__arrow" name="arrow" [size]="18" />
+          </button>
+        }
+      </div>
+
+      @let cur = segments[active()];
+      <div class="panel segment" role="tabpanel" id="seg-panel" tabindex="0" [attr.aria-labelledby]="'seg-tab-' + active()">
+        <div class="panel__copy">
+          <span class="mk-eyebrow mk-eyebrow--mint">0{{ active() + 1 }} · {{ cur.kicker }}</span>
+          <h3 class="panel__title">{{ cur.title }}</h3>
+          <p class="mk-body">{{ cur.body }}</p>
+          <ul class="mk-checklist">
+            @for (p of cur.points; track p) {
+              <li>{{ p }}</li>
+            }
+          </ul>
+          @if (cur.link) {
+            <a [routerLink]="cur.link" class="mk-link panel__more">{{ cur.linkLabel }} <app-mk-icon name="arrow" [size]="16" /></a>
+          }
+        </div>
+
+        <div class="pane mk-dotgrid" aria-hidden="true">
+          <div class="mk-float card">
+            @switch (cur.mock) {
+              @case ('startup') {
+                <div class="card__head"><b>Open jobs · 2 pipelines</b><span class="mk-pill mk-pill--blue">DEMO</span></div>
+                <div class="row row--col">
+                  <b>Backend Engineer</b>
+                  <span class="mono">Engineering pipeline</span>
+                  <span class="chips"><i class="mk-pill">Applied 12</i><i class="mk-pill">Tech screen 5</i><i class="mk-pill">Loop 2</i><i class="mk-pill mk-pill--green">Offer 1</i></span>
+                </div>
+                <div class="row row--col">
+                  <b>Account Executive</b>
+                  <span class="mono">Go-to-market pipeline</span>
+                  <span class="chips"><i class="mk-pill">Applied 20</i><i class="mk-pill">Intro call 7</i><i class="mk-pill mk-pill--blue">Panel 3</i></span>
+                </div>
+              }
+              @case ('clinic') {
+                <div class="card__head"><b>Clinical scorecard · RN, ICU</b><span class="mk-pill mk-pill--blue">DEMO</span></div>
+                <div class="row"><span>Clinical judgement</span><span class="dots">●●●●○</span></div>
+                <div class="row"><span>Patient safety</span><span class="dots">●●●●●</span></div>
+                <div class="row"><span>Bedside manner</span><span class="dots">●●●●○</span></div>
+                <div class="card__foot"><span class="mk-btn mk-btn--primary card__btn">Submit scorecard</span></div>
+              }
+              @case ('local') {
+                <div class="card__head"><b>Applications</b><span class="mk-pill mk-pill--blue">DEMO</span></div>
+                <div class="row"><span class="who"><i class="mk-avatar" style="background: #a89eff">MO</i><span><b>Maya Okafor</b><small>Shop Assistant</small></span></span><span class="mk-pill mk-pill--blue">New</span></div>
+                <div class="row"><span class="who"><i class="mk-avatar" style="background: #3ee0a1">TR</i><span><b>Tom Reyes</b><small>Delivery Driver</small></span></span><span class="mk-pill mk-pill--green">Replied</span></div>
+                <div class="row"><span class="who"><i class="mk-avatar" style="background: #ffb547">LP</i><span><b>Lena Petrova</b><small>Shop Assistant</small></span></span><span class="mk-pill mk-pill--green">Replied</span></div>
+              }
+              @case ('lean') {
+                <div class="card__head"><b>Your week</b><span class="mk-pill mk-pill--blue">DEMO</span></div>
+                <div class="row"><span><b class="num">3</b> stalled candidates</span><span class="mk-pill mk-pill--amber">Stalled</span></div>
+                <div class="row"><span><b class="num">2</b> offers awaiting approval</span><span class="mk-pill mk-pill--blue">Approvals</span></div>
+                <div class="row"><span><b class="num">5</b> scorecards overdue</span><span class="mk-pill">Reminders</span></div>
+                <div class="row"><span><b class="num">14</b> automation runs</span><span class="mk-pill mk-pill--green">Run history</span></div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,196 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Candidate experience</span>
+    <h1 class="mk-display">Every candidate knows <span class="mk-hl">where they stand</span>.</h1>
+    <p class="mk-lead">
+      How a hiring process treats people is what candidates remember, and what they tell others.
+      HireHub is built so that nobody applies into a void.
+    </p>
+    <ol class="journey" aria-label="The candidate journey">
+      <li><span>01</span>Apply</li>
+      <li><span>02</span>Follow along</li>
+      <li><span>03</span>Interview</li>
+      <li><span>04</span>Outcome</li>
+      <li><span>05</span>Pay range</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 1. Apply -->
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">01 · Apply</span>
+      <h2 class="mk-h2">Apply in under five minutes.</h2>
+      <p class="mk-lead">
+        Most applicants give up before they submit. The HireHub application is designed around a
+        five-minute budget so more of the people you attract actually finish.
+      </p>
+      <ul class="mk-checklist">
+        @for (p of applyPoints; track p) {
+          <li>{{ p }}</li>
+        }
+      </ul>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Apply · Senior Backend Engineer</strong></div>
+        <div class="apply">
+          <div class="apply__drop">
+            <app-mk-icon name="doc" [size]="20" />
+            <span><strong>priya-nair-resume.pdf</strong><small>Uploaded · fields filled from your resume</small></span>
+            <span class="mk-pill mk-pill--green">Autofilled</span>
+          </div>
+          <div class="apply__field"><small>Full name</small><span>Priya Nair</span></div>
+          <div class="apply__field"><small>Email</small><span>priya.nair&#64;example.com</span></div>
+          <div class="apply__field"><small>Phone</small><span>+1 555 0142</span></div>
+          <div class="apply__progress"><span style="width: 40%"></span></div>
+          <small class="apply__hint">Question 3 of 8 · about 2 minutes left</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 + 3. Status portal and candidate hub -->
+<section class="mk-section mk-section--surface">
+  <div class="mk-container mk-split mk-split--reverse">
+    <div>
+      <span class="mk-eyebrow">02 · Follow along</span>
+      <h2 class="mk-h2">A status page, and a place to come back to.</h2>
+      <p class="mk-lead">
+        After applying, a private link shows where the application stands in plain language. Candidates
+        who want more can sign in with a magic link, no password to remember.
+      </p>
+      <ul class="mk-checklist">
+        <li>A status portal per application, reached from a private link.</li>
+        <li>Plain-language statuses, not internal stage jargon.</li>
+        <li>A candidate hub with all their applications in one place.</li>
+        <li>Messages with the recruiting team in the same hub.</li>
+      </ul>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Your applications</strong></div>
+        <div class="mk-mock__rows">
+          <div class="hub__row">
+            <span><strong>Senior Backend Engineer</strong><small>Brightwater Analytics</small></span>
+            <span class="mk-pill mk-pill--blue">Interviews</span>
+          </div>
+          <div class="hub__row">
+            <span><strong>Data Analyst</strong><small>Brightwater Analytics</small></span>
+            <span class="mk-pill mk-pill--green">Offer sent</span>
+          </div>
+          <div class="hub__row">
+            <span><strong>Product Designer</strong><small>Brightwater Analytics</small></span>
+            <span class="mk-pill">Under review</span>
+          </div>
+        </div>
+      </div>
+      <div class="mk-float hub__msg">
+        <small>New message · Riley Chen, Senior Recruiter</small>
+        <span>Thanks for your patience. We would like to set up a team interview.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Self-scheduling -->
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">03 · Interview</span>
+      <h2 class="mk-h2">Pick a time. No email back and forth.</h2>
+      <p class="mk-lead">
+        Offer a set of interview slots and send a link. The candidate chooses one that suits them, and
+        the panel is booked.
+      </p>
+      <ul class="mk-checklist">
+        <li>The team decides which slots are on offer.</li>
+        <li>Candidates choose from a link, with nothing to install.</li>
+        <li>The chosen time is booked straight onto the interview panel.</li>
+      </ul>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Choose an interview time</strong></div>
+        <div class="mk-mock__rows">
+          <div class="slot"><span>Tue 14 Oct · 10:00 – 11:00</span><span class="mk-pill">Available</span></div>
+          <div class="slot slot--picked mk-float"><span>Tue 14 Oct · 14:30 – 15:30</span><span class="mk-pill mk-pill--green">Selected</span></div>
+          <div class="slot"><span>Thu 16 Oct · 09:00 – 10:00</span><span class="mk-pill">Available</span></div>
+          <span class="mk-btn mk-btn--primary slot__cta">Confirm this time</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Honest outcomes -->
+<section class="mk-section mk-section--tint">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">04 · Outcomes</span>
+      <h2 class="mk-h2">A real answer for everyone, including the people you do not hire.</h2>
+    </div>
+    <div class="mk-grid mk-grid--3">
+      @for (o of outcomes; track o.title) {
+        <div class="mk-card">
+          <span class="mk-icon-tile"><app-mk-icon [name]="o.icon" [size]="22" /></span>
+          <span class="tag">{{ o.tag }}</span>
+          <h3 class="mk-h3">{{ o.title }}</h3>
+          <p class="mk-body">{{ o.body }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 6. Pay transparency -->
+<section class="mk-section">
+  <div class="mk-container mk-split mk-split--reverse">
+    <div>
+      <span class="mk-eyebrow">05 · Pay transparency</span>
+      <h2 class="mk-h2">Say what the job pays.</h2>
+      <p class="mk-lead">
+        Candidates should not have to guess. Store a pay range on every job, show it on the public
+        posting, and, if you want it, require one before a job can be posted.
+      </p>
+      <p class="mk-body">
+        The range is a structured field, so it also flows into your career site and the job feed.
+      </p>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Brightwater Analytics · Careers</strong></div>
+        <div class="mk-mock__rows">
+          <h3 class="post__title">Senior Backend Engineer</h3>
+          <span class="post__meta">Remote · Full time</span>
+          <div class="post__pay"><small>Pay range</small><strong>$135,000 – $165,000 a year</strong></div>
+          <span class="mk-btn mk-btn--primary slot__cta">Apply now</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mk-section mk-section--tint mk-section--tight">
+  <div class="mk-container see">
+    <div>
+      <h2 class="mk-h3">See it as a candidate.</h2>
+      <p class="mk-body">
+        Browse the example career site for a sample company, or open a candidate sample link from the
+        live demo to see the status portal and hub.
+      </p>
+    </div>
+    <div class="see__actions">
+      <a routerLink="/careers/brightwater-analytics" class="mk-btn mk-btn--secondary mk-btn--lg">See it as a candidate</a>
+      <a routerLink="/demo" class="mk-btn mk-btn--ghost mk-btn--lg">Candidate sample links</a>
+    </div>
+  </div>
+</section>
+
+<app-cta-band heading="Give every candidate an answer." />

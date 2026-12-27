@@ -1,0 +1,150 @@
+<div class="page api-tokens-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>API Tokens<app-hint title="API tokens" guide="a15">Tokens let other systems, such as job boards, send jobs and candidates to HireHub. They work on the Integration API only, not on the HireHub app API. Each token is shown once when you create it. Tokens expire after 1 year by default and cannot be refreshed: create a new one before it expires.</app-hint></h1>
+      <p class="page-header__subtitle">Machine-to-machine credentials for external systems. A token is displayed only once, at creation.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="api-tokens" />
+      @if (canManage()) {
+        <app-button (clicked)="startCreate()">New token</app-button>
+      }
+    </div>
+  </div>
+
+  @if (showCreate()) {
+    <app-modal title="New API token" size="md" (closed)="cancelCreate()">
+      <form [formGroup]="form" (ngSubmit)="create()">
+        <div class="api-tokens-page__form-help">
+          <app-page-help key="api-tokens-new" [page]="false" />
+        </div>
+        <app-form-field label="Name" [error]="fieldError('name')">
+          <input type="text" formControlName="name" placeholder="e.g. Acme Job Board" autocomplete="off" />
+        </app-form-field>
+        @if (activeClients().length === 0) {
+          <p class="api-tokens-page__no-clients" role="status">
+            There are no active integration clients. <a routerLink="/admin/integrations">Create one on the Integrations page</a> first: every token belongs to a client.
+          </p>
+        } @else {
+          <app-form-field label="Integration client" [error]="fieldError('integrationClientId')" hint="The system this token is for. Candidates it sends are labelled with the client's source.">
+            <select formControlName="integrationClientId">
+              <option value="">Choose a client</option>
+              @for (client of activeClients(); track client.id) {
+                <option [value]="client.id">{{ client.name }}</option>
+              }
+            </select>
+          </app-form-field>
+        }
+        <app-form-field label="Description" hint="Optional.">
+          <textarea formControlName="description" rows="2"></textarea>
+        </app-form-field>
+        <app-form-field label="Expires on" [error]="fieldError('expiresOn')" [hint]="form.controls.neverExpires.value ? 'This token will never expire.' : 'Defaults to one year from today.'">
+          <input type="date" formControlName="expiresOn" [min]="minDate" />
+        </app-form-field>
+        <label class="api-tokens-page__never">
+          <input type="checkbox" formControlName="neverExpires" />
+          Never expires
+        </label>
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancelCreate()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving() || activeClients().length === 0">Create token</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (createdToken(); as token) {
+    <app-modal title="Copy your new API token" [subtitle]="createdName()" size="md" [closeOnBackdrop]="false" (closed)="acknowledgeToken()">
+      <p class="api-tokens-page__warning" role="alert">
+        <strong>This token will never be shown again.</strong> Copy it now and store it somewhere safe. If you lose it, delete it and create a new one.
+      </p>
+      <div class="api-tokens-page__token-row">
+        <input
+          #tokenInput
+          class="api-tokens-page__token"
+          type="text"
+          readonly
+          aria-label="API token"
+          data-autofocus
+          [value]="token"
+          (focus)="tokenInput.select()"
+        />
+        <app-button variant="secondary" (clicked)="copyToken(tokenInput)"><app-icon name="copy" /> Copy</app-button>
+      </div>
+      <div class="modal-actions">
+        <app-button (clicked)="acknowledgeToken()">I've copied it &mdash; close</app-button>
+      </div>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="4" [columns]="7" label="Loading API tokens" />
+  } @else if (loadError()) {
+    <p class="api-tokens-page__load-error">Couldn't load API tokens.</p>
+  } @else {
+    <div class="admin-card">
+      <table class="data-table api-tokens-page__table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Integration client</th>
+            <th>Created</th>
+            <th>Expires</th>
+            <th>Last used</th>
+            <th>Status</th>
+            <th class="data-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of tokens(); track t.id) {
+            <tr>
+              <td>
+                <div class="api-tokens-page__name">{{ t.name }}</div>
+                @if (t.description) {
+                  <div class="api-tokens-page__description">{{ t.description }}</div>
+                }
+              </td>
+              <td>
+                @if (t.integrationClientName) {
+                  {{ t.integrationClientName }}
+                } @else {
+                  <span class="badge badge--warning" title="This token was created before integration clients existed. It can only call /ping. Delete it and create a new token with a client.">Not bound</span>
+                  <div class="api-tokens-page__description">Can only call /ping; recreate it with a client.</div>
+                }
+              </td>
+              <td>{{ t.createdAt | date: 'mediumDate' }}</td>
+              <td>{{ t.expiresAt ? (t.expiresAt | date: 'mediumDate') : 'Never' }}</td>
+              <td>{{ t.lastUsedAt ? (t.lastUsedAt | date: 'medium') : 'Never' }}</td>
+              <td>
+                @if (t.isExpired) {
+                  <span class="badge badge--danger">Expired</span>
+                } @else {
+                  <span class="badge badge--success">Active</span>
+                }
+              </td>
+              <td class="data-table__actions">
+                @if (canManage()) {
+                  <div class="icon-btn-group">
+                    <button
+                      type="button"
+                      class="icon-btn icon-btn--danger"
+                      aria-label="Delete"
+                      title="Delete"
+                      (click)="remove(t)"
+                    >
+                      <app-icon name="trash" />
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">No API tokens yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

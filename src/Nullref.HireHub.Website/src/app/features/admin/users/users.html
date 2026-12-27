@@ -1,0 +1,145 @@
+<div class="page users-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Users<app-hint title="Users" guide="a4">Add each team member here. HireHub doesn't send an invitation email yet: give each person their sign-in email and temporary password yourself, for example by phone or chat.</app-hint></h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="users" />
+      <app-button data-tour="users-new" (clicked)="startInvite()">New user</app-button>
+    </div>
+  </div>
+
+  @if (showInvite()) {
+    <app-modal title="New user" size="md" (closed)="cancelInvite()">
+      <form [formGroup]="inviteForm" (ngSubmit)="invite()">
+        <div class="users-page__form-help">
+          <app-page-help key="users-invite" [page]="false" />
+        </div>
+        <div class="users-page__invite">
+          <app-form-field label="First name" [error]="fieldError('firstName')">
+            <input type="text" formControlName="firstName" />
+          </app-form-field>
+          <app-form-field label="Last name" [error]="fieldError('lastName')">
+            <input type="text" formControlName="lastName" />
+          </app-form-field>
+        </div>
+        <app-form-field label="Email" [error]="fieldError('email')">
+          <input type="email" formControlName="email" placeholder="new.hire@company.com" />
+        </app-form-field>
+        <app-form-field label="Temporary password" [hint]="passwordHint" [error]="fieldError('password')">
+          <app-hint title="Temporary password" guide="c2">At least 10 characters, with a letter and a number, or saving fails. There is no "forgot password" link yet, so note who has which password; ask HireHub support for resets.</app-hint>
+          <input type="password" formControlName="password" />
+        </app-form-field>
+
+        @if (rolesLoading()) {
+          <div class="users-page__role-picker" role="status" aria-busy="true" aria-label="Loading roles">
+            <app-skeleton width="4rem" height="0.85rem" />
+          </div>
+        } @else if (roles().length > 0) {
+          <app-form-field label="Role" [error]="fieldError('role')">
+            <select formControlName="role">
+              <option value="">Select a role...</option>
+              @for (role of roles(); track role.id) {
+                <option [value]="role.id">{{ role.name }}</option>
+              }
+            </select>
+            <app-hint title="Roles" guide="c1"><strong>Admin</strong>: everything, including these Admin screens, offers, approvals, scorecards and analytics.<br><strong>Recruiter</strong>: candidates, jobs and the board: move, assign and reject cards, fill in custom fields, email with templates.<br><strong>Manager</strong>: sees candidates and the board, and moves cards.<br>Each person has one role, chosen in Edit user. Custom roles aren't in the app yet.</app-hint>
+          </app-form-field>
+        }
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancelInvite()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">Create user</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (editingUser(); as user) {
+    <app-modal
+      title="Edit user"
+      [subtitle]="user.email"
+      size="md"
+      (closed)="cancelEditRoles()"
+    >
+      <div class="users-page__form-help">
+        <app-page-help key="users-edit" [page]="false" />
+      </div>
+      <div class="users-page__invite">
+        <app-form-field label="First name">
+          <input type="text" [value]="editingFirstName()" (input)="editingFirstName.set($any($event.target).value)" />
+        </app-form-field>
+        <app-form-field label="Last name">
+          <input type="text" [value]="editingLastName()" (input)="editingLastName.set($any($event.target).value)" />
+        </app-form-field>
+      </div>
+      @if (rolesLoading()) {
+        <div class="users-page__role-picker" role="status" aria-busy="true" aria-label="Loading roles">
+          <app-skeleton width="4rem" height="0.85rem" />
+        </div>
+      } @else if (roles().length > 0) {
+        <app-form-field label="Role">
+          <select [value]="editingRole()" (change)="setEditingRole($any($event.target).value)">
+            <option value="">No role</option>
+            @for (role of roles(); track role.id) {
+              <option [value]="role.id" [selected]="role.id === editingRole()">{{ role.name }}</option>
+            }
+          </select>
+        </app-form-field>
+      } @else {
+        <p class="users-page__no-roles">No roles are defined yet.</p>
+      }
+      <div class="modal-actions">
+        <app-button variant="ghost" type="button" (clicked)="cancelEditRoles()">Cancel</app-button>
+        <app-button [disabled]="saving()" (clicked)="saveRoles(user)">Save</app-button>
+      </div>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="5" [columns]="5" label="Loading users" />
+  } @else {
+  <div class="admin-card">
+<table class="data-table users-page__table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th data-tour="users-roles">Roles<app-hint title="Roles" guide="c1"><strong>Admin</strong>: everything, including these Admin screens, offers, approvals, scorecards and analytics.<br><strong>Recruiter</strong>: candidates, jobs and the board: move, assign and reject cards, fill in custom fields, email with templates.<br><strong>Manager</strong>: sees candidates and the board, and moves cards.<br>Each person has one role, chosen in Edit user. Custom roles aren't in the app yet.</app-hint></th>
+        <th>Status</th>
+        <th class="data-table__actions" data-tour="users-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of users(); track user.userId) {
+        <tr>
+          <td>{{ user.firstName }} {{ user.lastName }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ rolesLabel(user) }}</td>
+          <td>
+            <span class="badge" [class.badge--success]="user.isActive">{{ user.isActive ? 'Active' : 'Inactive' }}</span>
+          </td>
+          <td class="data-table__actions">
+            <div class="icon-btn-group">
+              <button
+                type="button"
+                class="icon-btn"
+                aria-label="Edit user"
+                title="Edit user"
+                (click)="startEditRoles(user)"
+              >
+                <app-icon name="pencil" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No users yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+  }
+</div>

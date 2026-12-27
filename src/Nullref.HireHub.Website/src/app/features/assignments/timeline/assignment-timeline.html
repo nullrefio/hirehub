@@ -1,0 +1,364 @@
+<div class="page tl">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Assignment timeline
+        <app-hint title="Why this matters" guide="ins-timeline">
+          <strong>Question:</strong> who finishes when, and does anything go wrong in between? <strong>Action:</strong> start redeployment talks early, renew a credential before it lapses mid-contract, and spot two starts on the same day. Drag the right end of a bar (or focus it and press E) to open the extend dialog with a new end date. Nothing is saved until you confirm there.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle">Who is working where, until when, and which credentials run out on the way.</p>
+    </div>
+  </div>
+
+  @if (scopeActive()) {
+    <app-scope-banner [label]="scopeLabel()" (cleared)="clearScope()" />
+  }
+
+  <div class="tl__controls" role="group" aria-label="Timeline options">
+    <label class="tl__field">
+      <span class="tl__label">Window</span>
+      <select class="tl__input" [ngModel]="months()" (ngModelChange)="onMonthsChange($event)" data-testid="tl-window">
+        @for (w of windows; track w.months) {
+          <option [ngValue]="w.months">{{ w.label }}</option>
+        }
+      </select>
+    </label>
+    <div class="tl__field">
+      <span class="tl__label" id="tl-zoom-label">Zoom</span>
+      <div class="tl__segmented" role="group" aria-labelledby="tl-zoom-label">
+        <button type="button" [attr.aria-pressed]="zoom() === 'month'" (click)="zoom.set('month')" data-testid="tl-zoom-month">Month</button>
+        <button type="button" [attr.aria-pressed]="zoom() === 'quarter'" (click)="zoom.set('quarter')" data-testid="tl-zoom-quarter">Quarter</button>
+      </div>
+    </div>
+    <label class="tl__field">
+      <span class="tl__label">Group by</span>
+      <select class="tl__input" [ngModel]="group()" (ngModelChange)="group.set($event)" data-testid="tl-group">
+        <option value="none">No grouping</option>
+        <option value="facility">Facility</option>
+        <option value="recruiter">Recruiter</option>
+      </select>
+    </label>
+    <label class="tl__field">
+      <span class="tl__label">Colour by</span>
+      <select class="tl__input" [ngModel]="colour()" (ngModelChange)="colour.set($event)" data-testid="tl-colour">
+        <option value="facility">Facility</option>
+        <option value="status">Status</option>
+        @if (hasMargin()) {
+          <option value="margin">Margin band</option>
+        }
+      </select>
+    </label>
+    @if (model(); as m) {
+      <label class="tl__field">
+        <span class="tl__label">Facility</span>
+        <select class="tl__input" [ngModel]="facility()" (ngModelChange)="onFacilityChange($event)" data-testid="tl-facility">
+          <option value="">All facilities</option>
+          @for (f of m.facilities; track f) {
+            <option [value]="f">{{ f }}</option>
+          }
+        </select>
+      </label>
+      <label class="tl__field">
+        <span class="tl__label">Recruiter</span>
+        <select class="tl__input" [ngModel]="recruiter()" (ngModelChange)="onRecruiterChange($event)" data-testid="tl-recruiter">
+          <option value="">All recruiters</option>
+          @for (r of m.recruiters; track r.userId) {
+            <option [value]="r.userId">{{ r.name }}</option>
+          }
+        </select>
+      </label>
+    }
+    <label class="tl__check">
+      <input type="checkbox" [checked]="showCancelled()" (change)="showCancelled.set($any($event.target).checked)" data-testid="tl-show-cancelled" />
+      <span>Show cancelled</span>
+    </label>
+    <div class="tl__field">
+      <span class="tl__label" id="tl-view-label">View</span>
+      <div class="tl__segmented" role="group" aria-labelledby="tl-view-label">
+        <button type="button" [attr.aria-pressed]="view() === 'chart'" (click)="view.set('chart')" data-testid="tl-view-chart">Chart</button>
+        <button type="button" [attr.aria-pressed]="view() === 'table'" (click)="view.set('table')" data-testid="tl-view-table">Table</button>
+      </div>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="tl__error" role="alert" data-testid="tl-error">
+      {{ message }}
+      <button type="button" class="tl__link" (click)="load()">Try again</button>
+    </p>
+  } @else if (!model() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading the assignment timeline">
+      <app-skeleton variant="block" height="16rem" />
+    </div>
+  } @else if (layout(); as l) {
+    <app-card class="tl__card" [class.tl__card--stale]="loading()">
+      <p class="tl__summary" data-testid="tl-summary">{{ summary() }}</p>
+
+      @if (model()?.truncated) {
+        <p class="tl__note" data-testid="tl-truncated">Only the first clinicians and assignments are shown; narrow the window or pick a facility or recruiter to see the rest.</p>
+      }
+      @if (model(); as m) {
+        <p class="tl__note" data-testid="tl-horizon">
+          Credential diamonds cover expiries up to {{ m.markerHorizonEnd }}{{ m.markersMayBeIncomplete ? ' and may be incomplete' : '' }}.
+        </p>
+      }
+
+      @if (l.isEmpty) {
+        <p class="tl__empty" data-testid="tl-empty">
+          No assignments in this window. They appear here once a candidate reaches a Hired stage on a job with a start date and length, or when you record one by hand from the ticket.
+        </p>
+      } @else if (view() === 'chart') {
+        <ul class="tl__legend" aria-label="Chart key" data-testid="tl-legend">
+          @for (entry of l.legend; track entry.label) {
+            <li class="tl__legend-item">
+              <svg class="tl__swatch" viewBox="0 0 16 12" aria-hidden="true"><rect width="16" height="12" rx="2" [style.fill]="slotFill(entry.slot)" /></svg>
+              <span>{{ entry.label }}</span>
+            </li>
+          }
+          @for (entry of l.statusLegend; track entry.label) {
+            <li class="tl__legend-item">
+              <svg class="tl__swatch" viewBox="0 0 16 12" aria-hidden="true">
+                @if (entry.pattern === 'hollow') {
+                  <rect x="1" y="1" width="14" height="10" rx="2" class="tl__swatch-hollow" />
+                } @else {
+                  <rect width="16" height="12" rx="2" class="tl__swatch-base" />
+                  @if (patternUrl(entry.pattern); as url) {
+                    <rect width="16" height="12" rx="2" [attr.fill]="url" />
+                  }
+                }
+              </svg>
+              <span>{{ entry.label }}</span>
+            </li>
+          }
+          <li class="tl__legend-item">
+            <svg class="tl__swatch" viewBox="0 0 16 12" aria-hidden="true"><polygon points="8,0 15,6 8,12 1,6" class="tl__diamond" /></svg>
+            <span>Credential expires inside the assignment</span>
+          </li>
+          <li class="tl__legend-item">
+            <svg class="tl__swatch" viewBox="0 0 16 12" aria-hidden="true"><polygon points="2,1 14,1 8,11" class="tl__job-start" /></svg>
+            <span>Job start (Scheduled)</span>
+          </li>
+          <li class="tl__legend-item">
+            <svg class="tl__swatch" viewBox="0 0 16 12" aria-hidden="true"><rect width="16" height="12" rx="2" class="tl__swatch-tail" /></svg>
+            <span>Lighter tail: extension</span>
+          </li>
+          <li class="tl__legend-item">
+            <svg class="tl__swatch" viewBox="0 0 16 12" aria-hidden="true"><rect x="1" y="1" width="14" height="10" rx="2" class="tl__swatch-plan" /></svg>
+            <span>Dashed outline: planned end before it ended early</span>
+          </li>
+        </ul>
+
+        <div class="tl__scroll" data-testid="tl-scroll">
+          <div class="tl__names" [style.width.px]="168">
+            <div class="tl__names-axis" [style.height.px]="l.axisHeight"></div>
+            @for (lane of l.lanes; track lane.key) {
+              @if (lane.showHeader) {
+                <div class="tl__lane-name" [style.height.px]="lane.headerHeight" data-testid="tl-lane">{{ lane.label }} <span class="tl__lane-count">({{ lane.count }})</span></div>
+              }
+              @for (row of lane.rows; track row.key) {
+                <div class="tl__name" [style.height.px]="row.height" data-testid="tl-name">
+                  <a [routerLink]="['/candidates', row.candidateId]">{{ row.name }}</a>
+                </div>
+              }
+            }
+          </div>
+
+          <div class="tl__plot">
+            <svg
+              class="tl__svg"
+              [attr.width]="l.width"
+              [attr.height]="l.height"
+              [attr.viewBox]="'0 0 ' + l.width + ' ' + l.height"
+              role="group"
+              [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'"
+              data-testid="tl-svg"
+            >
+              <title [attr.id]="uid + '-title'">Assignment timeline</title>
+              <desc [attr.id]="uid + '-desc'">{{ summary() }} Each bar is a button: arrow keys move between bars, Enter opens the ticket, E extends it. The table view lists the same assignments.</desc>
+
+              <defs>
+                <pattern [attr.id]="uid + '-stripes'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="6" class="tl__pattern" stroke-width="2.2" />
+                </pattern>
+                <pattern [attr.id]="uid + '-dots'" width="7" height="7" patternUnits="userSpaceOnUse">
+                  <circle cx="3.5" cy="3.5" r="1.4" class="tl__pattern-fill" />
+                </pattern>
+                <pattern [attr.id]="uid + '-cross'" width="7" height="7" patternUnits="userSpaceOnUse">
+                  <path d="M0 0L7 7M7 0L0 7" class="tl__pattern" stroke-width="1.4" />
+                </pattern>
+              </defs>
+
+              <!-- lane bands and row stripes -->
+              @for (lane of l.lanes; track lane.key) {
+                @if (lane.showHeader) {
+                  <rect class="tl__lane-band" x="0" [attr.y]="lane.headerY" [attr.width]="l.width" [attr.height]="lane.headerHeight" />
+                }
+                @for (row of lane.rows; track row.key; let i = $index) {
+                  <rect class="tl__row-band" [class.tl__row-band--odd]="i % 2 === 1" x="0" [attr.y]="row.y" [attr.width]="l.width" [attr.height]="row.height" />
+                }
+              }
+
+              <!-- axis and grid -->
+              @for (t of l.ticks; track t.kind + t.date) {
+                <line [class]="t.kind === 'month' ? 'tl__grid tl__grid--month' : 'tl__grid'" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="t.kind === 'month' ? 0 : l.axisHeight - 10" [attr.y2]="l.height" />
+                @if (t.kind === 'month') {
+                  <text class="tl__tick tl__tick--month" [attr.x]="t.x + 4" y="16">{{ t.label }}</text>
+                } @else {
+                  <text class="tl__tick" [attr.x]="t.x + 2" [attr.y]="l.axisHeight - 14">{{ t.label }}</text>
+                }
+              }
+              <line class="tl__axis" x1="0" [attr.x2]="l.width" [attr.y1]="l.axisHeight" [attr.y2]="l.axisHeight" />
+
+              <!-- the bars -->
+              @for (bar of l.bars; track bar.key) {
+                <g
+                  class="tl__bar"
+                  [class.tl__bar--scheduled]="bar.statusLabel === 'Scheduled'"
+                  [class.tl__bar--hollow]="bar.hollow"
+                  role="button"
+                  [attr.tabindex]="tabbableKey() === bar.key ? 0 : -1"
+                  [attr.data-bar-key]="bar.key"
+                  [attr.data-testid]="'tl-bar-' + bar.key"
+                  [attr.aria-label]="bar.ariaLabel"
+                  (focus)="onFocus(bar)"
+                  (blur)="onBlur(bar)"
+                  (mouseenter)="hover(bar)"
+                  (mouseleave)="hover(null)"
+                  (click)="openTicket(bar)"
+                  (keydown)="onBarKey($event, bar)"
+                >
+                  <title>{{ bar.ariaLabel }}</title>
+                  <rect class="tl__bar-main" [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.mainWidth" [attr.height]="bar.height" rx="4" [style.fill]="bar.hollow ? 'none' : slotFill(bar.colourSlot)" [style.stroke]="bar.hollow ? slotFill(bar.colourSlot) : null" [attr.data-hollow]="bar.hollow ? 'true' : null" />
+                  @if (patternUrl(bar.pattern); as url) {
+                    <rect class="tl__bar-pattern" [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.mainWidth" [attr.height]="bar.height" rx="4" [attr.fill]="url" />
+                  }
+                  @if (bar.tail; as tail) {
+                    <rect class="tl__bar-tail" [attr.x]="tail.x" [attr.y]="bar.y" [attr.width]="tail.width" [attr.height]="bar.height" rx="4" [style.fill]="slotFill(bar.colourSlot)" data-testid="tl-tail" />
+                  }
+                  @if (bar.planned; as plan) {
+                    <rect class="tl__bar-plan" [attr.x]="plan.x" [attr.y]="bar.y + 1" [attr.width]="plan.width" [attr.height]="bar.height - 2" rx="4" data-testid="tl-planned" />
+                  }
+                  <rect class="tl__bar-ring" [attr.x]="bar.x - 2" [attr.y]="bar.y - 2" [attr.width]="bar.width + 4" [attr.height]="bar.height + 4" rx="6" />
+                  @if (bar.label) {
+                    <text class="tl__bar-label" [attr.x]="bar.x + 8" [attr.y]="bar.y + bar.height / 2 + 4">{{ bar.label }}</text>
+                  }
+                  @if (bar.clippedStart) {
+                    <text class="tl__bar-clip" [attr.x]="bar.x + 2" [attr.y]="bar.y + bar.height / 2 + 4">◀</text>
+                  }
+                  @if (bar.clippedEnd) {
+                    <text class="tl__bar-clip" [attr.x]="bar.x + bar.width - 12" [attr.y]="bar.y + bar.height / 2 + 4">▶</text>
+                  }
+                  @for (m of bar.markers; track m.key) {
+                    @if (m.kind === 'credential') {
+                      <polygon class="tl__diamond" [class.tl__diamond--expired]="m.expired" [attr.points]="diamond(m)" (mouseenter)="hoverMarker(m)" (mouseleave)="hoverMarker(null)" data-testid="tl-diamond">
+                        <title>{{ m.text }}</title>
+                      </polygon>
+                    } @else {
+                      <polygon class="tl__job-start" [attr.points]="triangle(m)" (mouseenter)="hoverMarker(m)" (mouseleave)="hoverMarker(null)" data-testid="tl-job-start">
+                        <title>{{ m.text }}</title>
+                      </polygon>
+                    }
+                  }
+                </g>
+                @if (showHandle(bar)) {
+                  <rect
+                    class="tl__handle"
+                    [attr.x]="bar.handleX"
+                    [attr.y]="bar.y"
+                    [attr.width]="handleWidth"
+                    [attr.height]="bar.height"
+                    aria-hidden="true"
+                    [attr.data-testid]="'tl-handle-' + bar.key"
+                    (pointerdown)="startDrag($event, bar)"
+                    (pointermove)="moveDrag($event)"
+                    (pointerup)="endDrag($event, bar)"
+                    (pointercancel)="cancelDrag()"
+                  >
+                    <title>Drag to extend this assignment</title>
+                  </rect>
+                }
+              }
+
+              @if (dragGhost(); as ghost) {
+                <rect class="tl__ghost" [attr.x]="ghost.x" [attr.y]="ghost.y" [attr.width]="ghost.width" [attr.height]="ghost.height" rx="4" data-testid="tl-ghost" />
+                @if (ghost.proposed) {
+                  <text class="tl__ghost-label" [attr.x]="ghost.x + ghost.width + 6" [attr.y]="ghost.y + ghost.height / 2 + 4">{{ ghost.proposed }}</text>
+                }
+              }
+
+              @if (l.todayX !== null) {
+                <line class="tl__today" [attr.x1]="l.todayX" [attr.x2]="l.todayX" y1="0" [attr.y2]="l.height" data-testid="tl-today" />
+                <text class="tl__today-label" [attr.x]="l.todayX + 4" [attr.y]="l.axisHeight - 2">Today</text>
+              }
+            </svg>
+
+            @if (tooltipStyle(); as pos) {
+              <div class="tl__tip" aria-hidden="true" [style.left]="pos.left" [style.top]="pos.top" data-testid="tl-tip">
+                @for (line of tooltipLines(); track $index) {
+                  <div [class.tl__tip-title]="$index === 0">{{ line }}</div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="tl__table-wrap" data-testid="tl-table-wrap">
+          <table class="data-table tl__table" data-testid="tl-table">
+            <caption class="tl__hidden">{{ summary() }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Clinician</th>
+                <th scope="col">Job</th>
+                <th scope="col">Facility</th>
+                <th scope="col">Shift</th>
+                <th scope="col">Start</th>
+                <th scope="col">End</th>
+                <th scope="col">Status</th>
+                @if (hasMargin()) {
+                  <th scope="col">Margin</th>
+                }
+                <th scope="col">Extension and plan</th>
+                <th scope="col">Credentials and start</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of tableRows(); track row.key) {
+                <tr data-testid="tl-table-row">
+                  <th scope="row" class="tl__table-name">{{ row.name }}</th>
+                  <td><a [routerLink]="['/tickets', row.ticketId]">{{ row.job }}</a></td>
+                  <td>{{ row.facility || '—' }}</td>
+                  <td>{{ row.shift || '—' }}</td>
+                  <td>{{ row.start }}</td>
+                  <td>{{ row.end }}</td>
+                  <td>{{ row.status }}</td>
+                  @if (hasMargin()) {
+                    <td data-testid="tl-table-margin">{{ row.margin || '—' }}</td>
+                  }
+                  <td>
+                    @for (n of row.notes; track n) {
+                      <div>{{ n }}</div>
+                    } @empty {
+                      <span class="tl__none">None</span>
+                    }
+                  </td>
+                  <td>
+                    @for (m of row.markers; track m) {
+                      <div>{{ m }}</div>
+                    } @empty {
+                      <span class="tl__none">None</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </app-card>
+  }
+</div>
+
+@if (extendTarget(); as ext) {
+  <app-extend-assignment-dialog [assignment]="ext.target" [proposedEndDate]="ext.proposed" (extended)="onExtended()" (closed)="closeExtend()" />
+}

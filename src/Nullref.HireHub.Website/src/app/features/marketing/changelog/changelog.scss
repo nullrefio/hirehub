@@ -1,0 +1,85 @@
+:host {
+  display: block;
+}
+
+.log {
+  max-width: 60rem;
+}
+
+/* Month = mono label on the left, entries on a rail to its right. */
+.month {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+
+  @media (max-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+.month__title {
+  position: sticky;
+  top: 5rem;
+  align-self: start;
+  margin: 0.15rem 0 0;
+  font-family: var(--mk-font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+
+  @media (max-width: 700px) {
+    position: static;
+  }
+}
+
+.month__list {
+  list-style: none;
+  margin: 0 0 2.5rem;
+  padding: 0;
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0 0 2rem 1.75rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: -0.3rem;
+    top: 0.3rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 4px var(--color-bg);
+  }
+
+  &--new::before {
+    background: var(--mk-mint);
+  }
+}
+
+.entry__date {
+  font-family: var(--mk-font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-faint);
+  padding-top: 0.15rem;
+}
+
+.entry__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+}

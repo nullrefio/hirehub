@@ -1,0 +1,183 @@
+<app-card class="flow-card" data-testid="stage-time-report">
+  <div class="flow-controls" role="group" aria-label="Stage time filters">
+    <div class="flow-field">
+      <label class="flow-label" for="st-job">Job requisition</label>
+      <select id="st-job" class="flow-input" [ngModel]="jobId()" (ngModelChange)="onJobChange($event)">
+        @for (j of jobs(); track j.id) {
+          <option [value]="j.id">{{ j.title }}</option>
+        }
+      </select>
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="st-stage">Stage</label>
+      <select id="st-stage" class="flow-input" [ngModel]="stageId()" (ngModelChange)="onStageChange($event)">
+        @for (s of stages(); track s.id) {
+          <option [value]="s.id">{{ s.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="st-from">From</label>
+      <input id="st-from" type="date" class="flow-input" [ngModel]="from()" (ngModelChange)="onFromChange($event)" />
+    </div>
+    <div class="flow-field">
+      <label class="flow-label" for="st-to">To</label>
+      <input id="st-to" type="date" class="flow-input" [ngModel]="to()" (ngModelChange)="onToChange($event)" />
+    </div>
+    <div class="flow-presets" role="group" aria-label="Date range presets">
+      <button type="button" class="flow-chip" (click)="preset(30)">Last 30 days</button>
+      <button type="button" class="flow-chip" (click)="preset(90)">Last 90 days</button>
+      <button type="button" class="flow-chip" (click)="preset(maxDays)">Last {{ maxDays }} days</button>
+    </div>
+  </div>
+  @if (rangeError(); as message) {
+    <p class="flow-error" role="alert">{{ message }}</p>
+  }
+
+  <h3 class="flow-title">Time in stage: {{ stageName() }}</h3>
+  <p class="flow-subtitle">
+    One dot per completed stay, placed on the day the ticket left the stage. Tickets still in the stage are not counted until they move.
+  </p>
+  <div class="flow-export">
+    <app-export-csv-button path="/analytics/export" fileBase="stage-durations" subject="the time in stage table" [params]="exportParams()" [disabled]="!report() || !!rangeError()" />
+  </div>
+
+  @if (jobs().length === 0) {
+    <p class="empty-state" data-testid="st-no-jobs">There are no jobs to report on yet.</p>
+  } @else if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="st-error">{{ message }}</p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading stage time report">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="flow-n" data-testid="st-n">
+      {{ r.stayCount }} completed {{ r.stayCount === 1 ? 'stay' : 'stays' }} in the range
+      @if (r.targetDays !== null && r.targetDays !== undefined) {
+        &bull; target {{ r.targetDays }} {{ r.targetDays === 1 ? 'day' : 'days' }}
+      } @else {
+        &bull; this stage has no target
+      }
+    </p>
+
+    @if (r.isSuppressed) {
+      <p class="empty-state" data-testid="st-suppressed">
+        @if (r.stayCount === 0) {
+          No ticket left this stage between these dates.
+        } @else {
+          Too few stays to chart: {{ r.stayCount }} {{ r.stayCount === 1 ? 'ticket' : 'tickets' }} left this stage in the range, and at least {{ r.minimumSampleSize }} are
+          needed so that no dot or average points at a single person. Widen the date range or pick a busier stage.
+        }
+      </p>
+    } @else if (chart(); as model) {
+      <div class="flow-frame" [class.flow-frame--stale]="loading()">
+        <svg
+          class="flow-svg"
+          [attr.viewBox]="'0 0 ' + width + ' ' + height"
+          role="img"
+          tabindex="0"
+          aria-labelledby="st-svg-title st-svg-desc"
+          data-testid="st-svg"
+          (pointermove)="onPointerMove($event)"
+          (pointerleave)="clearSelection()"
+          (keydown)="onKey($event)"
+          (blur)="clearSelection()"
+        >
+          <title id="st-svg-title">Days in {{ stageName() }} per completed stay, {{ jobTitle() }}</title>
+          <desc id="st-svg-desc">{{ description() }}</desc>
+
+          @for (t of yTicks(); track t.label) {
+            <line class="flow-grid" [attr.x1]="margin.left" [attr.x2]="right" [attr.y1]="t.y" [attr.y2]="t.y" />
+            <text class="flow-tick" [attr.x]="margin.left - 6" [attr.y]="t.y + 4" text-anchor="end">{{ t.label }}</text>
+          }
+          @for (t of xTicks(); track t.x) {
+            <text class="flow-tick" [attr.x]="t.x" [attr.y]="height - 8" [attr.text-anchor]="t.anchor">{{ t.label }}</text>
+          }
+          <text class="flow-tick" [attr.x]="margin.left - 6" [attr.y]="margin.top - 2" text-anchor="end">days</text>
+
+          <g appGoalLine [goal]="model.targetGoal" testId="st-target-line" />
+          @if (model.averageY !== null) {
+            <line class="line line--average" data-testid="st-average-line" [attr.x1]="margin.left" [attr.x2]="right" [attr.y1]="model.averageY" [attr.y2]="model.averageY" />
+            <text class="line-label" [attr.x]="right" [attr.y]="model.averageY - 5" text-anchor="end">Average {{ model.averageDays?.toFixed(1) }} d</text>
+          }
+          @if (model.rollingPath) {
+            <path class="line line--rolling" data-testid="st-rolling-line" [attr.d]="model.rollingPath" />
+          }
+
+          @for (p of model.points; track $index) {
+            @if (p.overTarget) {
+              <path class="dot dot--over" [class.dot--selected]="selectedIndex() === $index" [attr.d]="diamond(p.x, p.y)" data-testid="st-dot-over" />
+            } @else {
+              <circle class="dot" [class.dot--selected]="selectedIndex() === $index" [attr.cx]="p.x" [attr.cy]="p.y" r="5" data-testid="st-dot" />
+            }
+          }
+        </svg>
+
+        <ul class="flow-legend" aria-label="Chart key" data-testid="st-legend">
+          <li class="flow-legend__item"><span class="legend-shape legend-shape--circle" aria-hidden="true"></span> Stay within target</li>
+          @if (model.targetDays !== null) {
+            <li class="flow-legend__item"><span class="legend-shape legend-shape--diamond" aria-hidden="true"></span> Stay over target ({{ overTargetCount() }})</li>
+          }
+          <li class="flow-legend__item"><span class="flow-key flow-key--line" aria-hidden="true"></span> Average (solid line)</li>
+          <li class="flow-legend__item"><span class="flow-key flow-key--line flow-key--rolling" aria-hidden="true"></span> Rolling average of {{ r.rollingWindow }} stays</li>
+          @if (model.targetDays !== null) {
+            <li class="flow-legend__item"><span class="flow-key flow-key--line flow-key--target" aria-hidden="true"></span> Target (dashed line)</li>
+          }
+        </ul>
+        @if (!model.rollingPath) {
+          <p class="flow-n" data-testid="st-rolling-note">The rolling average starts once {{ r.rollingWindow }} stays have ended.</p>
+        }
+
+        @if (selected(); as s) {
+          <p class="selected-stay" role="status" data-testid="st-selected">
+            Left on {{ dayLabel(s.point.exitDate) }} after {{ s.point.days.toFixed(1) }} days
+            @if (s.point.overTarget) { (over target) }
+            <a [routerLink]="['/tickets', s.point.ticketId]">Open ticket</a>
+          </p>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="flow-chip flow-table-toggle"
+        [attr.aria-expanded]="showTable()"
+        aria-controls="st-table-region"
+        (click)="showTable.set(!showTable())"
+        data-testid="st-table-toggle"
+      >
+        {{ showTable() ? 'Hide data table' : 'Show data table' }}
+      </button>
+      @if (showTable()) {
+        <div id="st-table-region" class="flow-table-wrap" tabindex="0" role="region" aria-label="Stage time data table">
+          <table class="report-table flow-table" data-testid="st-table">
+            <caption class="visually-hidden">Completed stays in {{ stageName() }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Left the stage</th>
+                <th scope="col" class="text-right">Days in stage</th>
+                <th scope="col" class="text-right">Rolling average</th>
+                @if (model.targetDays !== null) {
+                  <th scope="col">Against target</th>
+                }
+                <th scope="col">Ticket</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of model.points; track $index) {
+                <tr>
+                  <th scope="row">{{ dayLabel(p.exitDate) }}</th>
+                  <td class="text-right font-mono">{{ p.days.toFixed(1) }}</td>
+                  <td class="text-right font-mono">{{ p.rolling === null ? '—' : p.rolling.toFixed(1) }}</td>
+                  @if (model.targetDays !== null) {
+                    <td>{{ p.overTarget ? 'Over target' : 'Within target' }}</td>
+                  }
+                  <td><a [routerLink]="['/tickets', p.ticketId]">Open ticket</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</app-card>

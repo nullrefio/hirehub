@@ -1,0 +1,294 @@
+<app-modal
+  [title]="modalTitle()"
+  size="lg"
+  [closeOnBackdrop]="true"
+  (closed)="close()"
+>
+<div class="candidate-profile">
+  <div class="candidate-profile__help"><app-page-help key="candidate-profile" [page]="false" /></div>
+  @if (loading()) {
+    <div class="candidate-profile__skeleton" role="status" aria-busy="true" aria-label="Loading candidate">
+      <app-skeleton width="45%" height="1.75rem" />
+      <div class="candidate-profile__skeleton-lines">
+        <app-skeleton width="55%" />
+        <app-skeleton width="40%" />
+        <app-skeleton width="30%" />
+      </div>
+      <app-skeleton variant="block" width="12rem" height="2.25rem" />
+    </div>
+  } @else if (notFound()) {
+    <p class="candidate-profile__not-found">Candidate not found.</p>
+  } @else if (candidate(); as candidate) {
+    <div class="candidate-profile__tabs" role="tablist" aria-label="Candidate sections">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="candidate-profile__tab"
+          [class.candidate-profile__tab--active]="activeTab() === tab.id"
+          [id]="'candidate-tab-' + tab.id"
+          [attr.aria-selected]="activeTab() === tab.id"
+          [attr.aria-controls]="'candidate-panel-' + tab.id"
+          (click)="activeTab.set(tab.id)"
+        >
+          {{ tab.label }}
+          @if (tabCount(tab.id); as count) {
+            <span class="candidate-profile__tab-count">{{ count }}</span>
+          }
+        </button>
+      }
+    </div>
+
+    <div
+      class="candidate-profile__panel"
+      role="tabpanel"
+      [id]="'candidate-panel-' + activeTab()"
+      [attr.aria-labelledby]="'candidate-tab-' + activeTab()"
+    >
+      @switch (activeTab()) {
+        @case ('details') {
+    <div class="candidate-profile__header">
+      <dl class="candidate-profile__contact">
+        <dt>Email</dt>
+        <dd>{{ candidate.email || '—' }}</dd>
+        <dt>Phone</dt>
+        <dd>{{ candidate.phone || '—' }}</dd>
+        <dt>
+          Source
+          <app-hint title="Source" guide="b9">Where this person came from, such as your careers site, a referral or a CSV import. Analytics uses it to show which sources lead to hires.</app-hint>
+        </dt>
+        <dd>{{ candidate.source || '—' }}</dd>
+      </dl>
+
+      <section class="candidate-profile__home" aria-labelledby="candidate-home-heading" data-testid="home-location">
+        <h3 id="candidate-home-heading" class="candidate-profile__home-heading">Home location</h3>
+        @if (homeEditing()) {
+          <form class="candidate-profile__home-form" (submit)="$event.preventDefault(); saveHome()" data-testid="home-form">
+            <div class="candidate-profile__home-row">
+              <app-form-field label="City">
+                <input type="text" maxlength="100" aria-label="Home city" [value]="homeCity()" (input)="homeCity.set($any($event.target).value)" />
+              </app-form-field>
+              <app-form-field label="State">
+                <select aria-label="Home state" [value]="homeState()" (change)="homeState.set($any($event.target).value)">
+                  <option value="" [selected]="homeState() === ''">No state</option>
+                  @for (s of stateOptions; track s.code) {
+                    <option [value]="s.code" [selected]="homeState() === s.code">{{ s.name }}</option>
+                  }
+                </select>
+              </app-form-field>
+              <app-form-field label="ZIP">
+                <input type="text" maxlength="10" inputmode="numeric" aria-label="Home ZIP" [value]="homeZip()" (input)="homeZip.set($any($event.target).value)" />
+              </app-form-field>
+            </div>
+            <p class="candidate-profile__home-hint">City, state and ZIP only: no street address is stored. The ZIP is used to measure distances; it does not fill in or check the state.</p>
+            @if (homeError()) {
+              <p class="candidate-profile__home-error" role="alert" data-testid="home-error">{{ homeError() }}</p>
+            }
+            <div class="candidate-profile__parsed-actions">
+              <app-button type="submit" [disabled]="savingHome()">{{ savingHome() ? 'Saving…' : 'Save home location' }}</app-button>
+              <app-button type="button" variant="ghost" (clicked)="cancelEditHome()">Cancel</app-button>
+            </div>
+          </form>
+        } @else {
+          <p class="candidate-profile__home-value" data-testid="home-text">{{ homeText(candidate) || 'Not recorded' }}</p>
+          @if (homeStatus(candidate); as status) {
+            <p class="candidate-profile__home-status" data-testid="home-status">{{ status }}</p>
+          }
+          @if (canEditHome()) {
+            <app-button variant="secondary" (clicked)="startEditHome()">{{ homeText(candidate) ? 'Edit home location' : 'Add home location' }}</app-button>
+          }
+        }
+      </section>
+
+      <div class="candidate-profile__resume">
+        @if (candidate.resumeUrl) {
+          <app-button variant="secondary" (clicked)="downloadResume()">
+            Download resume ({{ resumeLabel() }})
+          </app-button>
+        } @else {
+          <p class="candidate-profile__resume-empty">No resume on file.</p>
+        }
+
+        <app-file-dropzone
+          class="candidate-profile__dropzone"
+          accept=".pdf,.doc,.docx"
+          [prompt]="candidate.resumeUrl ? 'Drag and drop a new resume here, or' : 'Drag and drop a resume here, or'"
+          hint="PDF, DOC or DOCX"
+          [ariaLabel]="(candidate.resumeUrl ? 'Replace resume' : 'Attach resume') + ': choose a PDF or Word file. You can also drag and drop it here.'"
+          [compact]="true"
+          [disabled]="uploadingResume()"
+          [file]="resumeFile()"
+          (fileChange)="onResumeFileSelected($event)"
+        />
+        @if (uploadingResume()) {
+          <p class="candidate-profile__resume-status">Uploading…</p>
+        }
+        @if (resumeUploadError()) {
+          <p class="candidate-profile__resume-error">{{ resumeUploadError() }}</p>
+        }
+      </div>
+
+      @if (parsedFieldsPrompt(); as parsed) {
+        <div class="candidate-profile__parsed-prompt">
+          <p>We found these details in the resume — update the candidate's contact info?</p>
+          <table class="candidate-profile__parsed-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Current</th>
+                <th>Parsed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>First name</td>
+                <td>{{ candidate.firstName || '—' }}</td>
+                <td>{{ parsed.firstName || '—' }}</td>
+              </tr>
+              <tr>
+                <td>Last name</td>
+                <td>{{ candidate.lastName || '—' }}</td>
+                <td>{{ parsed.lastName || '—' }}</td>
+              </tr>
+              <tr>
+                <td>Email</td>
+                <td>{{ candidate.email || '—' }}</td>
+                <td>{{ parsed.email || '—' }}</td>
+              </tr>
+              <tr>
+                <td>Phone</td>
+                <td>{{ candidate.phone || '—' }}</td>
+                <td>{{ parsed.phone || '—' }}</td>
+              </tr>
+              @if (parsedHomeText(parsed)) {
+                <tr data-testid="parsed-home">
+                  <td>Home location</td>
+                  <td>{{ homeText(candidate) || '—' }}</td>
+                  <td>{{ parsedHomeText(parsed) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="candidate-profile__parsed-actions">
+            <app-button [disabled]="applyingParsedFields()" (clicked)="applyParsedFields()">
+              {{ applyingParsedFields() ? 'Applying…' : 'Use these details' }}
+            </app-button>
+            <app-button variant="ghost" (clicked)="dismissParsedFields()">Dismiss</app-button>
+          </div>
+        </div>
+      }
+    </div>
+        }
+        @case ('tags') {
+    <div class="candidate-profile__tags">
+      <ul class="candidate-profile__tag-list">
+        @for (tag of candidate.tags; track tag) {
+          <li class="candidate-profile__chip">
+            {{ tag }}
+            <button
+              type="button"
+              class="candidate-profile__chip-remove"
+              (click)="removeTag(tag)"
+              [attr.aria-label]="'Remove tag ' + tag"
+            >
+              &times;
+            </button>
+          </li>
+        } @empty {
+          <li class="candidate-profile__tag-empty">No tags yet.</li>
+        }
+      </ul>
+
+      <app-form-field label="Add a tag" hint="Tags should be 50 characters or fewer.">
+        <div class="candidate-profile__tag-add">
+          <input
+            type="text"
+            [value]="newTag()"
+            (input)="newTag.set($any($event.target).value)"
+            [disabled]="addingTag()"
+          />
+          <app-button [disabled]="addingTag()" (clicked)="addTag()">
+            {{ addingTag() ? 'Adding…' : 'Add' }}
+          </app-button>
+          <app-hint title="Tags" guide="b7">Short labels such as a skill or a shift preference. They stay with the person across every job. To tag many people at once, tick them on the Candidates list.</app-hint>
+        </div>
+      </app-form-field>
+    </div>
+        }
+        @case ('notes') {
+    <div class="candidate-profile__notes">
+
+      <app-form-field label="Add a note">
+        <textarea
+          rows="3"
+          [value]="newNoteBody()"
+          (input)="newNoteBody.set($any($event.target).value)"
+          [disabled]="addingNote()"
+        ></textarea>
+      </app-form-field>
+      <app-button [disabled]="addingNote()" (clicked)="addNote()">
+        {{ addingNote() ? 'Adding…' : 'Add note' }}
+      </app-button>
+      <app-hint title="Notes" guide="b7">Notes belong to the person, not to one application, so everything you learn stays with them across jobs.</app-hint>
+
+      @if (notesLoading()) {
+        <app-skeleton-list [rows]="2" [lines]="2" [cards]="false" label="Loading notes" />
+      } @else {
+      <ul class="candidate-profile__note-list">
+        @for (note of notesForDisplay(); track note.id) {
+          <li class="candidate-profile__note">
+            <p class="candidate-profile__note-body">{{ note.body }}</p>
+            <span class="candidate-profile__note-when">{{ note.createdTimestamp | date: 'medium' }}</span>
+          </li>
+        } @empty {
+          <li class="candidate-profile__note-empty">No notes yet.</li>
+        }
+      </ul>
+      }
+    </div>
+        }
+        @case ('timeline') {
+    <div class="candidate-profile__timeline">
+      @if (timelineLoading()) {
+        <app-skeleton-list [rows]="3" [lines]="2" [cards]="false" label="Loading timeline" />
+      } @else {
+      <ol class="candidate-profile__timeline-list">
+        @for (event of timeline(); track $index) {
+          <li class="candidate-profile__timeline-item">
+            <span
+              class="candidate-profile__timeline-badge"
+              [class]="'candidate-profile__timeline-badge--' + event.eventType"
+            >
+              {{ timelineBadgeLabel(event.eventType) }}
+            </span>
+            <span class="candidate-profile__timeline-when">{{ event.occurredAt | date: 'medium' }}</span>
+            <span class="candidate-profile__timeline-description">{{ event.description }}</span>
+            @if (event.ticketId) {
+              <a routerLink="/board" class="candidate-profile__timeline-link">
+                {{ event.jobTitle || 'View board' }}
+              </a>
+            } @else if (event.jobTitle) {
+              <span class="candidate-profile__timeline-job">{{ event.jobTitle }}</span>
+            }
+          </li>
+        } @empty {
+          <li class="candidate-profile__timeline-empty">No activity yet.</li>
+        }
+      </ol>
+      }
+    </div>
+        }
+        @case ('credentials') {
+    <app-candidate-credentials [candidateId]="candidate.id" />
+        }
+        @case ('assignments') {
+    <app-candidate-assignments [candidateId]="candidate.id" />
+        }
+        @case ('availability') {
+    <app-candidate-availability [candidateId]="candidate.id" />
+        }
+      }
+    </div>
+  }
+</div>
+</app-modal>

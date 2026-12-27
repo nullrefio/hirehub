@@ -1,0 +1,70 @@
+<div class="signup mk-container">
+  <section class="signup__pitch">
+    <div class="signup__brand" aria-hidden="true">
+      <app-brand-mark [size]="36" />
+      <span class="signup__brand-name">HireHub</span>
+    </div>
+    <span class="mk-eyebrow">Create your workspace</span>
+    <h1 class="signup__title">Create your HireHub workspace.</h1>
+    <p class="signup__lead">
+      Every feature is included in the demo. Most teams have their first job live within the hour.
+    </p>
+
+
+    <ul class="mk-checklist signup__list">
+      <li>A hiring board with a ready-made pipeline you can adjust</li>
+      <li>Admin, Recruiter and Manager roles set up for you</li>
+      <li>Your own branded career site, ready to publish</li>
+      <li>Add your whole hiring team</li>
+    </ul>
+
+    <p class="signup__demo">
+      Not ready to set up? <a routerLink="/demo">Explore the live demo</a> with sample data first.
+    </p>
+  </section>
+
+  <section class="signup__form-wrap" aria-labelledby="signup-form-title">
+    <app-card>
+      <h2 class="create-tenant-page__title" id="signup-form-title">Tell us about your company</h2>
+      <p class="create-tenant-page__subtitle">
+        You'll be the first administrator and can add everyone else from Admin → Users once you're in.
+      </p>
+
+      @if (success()) {
+        <p class="create-tenant-page__success">
+          Workspace created! Signing you in…
+        </p>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <app-form-field label="Company name">
+            <input type="text" formControlName="companyName" autocomplete="organization" />
+          </app-form-field>
+          <app-form-field label="First name">
+            <input type="text" formControlName="adminFirstName" autocomplete="given-name" />
+          </app-form-field>
+          <app-form-field label="Last name">
+            <input type="text" formControlName="adminLastName" autocomplete="family-name" />
+          </app-form-field>
+          <app-form-field label="Work email">
+            <input type="email" formControlName="adminEmail" autocomplete="email" />
+          </app-form-field>
+          <app-form-field label="Password" [hint]="passwordHint">
+            <input type="password" formControlName="adminPassword" autocomplete="new-password" />
+          </app-form-field>
+
+          @if (errorMessage()) {
+            <p class="create-tenant-page__error">{{ errorMessage() }}</p>
+          }
+
+          <app-button type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Creating your workspace…' : 'Create workspace' }}
+          </app-button>
+        </form>
+      }
+
+      <p class="create-tenant-page__footer">
+        Already using HireHub? <a routerLink="/login">Sign in</a>
+      </p>
+    </app-card>
+  </section>
+</div>

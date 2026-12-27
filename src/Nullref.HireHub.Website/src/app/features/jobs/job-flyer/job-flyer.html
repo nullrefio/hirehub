@@ -1,0 +1,85 @@
+<div class="flyer-page">
+  <div class="flyer-toolbar" data-testid="flyer-toolbar">
+    <a class="flyer-toolbar__back" routerLink="/jobs">&larr; Back to jobs</a>
+    <div class="flyer-toolbar__controls">
+      <app-page-help key="job-flyer" />
+      <div class="flyer-toolbar__paper" role="group" aria-label="Paper size">
+        <button
+          type="button"
+          class="flyer-toolbar__paper-btn"
+          [class.is-active]="paper() === 'a4'"
+          [attr.aria-pressed]="paper() === 'a4'"
+          (click)="setPaper('a4')"
+        >A4</button>
+        <button
+          type="button"
+          class="flyer-toolbar__paper-btn"
+          [class.is-active]="paper() === 'letter'"
+          [attr.aria-pressed]="paper() === 'letter'"
+          (click)="setPaper('letter')"
+        >US Letter</button>
+      </div>
+      <app-button (clicked)="print()" [disabled]="!job()">Print</app-button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="flyer-status" aria-busy="true">Loading the flyer&hellip;</p>
+  } @else if (unavailable() || !job()) {
+    <p class="flyer-status flyer-status--error">
+      This job has no public page, so there is nothing to put on a flyer. Only jobs that are posted, open and not
+      confidential can have one.
+    </p>
+  } @else {
+    @let j = job()!;
+    <article
+      class="flyer-sheet"
+      [class.flyer-sheet--a4]="paper() === 'a4'"
+      [class.flyer-sheet--letter]="paper() === 'letter'"
+      [style.--flyer-accent]="company()?.primaryColorHex || null"
+      data-testid="flyer-sheet"
+    >
+      <header class="flyer-sheet__brand">
+        @if (company()?.logoUrl; as logo) {
+          <img class="flyer-sheet__logo" [src]="logo" alt="" />
+        }
+        @if (company()?.name; as name) {
+          <span class="flyer-sheet__company">{{ name }}</span>
+        }
+      </header>
+
+      <p class="flyer-sheet__kicker">We're hiring</p>
+      <h1 class="flyer-sheet__title">{{ j.title }}</h1>
+
+      @if (details().length) {
+        <p class="flyer-sheet__details">
+          @for (d of details(); track $index) {
+            <span>{{ d }}</span>
+          }
+        </p>
+      }
+      @if (pay(); as pay) {
+        <p class="flyer-sheet__pay">{{ pay }}</p>
+      }
+      @if (blurb(); as blurb) {
+        <p class="flyer-sheet__blurb">{{ blurb }}</p>
+      }
+
+      <footer class="flyer-sheet__scan">
+        <svg
+          class="flyer-sheet__qr"
+          role="img"
+          [attr.aria-label]="'QR code linking to ' + shortUrl()"
+          [attr.viewBox]="'-4 -4 ' + (symbol().size + 8) + ' ' + (symbol().size + 8)"
+          shape-rendering="crispEdges"
+          data-testid="flyer-qr"
+        >
+          <rect x="-4" y="-4" [attr.width]="symbol().size + 8" [attr.height]="symbol().size + 8" fill="#fff" />
+          <path [attr.d]="symbol().path" fill="#000" />
+        </svg>
+        <p class="flyer-sheet__cta">{{ callToAction() }}</p>
+        <p class="flyer-sheet__url" data-testid="flyer-url">{{ shortUrl() }}</p>
+      </footer>
+    </article>
+  }
+</div>

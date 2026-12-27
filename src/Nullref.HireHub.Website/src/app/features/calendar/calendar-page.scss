@@ -1,0 +1,642 @@
+.calendar-page {
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &__chips {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
+  /* A pressed chip is filled AND carries aria-pressed; the check mark makes it readable without colour. */
+  &__chip {
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--color-primary-soft);
+      border-color: var(--color-primary);
+      font-weight: 600;
+
+      &::before {
+        content: '\2713\00a0';
+      }
+    }
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    &--primary {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-primary-contrast);
+      text-decoration: none;
+
+      &:hover {
+        background: var(--color-primary);
+        filter: brightness(1.1);
+      }
+    }
+  }
+
+  &__link {
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__nav {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  &__period {
+    margin: 0;
+    font-size: 1.15rem;
+    min-width: 11rem;
+  }
+
+  &__switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-left: auto;
+  }
+
+  &__kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* Each kind has its own icon and name; the colour is an extra. A kind switched off is outlined only, a kind shown is filled and ticked. */
+  &__kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--calendar-tone, var(--color-border-strong));
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--calendar-tone-soft, var(--color-primary-soft));
+      font-weight: 600;
+
+      &::before {
+        content: '\2713';
+      }
+    }
+
+    &[aria-pressed='false'] {
+      color: var(--color-text-muted);
+      border-style: dashed;
+    }
+  }
+
+  &__kind-count {
+    min-width: 1.4rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  &__kind,
+  &__event,
+  &__list-event {
+    &--primary {
+      --calendar-tone: var(--color-primary);
+      --calendar-tone-soft: var(--color-primary-soft);
+    }
+
+    &--success {
+      --calendar-tone: var(--color-success);
+      --calendar-tone-soft: var(--color-success-soft);
+    }
+
+    &--warning {
+      --calendar-tone: var(--color-warning);
+      --calendar-tone-soft: var(--color-warning-soft);
+    }
+
+    &--danger {
+      --calendar-tone: var(--color-danger);
+      --calendar-tone-soft: var(--color-danger-soft);
+    }
+
+    &--flag {
+      --calendar-tone: var(--color-flag);
+      --calendar-tone-soft: var(--color-flag-soft);
+    }
+
+    &--muted {
+      --calendar-tone: var(--color-text-muted);
+      --calendar-tone-soft: var(--color-bg-subtle);
+    }
+  }
+
+  &__summary {
+    margin: 0.5rem 0;
+    min-height: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  &__error {
+    margin: 0.25rem 0;
+    color: var(--color-danger);
+    font-size: 0.9rem;
+  }
+
+  &__note {
+    margin: 0.25rem 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  &__main {
+    min-width: 0;
+  }
+
+  &__grid-wrap {
+    overflow-x: auto;
+  }
+
+  &__grid {
+    width: 100%;
+    min-width: 42rem;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+
+    th {
+      padding: 0.35rem;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-bg-subtle);
+      color: var(--color-text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: left;
+    }
+  }
+
+  &__cell {
+    height: 6.5rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    vertical-align: top;
+    cursor: pointer;
+
+    .calendar-page__grid--week & {
+      height: 18rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
+    }
+
+    &--outside {
+      background: var(--color-bg-subtle);
+      color: var(--color-text-muted);
+    }
+
+    /* Today is outlined and tagged "Today", so it does not depend on colour. */
+    &--today {
+      box-shadow: inset 0 0 0 2px var(--color-primary);
+    }
+
+    /* The clicked day: a heavier outline plus the panel under the grid, so it is not colour alone. */
+    &--selected {
+      background: var(--color-bg-subtle);
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
+    }
+  }
+
+  &__day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.15rem;
+  }
+
+  &__day-number {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  &__today-tag {
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+  }
+
+  &__drop {
+    min-height: 4.25rem;
+    border: 1px dashed transparent;
+    border-radius: var(--radius-sm);
+
+    /* While a card is dragged, every day is a visible target (dashed outline) and the one under it is filled. */
+    &.cdk-drop-list-receiving {
+      border-color: var(--color-border-strong);
+    }
+
+    &.cdk-drop-list-dragging {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+  }
+
+  &__events {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A coloured bar on the left AND the kind's icon AND its name for screen readers: the colour is never the only cue. */
+  &__event {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.1rem 0.3rem;
+    border-left: 3px solid var(--calendar-tone, var(--color-border-strong));
+    border-radius: 3px;
+    background: var(--calendar-tone-soft, var(--color-bg-subtle));
+    font-size: 0.75rem;
+    line-height: 1.25;
+
+    app-icon {
+      color: var(--calendar-tone, var(--color-text-muted));
+    }
+  }
+
+  &__event-time {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  &__event-title {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    .calendar-page__grid--week & {
+      white-space: normal;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 1px;
+    }
+  }
+
+  /* An event title in a cell is a button that opens the details dialog; it looks like text. */
+  &__event-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__day-panel {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+  }
+
+  &__day-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__day-panel-title {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  &__day-panel-actions {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  &__day-panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__event-dialog-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 0.5rem;
+    padding: 0.15rem 0.5rem;
+    border-left: 3px solid var(--calendar-tone, var(--color-border-strong));
+    background: var(--calendar-tone-soft, var(--color-bg-subtle));
+    font-size: 0.85rem;
+  }
+
+  &__event-dialog-title {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+  }
+
+  &__event-dialog-facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+
+    dt {
+      color: var(--color-text-muted);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__more {
+    margin-top: 0.15rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: 0.75rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  &__keys {
+    margin: 0.4rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__list-day {
+    margin: 0.75rem 0 0.15rem;
+    font-size: 0.95rem;
+  }
+
+  &__list-events {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__list-event {
+    display: grid;
+    grid-template-columns: 11rem 9rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.35rem 0.5rem;
+    border-left: 3px solid var(--calendar-tone, var(--color-border-strong));
+    border-radius: 3px;
+    background: var(--calendar-tone-soft, var(--color-bg-subtle));
+    font-size: 0.9rem;
+  }
+
+  &__list-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+  }
+
+  &__list-time {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__empty {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  &__unscheduled {
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  &__unscheduled-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  &__unscheduled-help {
+    margin: 0.25rem 0 0.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  &__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 2rem;
+  }
+
+  &__card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-elevated);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  &__grip {
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: grab;
+    user-select: none;
+  }
+
+  &__card-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__card-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__card-job,
+  &__card-detail {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  &__ghost {
+    height: 0;
+    overflow: hidden;
+  }
+
+  &__schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__schedule-label {
+    font-weight: 600;
+  }
+
+  &__schedule-help {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+}
+
+/* The picture that follows the pointer while dragging (rendered outside the component's host by the drag library). */
+.cdk-drag-preview.calendar-page__card {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 62rem) {
+  .calendar-page__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendar-page__list-event {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+
+  .calendar-page__switches {
+    margin-left: 0;
+  }
+}

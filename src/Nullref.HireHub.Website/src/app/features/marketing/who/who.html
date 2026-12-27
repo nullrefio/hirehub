@@ -1,0 +1,47 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Who it's for</span>
+    <h1 class="mk-display">For teams that hire often enough to need a <span class="mk-hl">process</span>.</h1>
+    <p class="mk-lead">
+      HireHub is built for small and mid-sized companies, typically making somewhere between 5 and
+      50 hires a year, that want the rigour of a structured process without an enterprise rollout.
+    </p>
+  </div>
+</section>
+
+<app-who-segments />
+
+<app-who-loop />
+
+<section class="mk-section">
+  <div class="mk-container fit">
+    <div>
+      <span class="mk-eyebrow">An honest fit check</span>
+      <h2 class="mk-h2">HireHub may not be right for you if…</h2>
+      <p class="mk-body">
+        We would rather tell you up front. If any of these describe you, a larger
+        enterprise ATS is probably a better fit today.
+      </p>
+    </div>
+    <ul class="fit__list">
+      @for (item of notFor; track item) {
+        <li>{{ item }}</li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="mk-section mk-section--tint mk-section--tight">
+  <div class="mk-container demo">
+    <div>
+      <h2 class="mk-h3">See it from your side.</h2>
+      <p class="mk-body">
+        The live demo includes a tech company and a healthcare provider, each with its own
+        pipelines, scorecards and hiring history. Sign in as an admin or a recruiter.
+      </p>
+    </div>
+    <a routerLink="/demo" class="mk-btn mk-btn--secondary mk-btn--lg">Open the live demo</a>
+  </div>
+</section>
+
+<app-cta-band />

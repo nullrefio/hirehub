@@ -1,0 +1,281 @@
+<div class="page calendar-page" data-testid="calendar-page" cdkDropListGroup>
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Calendar
+        <app-hint title="Why this matters" guide="ins-calendar">
+          <strong>Question:</strong> what is happening this week? <strong>Action:</strong> prepare for interviews, confirm starts and chase expiries before they bite. Each kind of event has its own icon and name:
+          booked interviews, times you offered a candidate to pick from, submittals, assignment starts and ends, and credential expiries. The Unscheduled panel lists candidates in an interview stage with nothing
+          booked; drag one onto a day (or press Schedule) to open their application with the interview form ready. You only see what you are allowed to see on the board. No rates are shown here.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle">Interviews, starts, ends, submittals and expiries in one place.</p>
+    </div>
+    <div class="page-header__actions">
+      <div class="calendar-page__chips" role="group" aria-label="Whose tickets">
+        <button type="button" class="calendar-page__chip" [attr.aria-pressed]="!mine()" (click)="setMine(false)" data-testid="calendar-everyone">Everyone's</button>
+        <button type="button" class="calendar-page__chip" [attr.aria-pressed]="mine()" (click)="setMine(true)" data-testid="calendar-mine" title="Tickets assigned to you or on a job you run, and interviews you sit on">Mine</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="calendar-page__toolbar">
+    <div class="calendar-page__nav" role="group" aria-label="Change the period">
+      <button type="button" class="calendar-page__button" (click)="previous()" [attr.aria-label]="span() === 'month' ? 'Previous month' : 'Previous week'" data-testid="calendar-prev">
+        <app-icon name="chevron-left" [size]="16" />
+      </button>
+      <button type="button" class="calendar-page__button" (click)="goToday()" data-testid="calendar-today">Today</button>
+      <button type="button" class="calendar-page__button" (click)="next()" [attr.aria-label]="span() === 'month' ? 'Next month' : 'Next week'" data-testid="calendar-next">
+        <app-icon name="chevron-right" [size]="16" />
+      </button>
+    </div>
+    <h2 class="calendar-page__period" id="calendar-period" data-testid="calendar-period">{{ period() }}</h2>
+    <div class="calendar-page__switches">
+      <div class="calendar-page__chips" role="group" aria-label="Month or week">
+        <button type="button" class="calendar-page__chip" [attr.aria-pressed]="span() === 'month'" (click)="setSpan('month')" data-testid="calendar-span-month">Month</button>
+        <button type="button" class="calendar-page__chip" [attr.aria-pressed]="span() === 'week'" (click)="setSpan('week')" data-testid="calendar-span-week">Week</button>
+      </div>
+      <div class="calendar-page__chips" role="group" aria-label="Grid or list">
+        <button type="button" class="calendar-page__chip" [attr.aria-pressed]="layout() === 'grid'" (click)="setLayout('grid')" data-testid="calendar-layout-grid">Grid</button>
+        <button type="button" class="calendar-page__chip" [attr.aria-pressed]="layout() === 'list'" (click)="setLayout('list')" data-testid="calendar-layout-list" title="The same events as a list by day, for screen readers">List</button>
+      </div>
+      <button type="button" class="calendar-page__button" (click)="refresh()" data-testid="calendar-refresh">Refresh</button>
+    </div>
+  </div>
+
+  <div class="calendar-page__kinds" role="group" aria-label="Event types">
+    @for (kind of kinds(); track kind.kind) {
+      <button
+        type="button"
+        class="calendar-page__kind calendar-page__kind--{{ kind.tone }}"
+        [attr.aria-pressed]="isShown(kind.kind)"
+        (click)="toggleKind(kind.kind)"
+        [attr.data-testid]="'calendar-kind-' + kind.kind"
+      >
+        <app-icon [name]="kind.icon" [size]="14" />
+        <span>{{ kind.label }}</span>
+        <span class="calendar-page__kind-count" [attr.aria-label]="(kindCounts().get(kind.kind) ?? 0) + ' in this period'">{{ kindCounts().get(kind.kind) ?? 0 }}</span>
+      </button>
+    }
+  </div>
+
+  <p class="calendar-page__summary" role="status" aria-live="polite" data-testid="calendar-summary">{{ summary() }}</p>
+
+  @if (loadError()) {
+    <p class="calendar-page__error" role="alert" data-testid="calendar-error">
+      Couldn't load the calendar.
+      <button type="button" class="calendar-page__link" (click)="load()">Try again</button>
+    </p>
+  }
+  @if (model()?.truncated) {
+    <p class="calendar-page__note" data-testid="calendar-truncated">This period has more events than can be shown; narrow it to a week or switch a type off.</p>
+  }
+
+  <div class="calendar-page__layout">
+    <section class="calendar-page__main" [attr.aria-busy]="loading()" aria-labelledby="calendar-period">
+      @if (layout() === 'grid') {
+        <div class="calendar-page__grid-wrap">
+          <table class="calendar-page__grid calendar-page__grid--{{ span() }}" role="grid" [attr.aria-labelledby]="'calendar-period'" data-testid="calendar-grid">
+            <thead>
+              <tr role="row">
+                @for (day of weekdays; track day.short) {
+                  <th scope="col" role="columnheader" [attr.abbr]="day.long">
+                    <span aria-hidden="true">{{ day.short }}</span>
+                    <span class="calendar-page__sr-only">{{ day.long }}</span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (week of weeks(); track week[0].key) {
+                <tr role="row">
+                  @for (cell of week; track cell.key) {
+                    <td
+                      role="gridcell"
+                      class="calendar-page__cell"
+                      [class.calendar-page__cell--outside]="!cell.inPeriod"
+                      [class.calendar-page__cell--today]="cell.isToday"
+                      [attr.tabindex]="cell.key === focusedDay() ? 0 : -1"
+                      [attr.data-day]="cell.key"
+                      [attr.aria-label]="cell.label"
+                      [attr.aria-current]="cell.isToday ? 'date' : null"
+                      [attr.aria-selected]="cell.key === selectedDay()"
+                      [class.calendar-page__cell--selected]="cell.key === selectedDay()"
+                      (click)="selectDay(cell.key)"
+                      (keydown)="onCellKeydown($event, cell.key)"
+                      (focus)="focusedDay.set(cell.key)"
+                    >
+                      <div class="calendar-page__day-head" aria-hidden="true">
+                        <span class="calendar-page__day-number">{{ cell.date.getDate() }}</span>
+                        @if (cell.isToday) {
+                          <span class="calendar-page__today-tag">Today</span>
+                        }
+                      </div>
+                      <div
+                        class="calendar-page__drop"
+                        cdkDropList
+                        [cdkDropListData]="cell.key"
+                        cdkDropListSortingDisabled
+                        (cdkDropListDropped)="onDrop($event, cell.key)"
+                        [attr.data-drop-day]="cell.key"
+                      >
+                        <ul class="calendar-page__events">
+                          @for (view of cell.events; track $index; let i = $index) {
+                            @if (span() === 'week' || i < monthCellLimit) {
+                              <li class="calendar-page__event calendar-page__event--{{ view.meta.tone }}" [attr.data-kind]="view.event.kind" [title]="view.label">
+                                <app-icon [name]="view.meta.icon" [size]="12" />
+                                <span class="calendar-page__sr-only">{{ view.meta.label }}: </span>
+                                @if (view.time) {
+                                  <span class="calendar-page__event-time">{{ view.time }}</span>
+                                }
+                                <button type="button" class="calendar-page__event-title calendar-page__event-button" aria-haspopup="dialog" [attr.aria-label]="view.label" (click)="$event.stopPropagation(); openEvent(view)">{{ view.event.title }}</button>
+                              </li>
+                            }
+                          }
+                        </ul>
+                        @if (span() === 'month' && cell.events.length > monthCellLimit) {
+                          <button type="button" class="calendar-page__more" (click)="$event.stopPropagation(); selectDay(cell.key)" [attr.aria-label]="'Show all ' + cell.events.length + ' events on ' + cell.label.split(',')[0]">
+                            +{{ cell.events.length - monthCellLimit }} more
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="calendar-page__keys">Click a day, or press Enter on it, to list its events. Arrow keys move between days, Home and End go to the ends of the week, Page Up and Page Down change the {{ span() }}.</p>
+
+        @if (selectedCell(); as day) {
+          <section class="calendar-page__day-panel" aria-labelledby="calendar-day-panel-title" data-testid="calendar-day-panel">
+            <header class="calendar-page__day-panel-head">
+              <h3 id="calendar-day-panel-title" class="calendar-page__day-panel-title">{{ day.label }}</h3>
+              <span class="calendar-page__day-panel-actions">
+                @if (span() === 'month') {
+                  <button type="button" class="calendar-page__button" (click)="openWeek(day.key)" data-testid="calendar-day-week">Show this week</button>
+                }
+                <button type="button" class="calendar-page__button" (click)="clearSelectedDay()" data-testid="calendar-day-close">Close</button>
+              </span>
+            </header>
+            @if (day.events.length === 0) {
+              <p class="calendar-page__empty" data-testid="calendar-day-empty">Nothing on this day.</p>
+            } @else {
+              <ul class="calendar-page__day-panel-list">
+                @for (view of day.events; track $index) {
+                  <li class="calendar-page__list-event calendar-page__event--{{ view.meta.tone }}" [attr.data-kind]="view.event.kind">
+                    <span class="calendar-page__list-kind"><app-icon [name]="view.meta.icon" [size]="14" /> {{ view.meta.label }}</span>
+                    <span class="calendar-page__list-time">{{ view.time || 'All day' }}</span>
+                    <button type="button" class="calendar-page__link" aria-haspopup="dialog" (click)="openEvent(view)">{{ view.event.title }}</button>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      } @else {
+        <div class="calendar-page__list" data-testid="calendar-list" role="region" aria-label="Events as a list, by day">
+          @for (day of listDays(); track day.key) {
+            <h3 class="calendar-page__list-day">{{ day.heading }}</h3>
+            <ul class="calendar-page__list-events">
+              @for (view of day.events; track $index) {
+                <li class="calendar-page__list-event calendar-page__event--{{ view.meta.tone }}" [attr.data-kind]="view.event.kind">
+                  <span class="calendar-page__list-kind"><app-icon [name]="view.meta.icon" [size]="14" /> {{ view.meta.label }}</span>
+                  <span class="calendar-page__list-time">{{ view.time || 'All day' }}</span>
+                  @if (view.link; as link) {
+                    <a [routerLink]="link.route">{{ view.event.title }}</a>
+                  } @else {
+                    <span>{{ view.event.title }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          } @empty {
+            @if (!loading()) {
+              <p class="calendar-page__empty" data-testid="calendar-empty">Nothing to show in {{ period() }}.</p>
+            }
+          }
+        </div>
+      }
+    </section>
+
+    <aside class="calendar-page__unscheduled" aria-labelledby="calendar-unscheduled-title" data-testid="calendar-unscheduled">
+      <h2 id="calendar-unscheduled-title" class="calendar-page__unscheduled-title">
+        Unscheduled
+        <span class="calendar-page__kind-count" data-testid="calendar-unscheduled-count">{{ unscheduledTotal() }}</span>
+      </h2>
+      <p class="calendar-page__unscheduled-help">In an interview stage with nothing booked and no open offer. Drag one onto a day, or press Schedule.</p>
+
+      @if (unscheduledError()) {
+        <p class="calendar-page__error" role="alert" data-testid="calendar-unscheduled-error">
+          Couldn't load this list.
+          <button type="button" class="calendar-page__link" (click)="loadUnscheduled()">Try again</button>
+        </p>
+      }
+
+      <div class="calendar-page__cards" cdkDropList [cdkDropListData]="'unscheduled'" cdkDropListSortingDisabled role="list" aria-label="Candidates waiting for an interview time">
+        @for (item of unscheduledItems(); track item.ticketId + ':' + dragEpoch()) {
+          <div class="calendar-page__card" cdkDrag [cdkDragData]="item" role="listitem" [attr.data-testid]="'calendar-card-' + item.ticketId">
+            <span class="calendar-page__grip" cdkDragHandle aria-hidden="true" title="Drag onto a day">&#x283F;</span>
+            <div class="calendar-page__card-body">
+              <a class="calendar-page__card-name" [routerLink]="['/tickets', item.ticketId]">{{ item.candidateName }}</a>
+              <span class="calendar-page__card-job">{{ item.jobTitle }}</span>
+              <span class="calendar-page__card-detail">{{ item.stageName }}. {{ item.detail }}</span>
+            </div>
+            <button type="button" class="calendar-page__button" (click)="openSchedule(item)" [attr.aria-label]="'Schedule ' + item.candidateName" data-testid="calendar-schedule">Schedule</button>
+            <div class="calendar-page__ghost" *cdkDragPlaceholder></div>
+          </div>
+        } @empty {
+          @if (!unscheduledLoading() && !unscheduledError()) {
+            <p class="calendar-page__empty" data-testid="calendar-unscheduled-empty">Every candidate in an interview stage has a time or an open offer.</p>
+          }
+        }
+      </div>
+      @if (unscheduledTotal() > unscheduledItems().length) {
+        <p class="calendar-page__note">Showing {{ unscheduledItems().length }} of {{ unscheduledTotal() }}, most urgent first.</p>
+      }
+    </aside>
+  </div>
+</div>
+
+@if (schedulePick(); as pick) {
+  <app-modal title="Schedule an interview" [subtitle]="pick.candidateName + ', ' + pick.jobTitle" size="sm" (closed)="closeSchedule()">
+    <div class="calendar-page__schedule" data-testid="calendar-schedule-dialog">
+      <label for="calendar-schedule-date" class="calendar-page__schedule-label">Day</label>
+      <input id="calendar-schedule-date" type="date" [ngModel]="scheduleDate()" (ngModelChange)="scheduleDate.set($event)" [min]="todayKey()" data-testid="calendar-schedule-date" />
+      @if (schedulePast()) {
+        <p class="calendar-page__error" role="alert" data-testid="calendar-schedule-past">Pick today or a later day.</p>
+      }
+      <p class="calendar-page__schedule-help">
+        Either way the application opens with the form ready and this day filled in (9:00 to 10:00; change it there). Nothing is sent to the candidate until you save it.
+      </p>
+    </div>
+    <div class="modal-actions">
+      <app-button variant="ghost" (clicked)="closeSchedule()">Cancel</app-button>
+      <app-button variant="secondary" [disabled]="!canChooseSchedule()" (clicked)="choose('offer')" data-testid="calendar-choose-offer">Send times for them to pick</app-button>
+      <app-button [disabled]="!canChooseSchedule()" (clicked)="choose('panel')" data-testid="calendar-choose-panel">Book a time</app-button>
+    </div>
+  </app-modal>
+}
+
+@if (openedEvent(); as opened) {
+  <app-modal [title]="opened.meta.label" [subtitle]="openedWhen()" size="sm" (closed)="closeEvent()">
+    <div class="calendar-page__event-dialog" data-testid="calendar-event-dialog">
+      <p class="calendar-page__event-dialog-kind calendar-page__event--{{ opened.meta.tone }}">
+        <app-icon [name]="opened.meta.icon" [size]="16" /> {{ opened.meta.label }}
+      </p>
+      <p class="calendar-page__event-dialog-title">{{ opened.event.title }}</p>
+      <dl class="calendar-page__event-dialog-facts">
+        <dt>When</dt>
+        <dd>{{ openedWhen() }}</dd>
+      </dl>
+    </div>
+    <div class="modal-actions">
+      <app-button variant="ghost" (clicked)="closeEvent()">Close</app-button>
+      @if (opened.link; as link) {
+        <a class="calendar-page__button calendar-page__button--primary" [routerLink]="link.route" data-testid="calendar-event-open">{{ link.label }}</a>
+      }
+    </div>
+  </app-modal>
+}

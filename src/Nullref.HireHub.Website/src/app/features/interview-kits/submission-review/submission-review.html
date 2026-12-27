@@ -1,0 +1,99 @@
+<div class="submission-review-page">
+  <div class="submission-review-page__topbar">
+  <a
+    class="submission-review-page__back"
+    [routerLink]="['/tickets', ticketId, 'interview-panels', panelId, 'kit']"
+  >
+    &larr; Interview kit
+  </a>
+  <app-page-help key="submission-review" />
+  </div>
+
+  <h1>
+    Scorecard submissions
+    <app-hint title="Submissions" guide="b5">Interviewers can't see anyone else's scorecard until they've submitted their own, which keeps feedback independent. Review them together, then decide.</app-hint>
+  </h1>
+
+  @if (loading()) {
+    <app-skeleton-list [rows]="2" [lines]="4" label="Loading scorecard submissions" />
+  } @else if (loadError()) {
+    <p class="submission-review-page__load-error">
+      Couldn't load submissions for this panel's interview kit.
+    </p>
+  } @else {
+    @if (showSubmitYoursHint()) {
+      <app-card>
+        <p class="submission-review-page__hint">
+          Submit yours to unlock the rest of the panel's scorecards.
+        </p>
+        <a
+          class="submission-review-page__submit-link"
+          [routerLink]="['/tickets', ticketId, 'interview-panels', panelId, 'kit', 'submission']"
+        >
+          Go to your scorecard
+        </a>
+      </app-card>
+    } @else if (submissions().length === 0) {
+      <p class="submission-review-page__status">No submissions yet.</p>
+    } @else {
+      @for (submission of submissions(); track submission.id) {
+        <app-card>
+          <div class="submission-review-page__row-header">
+            <span class="submission-review-page__interviewer">
+              {{ interviewerName(submission.interviewerUserId) }}
+              @if (isMine(submission)) {
+                <span class="submission-review-page__mine-tag">you</span>
+              }
+            </span>
+            <span class="submission-review-page__status-tag">{{ submission.status }}</span>
+          </div>
+
+          @if (submission.overallRecommendation) {
+            <div class="submission-review-page__field">
+              <span class="submission-review-page__field-label">Overall recommendation</span>
+              <span>{{ submission.overallRecommendation }}</span>
+            </div>
+          }
+
+          @if (submission.ratings.length > 0) {
+            <div class="submission-review-page__field">
+              <span class="submission-review-page__field-label">Ratings</span>
+              <ul class="submission-review-page__rating-list">
+                @for (rating of submission.ratings; track rating.scorecardAttributeId) {
+                  <li>{{ attributeName(rating.scorecardAttributeId) }}: {{ rating.rating }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (submission.answers.length > 0) {
+            <div class="submission-review-page__field">
+              <span class="submission-review-page__field-label">Custom question answers</span>
+              <ul class="submission-review-page__answer-list">
+                @for (answer of submission.answers; track answer.customQuestionId) {
+                  <li>
+                    <strong>{{ questionText(answer.customQuestionId) }}</strong>
+                    <div>{{ answer.answerText }}</div>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (submission.generalNotes) {
+            <div class="submission-review-page__field">
+              <span class="submission-review-page__field-label">General notes</span>
+              <p>{{ submission.generalNotes }}</p>
+            </div>
+          }
+
+          @if (submission.submittedAt) {
+            <div class="submission-review-page__submitted-at">
+              Submitted {{ submission.submittedAt | date: 'medium' }}
+            </div>
+          }
+        </app-card>
+      }
+    }
+  }
+</div>

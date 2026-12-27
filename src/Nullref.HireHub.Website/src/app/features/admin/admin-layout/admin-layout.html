@@ -1,0 +1,6 @@
+@if (navPending.isPending(adminPrefix, 1)) {
+  <app-page-skeleton />
+}
+<div [style.display]="navPending.isPending(adminPrefix, 1) ? 'none' : 'contents'">
+  <router-outlet></router-outlet>
+</div>

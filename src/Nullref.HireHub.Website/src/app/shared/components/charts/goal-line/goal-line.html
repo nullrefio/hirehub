@@ -1,0 +1,6 @@
+@if (goal(); as g) {
+  <svg:line class="goal-line" [class.goal-line--compact]="compact()" [attr.x1]="g.x1" [attr.x2]="g.x2" [attr.y1]="g.y1" [attr.y2]="g.y2" [attr.data-testid]="testId()" />
+  @if (g.showLabel) {
+    <svg:text class="goal-line__label" [attr.x]="g.labelX" [attr.y]="g.labelY" [attr.text-anchor]="g.anchor" [attr.data-testid]="testId() + '-label'">{{ g.label }}</svg:text>
+  }
+}

@@ -1,0 +1,385 @@
+<div class="setup-layout">
+  <aside class="setup-rail" aria-label="Workspace setup">
+    <div class="setup-rail__brand">
+      <app-brand-mark [size]="30" />
+      <span class="setup-rail__brand-name">HireHub</span>
+    </div>
+
+    <div class="setup-rail__intro">
+      <h2 class="setup-rail__title">Set up your workspace</h2>
+      <p class="setup-rail__meta">
+        <span>{{ doneCount() }} of {{ steps.length }} done</span>
+        <span>{{ timeLeft() }}</span>
+      </p>
+      <div
+        class="setup-rail__bar"
+        role="progressbar"
+        aria-label="Setup progress"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="steps.length"
+        [attr.aria-valuenow]="doneCount()"
+      >
+        <span class="setup-rail__bar-fill" [style.width.%]="progressPercent()"></span>
+      </div>
+    </div>
+
+    <nav class="setup-rail__nav" aria-label="Setup steps">
+      @for (group of groups; track group.name) {
+        <p class="setup-rail__group">{{ group.name }}</p>
+        <ol class="setup-steps">
+          @for (i of group.indexes; track i) {
+            <li>
+              <button
+                type="button"
+                class="setup-steps__item"
+                [class.is-current]="i === stepIndex()"
+                [class.is-done]="isDone(i)"
+                [disabled]="busy()"
+                [attr.aria-current]="i === stepIndex() ? 'step' : null"
+                (click)="goTo(i)"
+              >
+                <span class="setup-steps__num" aria-hidden="true">{{ isDone(i) ? '✓' : i + 1 }}</span>
+                <span class="setup-steps__label">{{ steps[i].title }}</span>
+                @if (isDone(i)) {
+                  <span class="visually-hidden">(done)</span>
+                }
+              </button>
+            </li>
+          }
+        </ol>
+      }
+    </nav>
+
+    <button type="button" class="setup-rail__theme" (click)="theme.toggle()" title="Toggle theme">
+      @if (theme.theme() === 'dark') {
+        <span aria-hidden="true">&#9728;</span> Light mode
+      } @else {
+        <span aria-hidden="true">&#9789;</span> Dark mode
+      }
+    </button>
+    <button type="button" class="setup-rail__skip" [disabled]="busy()" (click)="finish()">Skip setup, I'll finish later</button>
+  </aside>
+
+  <div class="setup-main">
+  <div class="setup-main__scroll">
+  <div class="setup-page">
+  @if (loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading setup" class="setup-page__skeleton">
+      <app-skeleton width="30%" height="1rem" />
+      <app-skeleton width="50%" height="2.5rem" />
+      <app-skeleton variant="block" height="8rem" />
+    </div>
+  } @else if (loadError()) {
+    <h1 class="setup-page__heading">Set up your workspace</h1>
+    <p class="setup-page__error" role="alert">Couldn't load your setup progress. You can carry on from the board and come back later.</p>
+    <app-button variant="secondary" (clicked)="finish()">Go to the board</app-button>
+  } @else {
+    <div class="setup-page__topline">
+      <p class="setup-page__eyebrow">{{ stepLabel() }}</p>
+      <app-page-help [key]="currentStepHelpKey()" [page]="false" />
+    </div>
+    <div class="setup-page__step">
+      @switch (currentStep().id) {
+        @case ('company') {
+          <h1 class="setup-page__heading">Your company</h1>
+          <p class="setup-page__lead">This is what candidates see at the top of your career site.</p>
+          <form [formGroup]="companyForm" (ngSubmit)="saveCompany()" class="setup-page__form">
+            <app-form-field label="Company name">
+              <input type="text" formControlName="name" />
+            </app-form-field>
+            <app-form-field label="Website">
+              <input type="url" formControlName="website" placeholder="https://…" />
+            </app-form-field>
+            @if (careerSiteUrl(); as url) {
+              <app-form-field label="Career site address" hint="Where candidates find your jobs. It was set when the workspace was created.">
+                <input type="text" readonly [value]="url" />
+              </app-form-field>
+            }
+            <app-form-field label="Address" hint="Shown on your career site and in the footer of some e-mails.">
+              <textarea formControlName="address" rows="2"></textarea>
+            </app-form-field>
+            <app-form-field label="Logo URL" hint="A link to your logo image, for example https://example.com/logo.png.">
+              <input type="url" formControlName="logoUrl" placeholder="https://…" />
+            </app-form-field>
+            <app-form-field
+              label="Brand colour"
+              hint="A hex colour such as #1e3a8a, or choose from the preset colours below."
+              [error]="companyForm.controls.primaryColorHex.touched && companyForm.controls.primaryColorHex.invalid ? 'Use # followed by six hex digits, for example #1e3a8a.' : null"
+            >
+              <div class="setup__color-input-group">
+                <input type="text" formControlName="primaryColorHex" placeholder="#1e3a8a" />
+                <input
+                  type="color"
+                  [value]="isValidColor(companyForm.value.primaryColorHex ?? null) ? (companyForm.value.primaryColorHex || '#1e3a8a') : '#1e3a8a'"
+                  (input)="selectPresetColor($any($event.target).value)"
+                  class="setup__color-picker"
+                  title="Pick a color"
+                />
+              </div>
+              <div class="setup__color-swatches">
+                @for (color of presetColors; track color.value) {
+                  <button
+                    type="button"
+                    class="setup__color-swatch"
+                    [style.background-color]="color.value"
+                    [class.is-active]="companyForm.value.primaryColorHex === color.value"
+                    [title]="color.name"
+                    (click)="selectPresetColor(color.value)"
+                    aria-label="Select {{ color.name }} color"
+                  ></button>
+                }
+              </div>
+            </app-form-field>
+            <app-form-field label="Headline" hint="One line under your name on the career site.">
+              <input type="text" formControlName="headline" placeholder="Join a team that cares" />
+            </app-form-field>
+            <app-form-field label="Career site description" hint="A few sentences about your agency, shown under the headline.">
+              <textarea formControlName="careerSiteDescription" rows="3"></textarea>
+            </app-form-field>
+          </form>
+        }
+
+        @case ('policies') {
+          <h1 class="setup-page__heading">
+            Company policies
+            <app-hint title="Company policies">Switches that change how your workspace behaves. They are applied when you press "Set up my workspace" at the end, and you can change every one later in Admin › Company.</app-hint>
+          </h1>
+          <p class="setup-page__lead">The suggested settings suit most agencies. Nothing changes until the review step.</p>
+          @if (options(); as opts) {
+            <div class="setup-policies">
+              @for (policy of opts.policies; track policy.key) {
+                <app-toggle [formControl]="policyForm.controls[policy.key]" [hint]="policy.description">{{ policy.label }}</app-toggle>
+              }
+            </div>
+          } @else {
+            <p class="setup-page__error" role="alert">Couldn't load the company policies. You can change them later in Admin › Company.</p>
+          }
+        }
+
+        @case ('roles') {
+          <h1 class="setup-page__heading">
+            Roles
+            <app-hint title="Roles">A role is a set of permissions you give to people. Admin, Recruiter and Manager are in every workspace. Tick the extra roles you want created; they are ready to assign on Admin › Users, and you can edit them later.</app-hint>
+          </h1>
+          <p class="setup-page__lead">Tick the extra roles to create. Nothing is created until the last step.</p>
+          @if (options()) {
+            <app-selectable-card-list
+              label="Roles"
+              mode="checkbox"
+              detailMode="expandable"
+              detailLabel="permissions"
+              [items]="roleItems()"
+              [(selected)]="pickedRoleKeys"
+            />
+          } @else {
+            <p class="setup-page__error" role="alert">Couldn't load the starter roles. You can add roles later in Admin › Roles.</p>
+          }
+        }
+
+        @case ('pipelines') {
+          <h1 class="setup-page__heading">
+            Hiring pipelines
+            <app-hint title="Hiring pipelines">A pipeline is the list of stages a candidate moves through on the board. Each pipeline you tick is created with its stages and the moves between them. The default one is used for every new job unless you pick another.</app-hint>
+          </h1>
+          <p class="setup-page__lead">Tick the pipelines you need, then choose which one is the default. Pick at least one.</p>
+          @if (medicalPipelines().length === 0) {
+            <p class="setup-page__error" role="alert">Couldn't load the starter pipelines. You can create pipelines later in Admin › Pipeline Workflow.</p>
+          } @else {
+            <app-selectable-card-list label="Pipelines" mode="checkbox" [items]="pipelineItems()" [(selected)]="pickedPipelineKeys" />
+            @if (!canContinueFromPipelines()) {
+              <p class="setup-page__error" role="alert">Tick at least one pipeline to continue.</p>
+            } @else {
+              <h3 class="setup-page__subheading">
+                Default pipeline
+                <app-hint title="Default pipeline">New jobs start on this pipeline. You can choose a different one for any job.</app-hint>
+              </h3>
+              <app-selectable-card-list
+                label="Default pipeline"
+                mode="radio"
+                [items]="defaultItems()"
+                [selected]="defaultPipelineKey() ? [defaultPipelineKey()!] : []"
+                (selectedChange)="pickDefaultPipeline($event)"
+              />
+            }
+          }
+        }
+
+        @case ('defaults') {
+          <h1 class="setup-page__heading">
+            Included defaults
+            <app-hint title="Included defaults">Ready-made content for a medical staffing agency: e-mail and offer letter templates, reasons, custom fields, automations and board views. Untick anything you don't want. Nothing here is a candidate or a job, and you can edit or delete each item later.</app-hint>
+          </h1>
+          <p class="setup-page__lead">These are created for you so you have working templates from day one. Rejecting a candidate needs a reason, so the reasons are always included.</p>
+          @if (options()) {
+            <app-selectable-card-list label="Included defaults" mode="checkbox" [items]="groupItems()" [(selected)]="pickedGroupKeys" />
+          } @else {
+            <p class="setup-page__error" role="alert">Couldn't load the included defaults. You can add these later in Admin.</p>
+          }
+        }
+
+        @case ('review') {
+          <h1 class="setup-page__heading">
+            Review and apply
+            <app-hint title="Review and apply">Nothing has been created yet. "Set up my workspace" creates everything below in a few seconds. Items that already exist are skipped, so it is safe to run again.</app-hint>
+          </h1>
+          @if (!options() || !selection()) {
+            <p class="setup-page__error" role="alert">
+              @if (!options()) {
+                Couldn't load the starter options, so there is nothing to apply. You can set these up later in Admin.
+              } @else {
+                Tick at least one pipeline before you apply.
+              }
+            </p>
+            @if (options()) {
+              <div class="setup-page__actions">
+                <app-button variant="secondary" (clicked)="goToStep('pipelines')">Back to pipelines</app-button>
+              </div>
+            }
+          } @else {
+            <dl class="setup-summary">
+              <dt>Company</dt>
+              <dd>{{ companyForm.controls.name.value || '—' }}</dd>
+              <dt>Policies switched on</dt>
+              <dd>{{ summary().policiesOn.length > 0 ? summary().policiesOn.join(', ') : 'None' }}</dd>
+              <dt>Extra roles</dt>
+              <dd>{{ summary().roles.length > 0 ? summary().roles.join(', ') : 'None' }}</dd>
+              <dt>Pipelines</dt>
+              <dd>{{ summary().pipelines.join(', ') }} (default: {{ summary().defaultPipeline }})</dd>
+              <dt>Included defaults</dt>
+              <dd>{{ summary().groups.length > 0 ? summary().groups.join(', ') : 'None' }}</dd>
+            </dl>
+
+            <ol class="setup-apply" aria-label="Setup progress" aria-live="polite">
+              @for (row of applyRows(); track row.step) {
+                <li class="setup-apply__row" [class.is-done]="row.state === 'done'" [class.is-failed]="row.state === 'failed'">
+                  <span class="setup-apply__mark" aria-hidden="true">{{ row.state === 'done' ? '✓' : row.state === 'failed' ? '✗' : row.state === 'running' ? '…' : '○' }}</span>
+                  <span class="setup-apply__label">{{ row.label }}</span>
+                  @if (row.state === 'done') {
+                    <span class="setup-apply__count">created {{ row.created }} / already there {{ row.skipped }}</span>
+                  } @else if (row.state === 'running') {
+                    <span class="setup-apply__count">Working…</span>
+                  }
+                </li>
+              }
+            </ol>
+            @if (applyError(); as message) {
+              <p class="setup-page__error" role="alert">{{ message }} Nothing already created is lost; try again to carry on from here.</p>
+            }
+          }
+        }
+
+        @case ('job') {
+          <h1 class="setup-page__heading">Your first job</h1>
+          <p class="setup-page__lead">Start from a sample and edit it, or start with a blank form. The sample opens in the job form, ready to change.</p>
+          @if (requirePayRange()) {
+            <p class="setup-page__note" role="note">Your settings require a pay range before a job can be posted, and the samples leave it blank. Fill it in on the job form.</p>
+          } @else {
+            <p class="setup-page__hint">The samples leave the pay range blank for you to fill in.</p>
+          }
+          @if (isStepDone('job')) {
+            <p class="setup-page__note" role="status">You already have a job. Create another, or continue.</p>
+          }
+          @if (jobTemplates().length > 0) {
+            <div class="setup-chips" role="group" aria-label="Industry">
+              @for (template of industryTemplates(); track template.key) {
+                <button type="button" class="chip" [class.is-active]="activeIndustryKey() === template.key" (click)="pickIndustry(template.key)">
+                  {{ template.name }}
+                </button>
+              }
+            </div>
+            <div class="setup-cards">
+              @for (sample of sampleJobs(); track sample.key) {
+                <div class="setup-card setup-card--static">
+                  <span class="setup-card__title">{{ sample.title }}</span>
+                  <span class="badge">{{ sample.employmentType }}</span>
+                  <span class="setup-card__text">{{ sample.summary }}</span>
+                  <app-button variant="secondary" (clicked)="startJob(sample.key)">Use this sample</app-button>
+                </div>
+              }
+            </div>
+          }
+          <div class="setup-page__actions">
+            <app-button variant="secondary" (clicked)="startJob()">Start blank</app-button>
+          </div>
+        }
+
+        @case ('post') {
+          <h1 class="setup-page__heading">Post it</h1>
+          @if (justPosted() || status()?.firstJobPosted) {
+            <p class="setup-page__lead">Your job is on your career site.</p>
+            @if (careerSiteUrl(); as url) {
+              <p class="setup-page__url"><a [href]="url" target="_blank" rel="noopener">{{ url }}</a></p>
+              <div class="setup-page__actions">
+                <a class="setup-page__link-button" [href]="url" target="_blank" rel="noopener">Open career site</a>
+                <app-button variant="secondary" (clicked)="copy(url, 'Link')">Copy link</app-button>
+              </div>
+            }
+          } @else if (jobsLoading()) {
+            <app-skeleton height="2.25rem" />
+          } @else if (postable().length === 0) {
+            <p class="setup-page__lead">You don't have a job to post yet.</p>
+            <div class="setup-page__actions">
+              <app-button (clicked)="goToStep('job')">Create a job</app-button>
+            </div>
+          } @else {
+            <p class="setup-page__lead">Publishing opens the job for applications and lists it on your career site.</p>
+            @if (postable().length > 1) {
+              <app-form-field label="Job to post">
+                <select [value]="selectedJobId() ?? ''" (change)="selectJob($any($event.target).value)">
+                  @for (job of postable(); track job.id) {
+                    <option [value]="job.id">{{ job.title }}</option>
+                  }
+                </select>
+              </app-form-field>
+            } @else {
+              <p class="setup-page__job-title">{{ selectedJob()?.title }}</p>
+            }
+            @if (requirePayRange()) {
+              <p class="setup-page__note" role="note">Your settings require a pay range before posting.
+                @if (selectedJob(); as job) {
+                  <a [routerLink]="['/jobs', job.id, 'edit']">Edit the job</a> to add one if you haven't.
+                }
+              </p>
+            }
+            @if (postError(); as message) {
+              <p class="setup-page__error" role="alert">{{ message }}</p>
+            }
+          }
+        }
+
+        @case ('team') {
+          <h1 class="setup-page__heading">Bring your team</h1>
+          <p class="setup-page__lead">Add the people who will review candidates and run interviews. You set each person's password yourself; HireHub doesn't send invitations.</p>
+          @if (isStepDone('team')) {
+            <p class="setup-page__note" role="status">You have added a teammate.</p>
+          }
+          <div class="setup-page__actions">
+            <a class="setup-page__link-button" routerLink="/admin/users">Add teammates</a>
+          </div>
+          <h3 class="setup-page__subheading">Show your jobs on your own website</h3>
+          <p class="setup-page__lead">Paste this where you want your open jobs to appear. More options are in Admin › Company.</p>
+          <pre class="setup-page__snippet"><code>{{ embedSnippet() }}</code></pre>
+          <div class="setup-page__actions">
+            <app-button variant="secondary" (clicked)="copy(embedSnippet(), 'Snippet')">Copy snippet</app-button>
+          </div>
+        }
+      }
+    </div>
+  }
+  </div>
+  </div>
+
+  @if (!loading() && !loadError()) {
+    <footer class="setup-footer">
+      <app-button variant="ghost" [disabled]="stepIndex() === 0 || busy()" (clicked)="back()">Back</app-button>
+      <span class="setup-footer__spacer"></span>
+      @if (!isLastStep()) {
+        <app-button variant="ghost" [disabled]="busy()" (clicked)="next()">Skip this step</app-button>
+      }
+      @if (primary(); as action) {
+        <app-button [disabled]="action.disabled" (clicked)="continueStep()">{{ action.label }}</app-button>
+      }
+    </footer>
+  }
+  </div>
+</div>

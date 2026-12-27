@@ -1,0 +1,16 @@
+<div class="hub-msgs" [style.--color-primary]="me()?.companyPrimaryColorHex || null">
+  <app-candidate-hub-header [me]="me()" [tenantSlug]="tenantSlug" active="messages" [unread]="unread()" />
+
+  <h1 class="hub-msgs__title">Messages</h1>
+
+  <app-messaging-inbox
+    [adapter]="adapter"
+    [conversationId]="conversationId()"
+    [basePath]="basePath"
+    emptyTitle="No conversations yet"
+    emptyBody="Open one of your applications and choose Message the recruiter to start a conversation. Replies will appear here."
+    (unreadChanged)="refreshUnread()"
+  >
+    <app-button messaging-empty-action (clicked)="goToApplications()">View my applications</app-button>
+  </app-messaging-inbox>
+</div>

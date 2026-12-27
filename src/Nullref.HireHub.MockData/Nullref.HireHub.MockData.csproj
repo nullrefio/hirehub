@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only Services.Core. Every DbContext/EF Core/Npgsql type used here (TenantDataContext,
+         AdminDataContext, DemographicDataContext, SaveChangesInterceptor, NpgsqlConnectionStringBuilder)
+         comes in transitively through it. This deliberately differs from northwindtherapy's
+         `MockData <- DataStorage + Infrastructure` (CONVENTIONS.md §1): HireHub's tenants can only be
+         created by TenantProvisioningService (schema + role + grants + migrate + seed + admin user +
+         admin-DB UserMapping), so the seeder drives the real service layer instead of writing
+         DbSets directly. See AGENTS.md. -->
+    <ProjectReference Include="..\Nullref.HireHub.Services.Core\Nullref.HireHub.Services.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ASP.NET Data Protection only, for Seeding/Integrations.cs's ISecretProtector (chat webhook addresses are stored encrypted). Same
+         reference Nullref.HireHub.Hosting uses; MockData still does not reference Hosting. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

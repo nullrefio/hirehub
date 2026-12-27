@@ -1,0 +1,46 @@
+<h2 class="page-section__heading embed-panel__heading">Embed your jobs on your website</h2>
+<app-card>
+  @if (!slug) {
+    <p class="embed-panel__note">Your career site address is not available, so the widget cannot be previewed.</p>
+  } @else {
+    <p class="embed-panel__note">
+      Show your open jobs on your own website. Paste the snippet where the list should appear. Each job opens your
+      HireHub career site in a new tab, where candidates apply.
+    </p>
+    <div class="embed-panel__options">
+      <app-form-field label="Jobs to show" [hint]="'1 to ' + maxLimit + '. Extra jobs link to your career site.'">
+        <input
+          type="number"
+          min="1"
+          [max]="maxLimit"
+          [value]="limit()"
+          (change)="setLimit($any($event.target).value)"
+          data-testid="embed-limit"
+        />
+      </app-form-field>
+      <app-form-field label="Theme">
+        <select [value]="theme()" (change)="setTheme($any($event.target).value)" data-testid="embed-theme">
+          <option value="auto">Match the visitor's device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </app-form-field>
+    </div>
+
+    <div class="embed-panel__snippet">
+      <pre data-testid="embed-snippet"><code>{{ snippet() }}</code></pre>
+      <app-button variant="secondary" (clicked)="copy()">Copy snippet</app-button>
+    </div>
+
+    <h3 class="embed-panel__preview-title">Preview</h3>
+    <iframe
+      #preview
+      class="embed-panel__preview"
+      title="Careers widget preview"
+      [src]="previewUrl()"
+      [style.height.px]="previewHeight()"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      data-testid="embed-preview"
+    ></iframe>
+  }
+</app-card>

@@ -1,0 +1,421 @@
+<div class="page automations-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1 data-tour="automations-title">Automation Rules<app-hint title="Automation rules" guide="a10">"When X happens, do Y" rules. None of them run unless <strong>Enable automation rules</strong> is on in Admin › Company.</app-hint></h1>
+      <p class="page-header__subtitle">Tenant-configured "when X happens, do Y" policies. Enable them for this tenant on the Company settings page ("Enable automation rules") -- this screen only builds and edits the rules themselves.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="automations" />
+    </div>
+  </div>
+
+  <div class="automations-page__rules-header">
+    <h2>Rules</h2>
+    <app-button data-tour="automations-new" (clicked)="startCreateRule()">New rule</app-button>
+  </div>
+
+  @if (showRuleForm()) {
+<app-modal [title]="editingRuleId() ? 'Edit rule' : 'New rule'" size="lg" (closed)="cancelRuleForm()">
+      <form [formGroup]="ruleForm" (ngSubmit)="submitRule()">
+        <div class="automations-page__form-help">
+          <app-page-help key="automations-rule" [page]="false" />
+        </div>
+        <app-form-field label="Name">
+          <input type="text" formControlName="name" />
+        </app-form-field>
+        <app-form-field label="Job scope" hint="Leave as Tenant-wide to apply across every job.">
+          <select formControlName="jobId">
+            <option value="">Tenant-wide (all jobs)</option>
+            @for (job of jobs(); track job.id) {
+              <option [value]="job.id">{{ job.title }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field label="Trigger">
+          <app-hint title="Trigger" guide="a10">What makes the rule fire.<br><strong>TicketCreated</strong>: someone applies (a card appears).<br><strong>TicketEnteredStage</strong>: a card enters a stage, or any stage.<br><strong>DaysInStageAtLeast</strong>: a card has waited N days (checked every 15 minutes).<br><strong>AssignmentEndingInDays</strong>: a placement has N days or fewer left (checked every 15 minutes, once per assignment), for example to e-mail the clinician "what's next?" at 21 days.<br><strong>SubmittalAwaitingFeedback</strong>: a submittal has waited longer than the company's client feedback window (Admin, Company; 48 hours by default) with no client answer (checked every 15 minutes, once per submittal); the actions work on the card that was submitted.<br><strong>CandidateCreated</strong> / <strong>TagApplied</strong>: a person is added or tagged, with no job involved.</app-hint>
+          <select formControlName="triggerKind">
+            @for (kind of triggerKinds; track kind) {
+              <option [value]="kind">{{ kind }}</option>
+            }
+          </select>
+        </app-form-field>
+
+        @if (
+          ruleForm.getRawValue().triggerKind === AutomationTriggerKindConstants.TicketEnteredStage
+        ) {
+          <app-form-field label="Stage" hint="Leave as (Any stage) to match every stage entry.">
+            <select formControlName="triggerStageId">
+              <option value="">(Any stage)</option>
+              @for (pipeline of pipelines(); track pipeline.id) {
+                <optgroup [label]="pipeline.name">
+                  @for (stage of pipeline.stages; track stage.id) {
+                    <option [value]="stage.id">{{ stage.name }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+          </app-form-field>
+        }
+
+        @if (
+          ruleForm.getRawValue().triggerKind === AutomationTriggerKindConstants.DaysInStageAtLeast
+        ) {
+          <app-form-field label="Days in stage">
+            <input type="number" formControlName="triggerDays" />
+          </app-form-field>
+        }
+
+        @if (
+          ruleForm.getRawValue().triggerKind === AutomationTriggerKindConstants.AssignmentEndingInDays
+        ) {
+          <app-form-field
+            label="Days left on the assignment"
+            hint="Between 1 and 90. Fires once per assignment, the first time it has this many days or fewer left; the actions work on the card the clinician was hired on."
+          >
+            <input type="number" min="1" max="90" formControlName="triggerDays" aria-label="Days left on the assignment" />
+          </app-form-field>
+        }
+
+        <app-toggle formControlName="isActive">Active</app-toggle>
+
+        <div class="automations-page__condition-block">
+          <h4>Condition<app-hint title="Condition" guide="a10">Optional filters on the card, such as its current stage kind, assignee or job. Every condition must match for the rule to fire; with none, it fires every time.</app-hint></h4>
+          @if (conditionUnsupported()) {
+            <p class="automations-page__condition-note">
+              This rule's condition uses a filter shape too complex for this editor to show or
+              edit -- leave it as-is, or clear it to replace with a simple set of conditions.
+            </p>
+            <app-button variant="ghost" type="button" (clicked)="clearUnsupportedCondition()">
+              Clear condition
+            </app-button>
+          } @else {
+            <p class="automations-page__condition-hint">
+              Every condition below must match (AND) for this rule to fire. Leave empty for an
+              unconditional rule.
+            </p>
+            @for (row of conditionRows(); track $index) {
+              <div class="automations-page__condition-row">
+                <select [value]="row.field" (change)="onConditionFieldChange($index, $event)">
+                  @for (field of filterFields; track field) {
+                    <option [value]="field" [selected]="field === row.field">{{ fieldLabel(field) }}</option>
+                  }
+                </select>
+                <select
+                  [value]="row.operator"
+                  (change)="onConditionOperatorChange($index, $event)"
+                >
+                  @for (op of operatorsFor(row.field); track op) {
+                    <option [value]="op" [selected]="op === row.operator">{{ operatorLabel(row.field, op) }}</option>
+                  }
+                </select>
+                <input
+                  type="text"
+                  [value]="row.value"
+                  (input)="onConditionValueChange($index, $event)"
+                  [attr.placeholder]="valueHint(row.field) ?? 'Value (ignored for Is null / Is not null; comma-separated for In)'"
+                  [attr.aria-invalid]="rowError(row) ? 'true' : null"
+                />
+                <app-button variant="ghost" type="button" (clicked)="removeConditionRow($index)">
+                  Remove
+                </app-button>
+                @if (rowError(row); as err) {
+                  <p class="automations-page__condition-note" role="alert" data-testid="condition-row-error">{{ err }}</p>
+                } @else if (rowDescription(row); as desc) {
+                  <p class="automations-page__condition-hint" data-testid="condition-row-description">{{ desc }}</p>
+                }
+              </div>
+            }
+            <app-button variant="secondary" type="button" (clicked)="addConditionRow()">
+              Add condition
+            </app-button>
+          }
+        </div>
+
+        <div class="modal-actions">
+<app-button variant="ghost" type="button" (clicked)="cancelRuleForm()">
+            Cancel
+          </app-button>
+<app-button type="submit" [disabled]="savingRule()">{{ editingRuleId() ? 'Save changes' : 'Save rule' }}</app-button>
+</div>
+      </form>
+</app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-list [rows]="4" [lines]="3" label="Loading automation rules" />
+  } @else if (loadError()) {
+    <p class="automations-page__load-error">Couldn't load automation rules from the server.</p>
+  } @else {
+    @for (rule of rules(); track rule.id) {
+      <app-card>
+        <div class="automations-page__rule-row">
+          <div class="automations-page__rule-summary">
+            <span class="automations-page__rule-name">{{ rule.name }}</span>
+            <span
+              class="automations-page__status-pill"
+              [class.automations-page__status-pill--inactive]="!rule.isActive"
+            >
+              {{ rule.isActive ? 'Active' : 'Inactive' }}
+            </span>
+            <span class="automations-page__rule-detail">{{ jobLabel(rule.jobId) }}</span>
+            <span class="automations-page__rule-detail">{{ triggerDescription(rule) }}</span>
+            <span class="automations-page__rule-detail">{{ conditionSummary(rule) }}</span>
+            @for (detail of conditionDetails(rule); track detail) {
+              <span class="automations-page__rule-detail" data-testid="rule-condition-detail">{{ detail }}</span>
+            }
+            <span class="automations-page__rule-detail">
+              {{ rule.actions.length }} action{{ rule.actions.length === 1 ? '' : 's' }}
+            </span>
+          </div>
+          <div class="automations-page__row-actions">
+            <app-button variant="ghost" (clicked)="toggleExpanded(rule)">
+              {{ expandedRuleId() === rule.id ? 'Hide actions & runs' : 'Actions & runs' }}
+            </app-button>
+            <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEditRule(rule)">
+              <app-icon name="pencil" />
+            </button>
+            <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="deleteRule(rule)">
+              <app-icon name="trash" />
+            </button>
+          </div>
+        </div>
+
+        @if (expandedRuleId() === rule.id) {
+          <div class="automations-page__expanded">
+            <div class="automations-page__section">
+              <div class="automations-page__section-header">
+                <h3>Actions</h3>
+                <app-button variant="secondary" (clicked)="startCreateAction(rule)">Add action</app-button>
+              </div>
+
+              <ul class="automations-page__item-list">
+                @for (action of rule.actions; track action.id) {
+                  <li class="automations-page__item-row">
+                    <div class="automations-page__item-summary">
+                      <span class="automations-page__item-kind">{{ action.actionKind }}</span>
+                      <span class="automations-page__item-ordinal">#{{ action.ordinal }}</span>
+                      <span class="automations-page__item-description">
+                        {{ actionDescription(action) }}
+                      </span>
+                    </div>
+                    <div class="automations-page__row-actions">
+                      <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEditAction(rule, action)">
+                        <app-icon name="pencil" />
+                      </button>
+                      <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="deleteAction(rule, action)">
+                        <app-icon name="trash" />
+                      </button>
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="automations-page__item-empty">No actions yet.</li>
+                }
+              </ul>
+
+              @if (activeActionRuleId() === rule.id) {
+<app-modal [title]="editingActionId() ? 'Edit action' : 'New action'" size="md" (closed)="cancelActionForm()">
+                <form
+                  [formGroup]="actionForm"
+                  (ngSubmit)="submitAction(rule)"
+                >
+                  <div class="automations-page__form-help">
+                    <app-page-help key="automations-action" [page]="false" />
+                  </div>
+                  <app-form-field label="Action kind">
+                    <app-hint title="Action kind" guide="a10"><strong>SendEmail</strong>: sends an email template. <strong>SetCustomField</strong>: fills in a field. <strong>AddNote</strong> / <strong>AddTag</strong>: adds a note or tag. <strong>MoveStage</strong>: moves the card. With CandidateCreated or TagApplied triggers, only AddNote and AddTag work.</app-hint>
+                    <select formControlName="actionKind">
+                      @for (kind of actionKinds; track kind) {
+                        <option [value]="kind">{{ kind }}</option>
+                      }
+                    </select>
+                  </app-form-field>
+                  <p class="automations-page__no-config-note">
+                    Notify referrer isn't offered here -- no staff-notification mechanism exists
+                    in the backend yet.
+                  </p>
+                  <app-form-field
+                    label="Ordinal"
+                    hint="Execution order among this rule's actions."
+                  >
+                    <input type="number" formControlName="ordinal" />
+                  </app-form-field>
+
+                  @switch (actionForm.getRawValue().actionKind) {
+                    @case (AutomationActionKindConstants.SendEmail) {
+                      <app-form-field label="Email template">
+                        <select formControlName="emailTemplateId">
+                          <option value="" disabled>Select a template</option>
+                          @for (template of emailTemplates(); track template.id) {
+                            <option [value]="template.id">{{ template.name }}</option>
+                          }
+                        </select>
+                      </app-form-field>
+                    }
+                    @case (AutomationActionKindConstants.SetCustomField) {
+                      <app-form-field label="Custom field">
+                        <select formControlName="customFieldId">
+                          <option value="" disabled>Select a field</option>
+                          @for (field of customFields(); track field.id) {
+                            <option [value]="field.id">{{ field.name }}</option>
+                          }
+                        </select>
+                      </app-form-field>
+                      <app-form-field label="Value">
+                        <input type="text" formControlName="value" />
+                      </app-form-field>
+                    }
+                    @case (AutomationActionKindConstants.AddNote) {
+                      <app-form-field label="Note text">
+                        <input type="text" formControlName="value" />
+                      </app-form-field>
+                    }
+                    @case (AutomationActionKindConstants.AddTag) {
+                      <app-form-field label="Tag text">
+                        <input type="text" formControlName="value" />
+                      </app-form-field>
+                    }
+                    @case (AutomationActionKindConstants.PostToChat) {
+                      <app-form-field label="Chat channel" hint="Manage channels under Admin > Slack & Teams. Confidential jobs are never posted.">
+                        <select formControlName="chatChannelId">
+                          <option value="" disabled>Select a channel</option>
+                          @for (channel of chatChannels(); track channel.id) {
+                            <option [value]="channel.id">{{ channel.name }} ({{ channel.provider }})</option>
+                          }
+                        </select>
+                      </app-form-field>
+                      <app-form-field label="Message" hint="Optional. Use {candidate}, {job} and {stage}.">
+                        <input type="text" formControlName="value" />
+                      </app-form-field>
+                    }
+                    @case (AutomationActionKindConstants.MoveStage) {
+                      <app-form-field label="Target stage">
+                        <select formControlName="targetStageId">
+                          <option value="" disabled>Select a stage</option>
+                          @for (pipeline of pipelines(); track pipeline.id) {
+                            <optgroup [label]="pipeline.name">
+                              @for (stage of pipeline.stages; track stage.id) {
+                                <option [value]="stage.id">{{ stage.name }}</option>
+                              }
+                            </optgroup>
+                          }
+                        </select>
+                      </app-form-field>
+                    }
+                  }
+
+                  <div class="modal-actions">
+<app-button variant="ghost" type="button" (clicked)="cancelActionForm()">
+                      Cancel
+                    </app-button>
+<app-button type="submit" [disabled]="savingAction()">
+                      {{ editingActionId() ? 'Save changes' : 'Save action' }}
+                    </app-button>
+</div>
+                </form>
+</app-modal>
+              }
+            </div>
+
+            <div class="automations-page__section">
+              <h3>Run history<app-hint title="Run history" guide="a10">Every time this rule fired: whether its condition passed and each action's result. Use it to check the rule does what you expect.</app-hint></h3>
+              @if (runsLoading()) {
+                <app-skeleton-table [rows]="3" [columns]="5" label="Loading run history" />
+              } @else if (runsLoadError()) {
+                <p class="automations-page__load-error">
+                  Couldn't load run history from the server.
+                </p>
+              } @else if (runs().length === 0) {
+                <p class="automations-page__status">No runs recorded yet for this rule.</p>
+              } @else {
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Triggered</th>
+                      <th>Ticket / candidate</th>
+                      <th>Condition</th>
+                      <th>Actions</th>
+                      <th>Error</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (run of runs(); track run.id) {
+                      <tr>
+                        <td>{{ run.triggeredAt | date: 'medium' }}</td>
+                        <td>
+                          @if (run.ticketId) {
+                            Ticket {{ run.ticketId }}
+                          } @else if (run.candidateId) {
+                            Candidate {{ run.candidateId }}
+                          } @else {
+                            —
+                          }
+                        </td>
+                        <td>
+                          <span
+                            class="automations-page__status-pill"
+                            [class.automations-page__status-pill--inactive]="!run.conditionPassed"
+                          >
+                            {{ run.conditionPassed ? 'Passed' : 'Did not pass' }}
+                          </span>
+                        </td>
+                        <td>
+                          @for (result of run.actionResults; track $index) {
+                            <div class="automations-page__action-result">
+                              <span>{{ result.actionKind }}</span>
+                              <span
+                                class="automations-page__action-result-status"
+                                [class.automations-page__action-result-status--failed]="
+                                  !result.succeeded
+                                "
+                              >
+                                {{ result.succeeded ? 'OK' : 'Failed' }}
+                              </span>
+                              @if (result.error) {
+                                <span class="automations-page__action-result-error">
+                                  {{ result.error }}
+                                </span>
+                              }
+                            </div>
+                          } @empty {
+                            <span class="automations-page__item-empty">—</span>
+                          }
+                        </td>
+                        <td>{{ run.error ?? '—' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+
+                <app-paginator
+                  [pageNumber]="runsPage()"
+                  [pageSize]="runsPageSize()"
+                  [totalPages]="runsTotalPages()"
+                  [totalItems]="runsTotalItems()"
+                  [disabled]="runsLoading()"
+                  (pageChange)="goToRunsPage(rule, $event)"
+                  (pageSizeChange)="changeRunsPageSize(rule, $event)"
+                />
+              }
+            </div>
+          </div>
+        }
+      </app-card>
+    } @empty {
+      <p class="automations-page__status">
+        No automation rules configured yet -- nothing fires automatically for this tenant.
+      </p>
+    }
+
+    @if (rules().length > 0) {
+      <app-paginator
+        [pageNumber]="page()"
+        [pageSize]="pageSize()"
+        [totalPages]="totalPages()"
+        [totalItems]="totalItems()"
+        [disabled]="loading()"
+        (pageChange)="goToPage($event)"
+        (pageSizeChange)="changePageSize($event)"
+      />
+    }
+  }
+</div>

@@ -1,0 +1,10 @@
+<!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- the control is content-projected via ng-content, so it is present at runtime even though the linter cannot see through the projection. -->
+<label class="form-field">
+  <span class="form-field__label">{{ label }}</span>
+  <ng-content></ng-content>
+  @if (error) {
+    <span class="form-field__error">{{ error }}</span>
+  } @else if (hint) {
+    <span class="form-field__hint">{{ hint }}</span>
+  }
+</label>

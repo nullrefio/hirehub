@@ -1,0 +1,92 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Our AI stance</span>
+    <h1 class="mk-display">No algorithm decides <span class="mk-hl">who you hire</span>.</h1>
+    <p class="mk-lead">
+      HireHub ships with no AI that ranks, scores or filters your candidates. That is a decision, not
+      a gap, and this page explains it.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">Today</span>
+      <h2 class="mk-h2">What that means in practice.</h2>
+      <ol class="rail">
+        @for (s of today; track s.title; let i = $index) {
+          <li>
+            <span class="rail__n">{{ '0' + (i + 1) }}</span>
+            <div>
+              <h3 class="mk-h3">{{ s.title }}</h3>
+              <p class="mk-body">{{ s.body }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Candidates · Data Analyst</strong></div>
+        <div class="mk-mock__rows">
+          <div class="mk-stage"><span>Interviews</span><span>3</span></div>
+          <div class="cand"><span class="mk-avatar" style="background: #a89eff">PN</span><span>Priya Nair<small>Scored by 2 interviewers</small></span><span class="dots">●●●●○</span></div>
+          <div class="cand"><span class="mk-avatar" style="background: #3ee0a1">JL</span><span>Jordan Lee<small>Scored by 1 interviewer</small></span><span class="dots">●●●○○</span></div>
+          <div class="cand"><span class="mk-avatar" style="background: #ffb547">SO</span><span>Sam Okafor<small>Awaiting feedback</small></span><span class="mk-pill">Pending</span></div>
+          <div class="none"><span>No match percentage</span><span>No auto-rank</span><span>No auto-filter</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mk-container">
+    <p class="mk-note">
+      One thing worth being plain about: when a candidate uploads a resume, HireHub reads out
+      their details, such as name, contact information and work history, so the application form
+      can be pre-filled. It saves typing. It does not score, rank or filter anyone.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section mk-section--surface">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">If that changes</span>
+      <h2 class="mk-h2">The rules any future AI feature would follow.</h2>
+      <p class="mk-lead">
+        We may add AI to HireHub one day where it clearly helps. If we
+        do, these commitments apply.
+      </p>
+    </div>
+    <ol class="rules">
+      @for (r of rules; track r; let i = $index) {
+        <li><span class="rules__n">Rule {{ '0' + (i + 1) }}</span>{{ r }}</li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">Why it matters</span>
+      <h2 class="mk-h2">Fair, explainable and future-proof.</h2>
+    </div>
+    <div class="mk-grid mk-grid--3">
+      @for (s of why; track s.title) {
+        <div class="why">
+          <span class="mk-icon-tile"><app-mk-icon [name]="s.icon" [size]="22" /></span>
+          <h3 class="mk-h3">{{ s.title }}</h3>
+          <p class="mk-body">{{ s.body }}</p>
+        </div>
+      }
+    </div>
+    <p class="mk-note">
+      HireHub provides hiring tools, not legal advice. See
+      <a routerLink="/compliance" class="mk-link">Compliance</a> for the record-keeping tools.
+    </p>
+  </div>
+</section>
+
+<app-cta-band heading="Structured hiring, decided by people." />

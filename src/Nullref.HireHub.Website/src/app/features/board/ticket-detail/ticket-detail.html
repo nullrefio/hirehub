@@ -1,0 +1,950 @@
+<div
+  class="ticket-detail__overlay"
+  role="button"
+  tabindex="0"
+  (click)="onOverlayClick($event)"
+  (keydown.escape)="close()"
+>
+  <div class="ticket-detail" (mousedown)="$event.stopPropagation()">
+    <div class="ticket-detail__header">
+      <h2>
+        {{ ticket.title }}
+        <app-hint title="This card" guide="b3">A card (ticket) is one candidate on one job. Notes, tags and the resume live on the candidate's profile, so they follow the person to every job. Click their name in the Details section to open it.</app-hint>
+      </h2>
+      <div class="ticket-detail__header-actions">
+        <app-page-help key="ticket-detail" [page]="false" />
+        <button type="button" class="ticket-detail__close" (click)="close()" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    @if (distanceLine(); as line) {
+      <p class="ticket-detail__distance" data-testid="ticket-distance">{{ line }}</p>
+    }
+    @if (localChip(); as chip) {
+      <p class="ticket-detail__local-chip" [attr.title]="chip.title" data-testid="ticket-local-chip">{{ chip.text }}</p>
+    }
+
+    <ng-template #sectionHeader let-tab>
+      <h3 class="accordion__heading">
+        <button
+          type="button"
+          class="accordion__trigger"
+          [class.is-open]="activeTab() === tab.id"
+          [id]="'ticket-tab-' + tab.id"
+          [attr.aria-expanded]="activeTab() === tab.id"
+          [attr.aria-controls]="'ticket-panel-' + tab.id"
+          (click)="toggleTab(tab.id)"
+          (keydown)="onTabKeydown($event)"
+        >
+          <app-icon class="accordion__icon" [name]="tab.icon" [size]="18" />
+          <span class="accordion__label">{{ tab.label }}</span>
+          @if (tabCount(tab.id); as count) {
+            <span class="accordion__count">{{ count }}</span>
+          }
+          <app-icon class="accordion__chevron" name="chevron-down" [size]="18" />
+        </button>
+      </h3>
+    </ng-template>
+
+    <ng-container *ngTemplateOutlet="sectionHeader; context: { $implicit: tabMeta('details') }" />
+    <div
+      class="ticket-detail__tabpanel"
+      role="region"
+      id="ticket-panel-details"
+      aria-labelledby="ticket-tab-details"
+      [hidden]="activeTab() !== 'details'"
+    >
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <app-form-field label="Candidate">
+        <a class="ticket-detail__candidate-link" [routerLink]="['/candidates', ticket.candidateId]">
+          {{ ticket.candidateName }}
+        </a>
+      </app-form-field>
+      <app-form-field label="Role">
+        <input type="text" [value]="ticket.roleTitle" disabled />
+      </app-form-field>
+      <app-form-field label="Title">
+        <input type="text" formControlName="title" />
+      </app-form-field>
+      <app-form-field label="Stage">
+        <input type="text" [value]="stageName()" disabled />
+      </app-form-field>
+      @if (stageClock(); as clock) {
+        <app-form-field label="Due">
+          <span class="ticket-detail__clock ticket-detail__clock--{{ clock.tone }}" data-testid="ticket-stage-clock" [title]="clock.title">
+            <app-icon [name]="clock.icon" [size]="14" />
+            {{ clock.text }}
+          </span>
+          <span class="ticket-detail__clock-note">{{ clock.title }}</span>
+        </app-form-field>
+      }
+      @if (replyClock(); as clock) {
+        <app-form-field label="Client reply">
+          <span class="ticket-detail__clock ticket-detail__clock--{{ clock.tone }}" data-testid="ticket-reply-clock" [title]="clock.title">
+            <app-icon [name]="clock.icon" [size]="14" />
+            {{ clock.text }}
+          </span>
+          <span class="ticket-detail__clock-note">{{ clock.title }}</span>
+        </app-form-field>
+      }
+      <app-form-field label="Assignee">
+        <select formControlName="assignedToUserId">
+          <option value="">Unassigned</option>
+          @for (option of assigneeOptions(); track option.id) {
+            <option [value]="option.id">{{ option.name }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      @if (customFields().length > 0) {
+        <h3 class="ticket-detail__section-title">
+          Custom fields
+          <app-hint title="Custom fields" guide="a5">Facts your admin wants recorded for each application. Answers to the job's screener questions are filled in from the application. @if (canEditCandidates()) {Click <strong>Save changes</strong> when you're done.} @else {Your role can view them but not change them.}</app-hint>
+        </h3>
+        <div formGroupName="customFieldValues">
+          @for (field of customFields(); track field.id) {
+            <app-form-field [label]="field.name">
+              @if (field.type === 'Multiline') {
+                <textarea [formControlName]="field.id" rows="3" [attr.placeholder]="field.ghostText || null"></textarea>
+              } @else {
+                <input [type]="inputTypeFor(field)" [formControlName]="field.id" [attr.placeholder]="field.ghostText || null" />
+              }
+            </app-form-field>
+          }
+        </div>
+      }
+
+      @if (ticket.integrationClientId || ticket.externalSubmission) {
+        <h3 class="ticket-detail__section-title" data-testid="submitted-via-title">
+          Submitted via {{ ticket.integrationClientName || 'an integration client' }}
+          <app-hint title="Submitted via">This application was sent to HireHub by {{ ticket.integrationClientName || 'a job board or partner site' }}, and what follows is what its own application form collected. It is shown for reference only and can't be edited here.</app-hint>
+        </h3>
+        <dl class="ticket-detail__job-offer-detail-list" data-testid="submitted-via">
+          @if (ticket.source) {
+            <dt>Source</dt>
+            <dd>{{ ticket.source }}</dd>
+          }
+          @if (ticket.externalSubmission?.submittedAt; as submittedAt) {
+            <dt>Submitted</dt>
+            <dd>{{ submittedAt | date: 'medium' }}</dd>
+          }
+          @if (ticket.externalSubmission?.coverLetter; as coverLetter) {
+            <dt>Cover letter</dt>
+            <dd class="ticket-detail__submission-text">{{ coverLetter }}</dd>
+          }
+          @for (item of ticket.externalSubmission?.supplementalAnswers ?? []; track $index) {
+            <dt>{{ item.question }}</dt>
+            <dd class="ticket-detail__submission-text">{{ item.answer }}</dd>
+          }
+        </dl>
+      } @else if (ticket.source) {
+        <app-form-field label="Source">
+          <input type="text" [value]="ticket.source" disabled />
+        </app-form-field>
+      }
+
+      <div class="ticket-detail__actions">
+        <app-button type="button" variant="ghost" (clicked)="close()">Cancel</app-button>
+        @if (canEditCandidates()) {
+          <app-button type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save changes' }}
+          </app-button>
+        }
+      </div>
+    </form>
+    </div>
+
+    <ng-container *ngTemplateOutlet="sectionHeader; context: { $implicit: tabMeta('stage') }" />
+    <div
+      class="ticket-detail__tabpanel"
+      role="region"
+      id="ticket-panel-stage"
+      aria-labelledby="ticket-tab-stage"
+      [hidden]="activeTab() !== 'stage'"
+    >
+    <app-assignment-panel [ticketId]="ticket.id" [stageId]="ticket.currentStageId" [canEdit]="canEditCandidates()" />
+    <app-submittal-panel [ticketId]="ticket.id" [stageId]="ticket.currentStageId" [candidateName]="ticket.candidateName" [canEdit]="canMoveStage()" [showWhenEmpty]="inSubmittedStage()" />
+    @if (credentialChecklist(); as checklist) {
+      <section class="ticket-detail__credentials" data-testid="credential-checklist" aria-labelledby="ticket-credentials-title">
+        <h3 class="ticket-detail__section-title" id="ticket-credentials-title">
+          Credentials for this job
+          <app-hint title="Credentials for this job" guide="ins-readiness"><strong>Question:</strong> can I submit this candidate today? <strong>Action:</strong> chase what is missing, or move the card on. What the job requires of this candidate, checked against their credential wallet today. A credential counts only when it is verified and not expired, and, when the job has an end date, valid through it. Ready is {{ checklist.satisfied }} of {{ checklist.required }} required.</app-hint>
+        </h3>
+        <p class="ticket-detail__credentials-summary">{{ checklist.satisfied }} of {{ checklist.required }} required ready</p>
+        <ul class="ticket-detail__credentials-list">
+          @for (item of checklist.items; track item.typeId) {
+            <li class="ticket-detail__credentials-item" [class.is-ready]="item.isReady">
+              <app-icon [name]="item.isReady ? 'shield-check' : 'alert-triangle'" [size]="14" />
+              <span class="ticket-detail__credentials-name">{{ item.name }}@if (!item.isRequired) { <span class="ticket-detail__credentials-optional">(nice to have)</span> }@if (requirementSourceText[item.source]; as from) { <span class="ticket-detail__credentials-optional" data-testid="credential-source">({{ from }})</span> }</span>
+              <span class="ticket-detail__credentials-state">
+                @if (item.isReady) {
+                  Ready
+                  @if (item.expiresOn) {
+                    · through {{ item.expiresOn | date: 'mediumDate' }}
+                  }
+                } @else if (item.reason) {
+                  {{ readinessReasonText[item.reason] }}
+                  @if (item.expiresOn) {
+                    · {{ item.expiresOn | date: 'mediumDate' }}
+                  }
+                } @else {
+                  Not ready
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (!canMoveStage()) {
+      <p class="ticket-detail__move-empty">You can see this card's stage history but not move it with your role.</p>
+    } @else {
+    <h3 class="ticket-detail__section-title">
+      Move to stage
+      <app-hint title="Moving stages" guide="b3">One button per stage you can move to. A greyed-out button with a message under it means a pipeline rule is blocking the move: do what the message says. Rejected and Withdrawn ask for a reason first.</app-hint>
+    </h3>
+    @if (transitionsLoading()) {
+      <app-skeleton-list [rows]="3" [lines]="1" [cards]="false" label="Loading available stages" />
+    } @else if (availableTransitions().length === 0) {
+      <p class="ticket-detail__move-empty">No other reachable stages.</p>
+    } @else {
+      <ul class="ticket-detail__move-list">
+        @for (transition of availableTransitions(); track transition.stageId) {
+          <li class="ticket-detail__move-row" [class.is-disabled]="!transition.isAvailable">
+            <button
+              type="button"
+              class="ticket-detail__move-button"
+              [disabled]="!transition.isAvailable || movingToStageId() !== null"
+              [title]="transition.isAvailable ? '' : transition.disabledReasons.join(' ')"
+              (click)="moveToStage(transition)"
+            >
+              {{ movingToStageId() === transition.stageId ? 'Moving…' : transition.stageName }}
+            </button>
+          </li>
+        }
+      </ul>
+      @if (blockedTransitions().length > 0) {
+        <ul class="ticket-detail__move-reasons">
+          @for (transition of blockedTransitions(); track transition.stageId) {
+            @for (reason of transition.disabledReasons; track reason) {
+              <li>{{ reason }}</li>
+            }
+          }
+        </ul>
+      }
+    }
+    }
+
+      @if (historyLoading()) {
+        <h3 class="ticket-detail__section-title">Stage history</h3>
+        <app-skeleton-list [rows]="3" [lines]="2" [cards]="false" label="Loading stage history" />
+      } @else if (history().length > 0) {
+        <h3 class="ticket-detail__section-title" #historyHeading>Stage history</h3>
+        <ol class="ticket-detail__history">
+          @for (row of history(); track row.id) {
+            <li [class.is-skipped]="row.wasSkipped">
+              <span class="ticket-detail__history-stage">
+                {{ row.fromStageName ? row.fromStageName + ' → ' + row.toStageName : 'Entered ' + row.toStageName }}
+              </span>
+              <span class="ticket-detail__history-when">{{ row.occurredAt | date: 'medium' }}</span>
+              @if (row.wasSkipped) {
+                <span class="ticket-detail__history-tag" title="Recorded automatically because this stage was jumped over">skipped</span>
+              }
+            </li>
+          }
+        </ol>
+      }
+    </div>
+
+    <ng-container *ngTemplateOutlet="sectionHeader; context: { $implicit: tabMeta('emails') }" />
+    <div
+      class="ticket-detail__tabpanel"
+      role="region"
+      id="ticket-panel-emails"
+      aria-labelledby="ticket-tab-emails"
+      [hidden]="activeTab() !== 'emails'"
+    >
+    @if (!canEditCandidates()) {
+      <p class="ticket-detail__move-empty">You can read emails but not send them with your role.</p>
+    } @else {
+    <h3 class="ticket-detail__section-title">
+      Send email
+      <app-hint title="Emailing candidates" guide="b4">Pick a template or choose Ad hoc, check the preview, then send. Every email is listed on the card. Email delivery may not be switched on yet: ask your admin, and send anything urgent from your own mailbox too.</app-hint>
+    </h3>
+    @if (candidateLoading()) {
+      <app-skeleton-list [rows]="1" [lines]="3" [cards]="false" label="Loading email composer" />
+    } @else if (!candidateEmail()) {
+      <p class="ticket-detail__email-blocked">
+        This candidate has no email on file. Add one from the candidate profile before sending.
+      </p>
+    } @else {
+      <div class="ticket-detail__email-compose">
+        <app-form-field label="Template">
+          <select [value]="selectedTemplateId()" (change)="onTemplateChange($event)">
+            <option value="">Ad hoc</option>
+            @for (template of emailTemplates(); track template.id) {
+              <option [value]="template.id">{{ template.name }}</option>
+            }
+          </select>
+        </app-form-field>
+
+        @if (!selectedTemplateId()) {
+          <app-form-field label="Subject">
+            <input type="text" [value]="adHocSubject()" (input)="onAdHocSubjectInput($event)" />
+          </app-form-field>
+          <app-form-field label="Body">
+            <textarea rows="5" [value]="adHocBody()" (input)="onAdHocBodyInput($event)"></textarea>
+          </app-form-field>
+        }
+
+        <div class="ticket-detail__email-preview">
+          <span class="ticket-detail__email-preview-label">Preview</span>
+          <div class="ticket-detail__email-preview-subject">{{ previewSubject() || '(no subject)' }}</div>
+          <div class="ticket-detail__email-preview-body">{{ previewBody() || '(no body)' }}</div>
+        </div>
+
+        <div class="ticket-detail__actions">
+          <app-button type="button" [disabled]="!canSendEmail()" (clicked)="sendEmail()">
+            {{ sendingEmail() ? 'Sending…' : 'Send email' }}
+          </app-button>
+        </div>
+      </div>
+    }
+    }
+
+    @if (emailsLoading()) {
+      <h3 class="ticket-detail__section-title">Sent emails</h3>
+      <app-skeleton-list [rows]="2" [lines]="2" [cards]="false" label="Loading sent emails" />
+    } @else if (emailsForDisplay().length > 0) {
+      <h3 class="ticket-detail__section-title">Sent emails</h3>
+      <ol class="ticket-detail__email-log">
+        @for (email of emailsForDisplay(); track email.id) {
+          <li>
+            <span class="ticket-detail__email-log-subject">{{ email.subject }}</span>
+            <span class="ticket-detail__email-log-when">{{ email.sentAt | date: 'medium' }}</span>
+          </li>
+        }
+      </ol>
+    }
+    </div>
+
+    @if (auth.hasPermission(Permission.ViewCandidates)) {
+      <ng-container *ngTemplateOutlet="sectionHeader; context: { $implicit: tabMeta('messages') }" />
+      <div
+        class="ticket-detail__tabpanel"
+        role="region"
+        id="ticket-panel-messages"
+        aria-labelledby="ticket-tab-messages"
+        [hidden]="activeTab() !== 'messages'"
+      >
+        @if (messagesOpened()) {
+          <app-ticket-messages
+            [ticketId]="ticket.id"
+            [candidateEmail]="candidateLoading() ? undefined : (candidateEmail() ?? null)"
+            [canStart]="canEditCandidates()"
+          />
+        }
+      </div>
+    }
+
+    <ng-container *ngTemplateOutlet="sectionHeader; context: { $implicit: tabMeta('interviews') }" />
+    <div
+      class="ticket-detail__tabpanel"
+      role="region"
+      id="ticket-panel-interviews"
+      aria-labelledby="ticket-tab-interviews"
+      [hidden]="activeTab() !== 'interviews'"
+    >
+    <div class="ticket-detail__tab-help"><app-page-help key="ticket-detail-interviews" [page]="false" /></div>
+    <h3 class="ticket-detail__section-title">
+      Interview panels
+      <app-hint title="Interview panels" guide="b5">@if (canEditCandidates()) {Schedule a time, place and interviewers@if (canBuildKit()) {, then click <strong>Build kit</strong>}. Only the job's hiring team can be picked; HireHub support sets up the team for now. No calendar invite is sent, so add the interview to calendars yourself.} @else {Interviews scheduled for this candidate. Your role can view them but not schedule or change them.}</app-hint>
+    </h3>
+
+    @if (panelsLoading()) {
+      <app-skeleton-list [rows]="1" [lines]="3" [cards]="false" label="Loading interview panels" />
+    } @else if (interviewPanels().length > 0) {
+      <ol class="ticket-detail__panel-list">
+        @for (panel of interviewPanels(); track panel.id) {
+          <li class="ticket-detail__panel-row">
+            <div class="ticket-detail__panel-row-header">
+              <span
+                class="ticket-detail__panel-status"
+                [class.is-cancelled]="panel.status === panelStatuses.Cancelled"
+              >
+                {{ panel.status }}
+              </span>
+              <span class="ticket-detail__panel-when">
+                {{ panel.scheduledStart | date: 'medium' }} &ndash; {{ panel.scheduledEnd | date: 'shortTime' }}
+              </span>
+            </div>
+            @if (panel.location) {
+              <div class="ticket-detail__panel-detail">{{ panel.location }}</div>
+            }
+            <div class="ticket-detail__panel-detail">{{ participantNamesFor(panel) }}</div>
+            <div class="ticket-detail__panel-row-actions">
+              @if (canBuildKit()) {
+                <a
+                  class="ticket-detail__panel-kit-link"
+                  [routerLink]="['/tickets', ticket.id, 'interview-panels', panel.id, 'kit']"
+                >
+                  Build kit
+                </a>
+              }
+              @if (panel.status !== panelStatuses.Cancelled && canEditCandidates()) {
+                <app-button variant="secondary" (clicked)="startEditPanel(panel)">Edit</app-button>
+                <app-button
+                  variant="danger"
+                  [disabled]="cancellingPanelId() === panel.id"
+                  (clicked)="cancelPanel(panel)"
+                >
+                  {{ cancellingPanelId() === panel.id ? 'Cancelling…' : 'Cancel' }}
+                </app-button>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="ticket-detail__panel-empty">No interview panels scheduled yet.</p>
+    }
+
+    @if (showPanelForm()) {
+      <div class="ticket-detail__panel-form">
+        <app-form-field label="Start">
+          <input type="datetime-local" [value]="panelStart()" (input)="onPanelStartInput($event)" />
+        </app-form-field>
+        <app-form-field label="End">
+          <input type="datetime-local" [value]="panelEnd()" (input)="onPanelEndInput($event)" />
+        </app-form-field>
+        <app-form-field label="Location (optional)">
+          <input type="text" [value]="panelLocation()" (input)="onPanelLocationInput($event)" />
+        </app-form-field>
+        <app-form-field label="Notes (optional)">
+          <textarea rows="3" [value]="panelNotes()" (input)="onPanelNotesInput($event)"></textarea>
+        </app-form-field>
+
+        <app-form-field label="Participants">
+          @if (eligibleParticipants().length === 0) {
+            <p class="ticket-detail__panel-empty">
+              No eligible interviewers/hiring managers found for this job (or you don't have
+              permission to list them).
+            </p>
+          } @else {
+            <ul class="ticket-detail__panel-participant-list">
+              @for (participant of eligibleParticipants(); track participant.id) {
+                <li>
+                  <label>
+                    <input
+                      type="checkbox"
+                      [checked]="isParticipantSelected(participant.id)"
+                      (change)="toggleParticipant(participant.id)"
+                    />
+                    {{ participant.name }}
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </app-form-field>
+
+        <div class="ticket-detail__actions">
+          <app-button variant="ghost" type="button" (clicked)="cancelSchedulePanelForm()">
+            Cancel
+          </app-button>
+          <app-button type="button" [disabled]="schedulingPanel()" (clicked)="submitSchedulePanel()">
+            @if (editingPanelId()) {
+              {{ schedulingPanel() ? 'Rescheduling…' : 'Reschedule panel' }}
+            } @else {
+              {{ schedulingPanel() ? 'Scheduling…' : 'Schedule panel' }}
+            }
+          </app-button>
+        </div>
+      </div>
+    } @else if (canEditCandidates()) {
+      <app-button variant="secondary" (clicked)="startSchedulePanel()">Schedule panel</app-button>
+    }
+
+    <h3 class="ticket-detail__section-title">
+      Interview slot offers
+      <app-hint title="Self-scheduling" guide="b5">@if (canEditCandidates()) {Offer the candidate 1 to 10 time options. Copy the private link and send it to them; it works once. No calendar invite is sent when they pick a time.} @else {Time options offered to this candidate. Your role can view them and copy a link but not create or cancel offers.}</app-hint>
+    </h3>
+
+    @if (slotOffersLoading()) {
+      <app-skeleton-list [rows]="1" [lines]="3" [cards]="false" label="Loading interview slot offers" />
+    } @else if (interviewSlotOffers().length > 0) {
+      <ol class="ticket-detail__offer-list">
+        @for (offer of interviewSlotOffers(); track offer.id) {
+          <li class="ticket-detail__offer-row">
+            <div class="ticket-detail__offer-row-header">
+              <span
+                class="ticket-detail__offer-status"
+                [class.is-cancelled]="offer.status === offerStatuses.Cancelled"
+              >
+                {{ offer.status }}
+              </span>
+              <span class="ticket-detail__offer-when">Expires {{ offer.expiresAt | date: 'medium' }}</span>
+            </div>
+            <div class="ticket-detail__offer-detail">
+              {{ offer.participantUserIds.length }} participant(s):
+              @for (participantId of offer.participantUserIds; track participantId; let last = $last) {
+                {{ participantName(participantId) }}{{ last ? '' : ', ' }}
+              }
+            </div>
+            <ul class="ticket-detail__offer-option-list">
+              @for (option of offer.options; track option.id) {
+                <li [class.is-selected]="option.wasSelected">
+                  {{ option.start | date: 'medium' }} &ndash; {{ option.end | date: 'shortTime' }}
+                  @if (option.wasSelected) {
+                    <span class="ticket-detail__offer-option-tag">selected</span>
+                  }
+                </li>
+              }
+            </ul>
+            @if (schedulingLinkFor(offer); as link) {
+              <div class="ticket-detail__offer-link-row">
+                <input class="ticket-detail__offer-link-input" type="text" readonly [value]="link" />
+                <app-button variant="secondary" type="button" (clicked)="copyLink(link)">Copy link</app-button>
+              </div>
+            }
+            <div class="ticket-detail__offer-row-actions">
+              @if (offer.status === offerStatuses.Open && canEditCandidates()) {
+                <app-button
+                  variant="danger"
+                  [disabled]="cancellingOfferId() === offer.id"
+                  (clicked)="cancelOffer(offer)"
+                >
+                  {{ cancellingOfferId() === offer.id ? 'Cancelling…' : 'Cancel' }}
+                </app-button>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="ticket-detail__offer-empty">No self-scheduling offers sent yet.</p>
+    }
+
+    @if (showOfferForm()) {
+      <div class="ticket-detail__offer-form">
+        <app-form-field label="Expires at">
+          <input type="datetime-local" [value]="offerExpiresAt()" (input)="onOfferExpiresAtInput($event)" />
+        </app-form-field>
+
+        <app-form-field label="Participants">
+          @if (eligibleParticipants().length === 0) {
+            <p class="ticket-detail__panel-empty">
+              No eligible interviewers/hiring managers found for this job (or you don't have
+              permission to list them).
+            </p>
+          } @else {
+            <ul class="ticket-detail__panel-participant-list">
+              @for (participant of eligibleParticipants(); track participant.id) {
+                <li>
+                  <label>
+                    <input
+                      type="checkbox"
+                      [checked]="isOfferParticipantSelected(participant.id)"
+                      (change)="toggleOfferParticipant(participant.id)"
+                    />
+                    {{ participant.name }}
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </app-form-field>
+
+        <app-form-field label="Candidate time options (1–10)">
+          @for (option of offerOptions(); track $index) {
+            <div class="ticket-detail__offer-option-row">
+              <input
+                type="datetime-local"
+                [value]="option.start"
+                (input)="onOfferOptionStartInput($index, $event)"
+              />
+              <input
+                type="datetime-local"
+                [value]="option.end"
+                (input)="onOfferOptionEndInput($index, $event)"
+              />
+              <app-button
+                variant="ghost"
+                type="button"
+                [disabled]="offerOptions().length <= 1"
+                (clicked)="removeOfferOption($index)"
+              >
+                Remove
+              </app-button>
+            </div>
+          }
+          <app-button
+            variant="ghost"
+            type="button"
+            [disabled]="offerOptions().length >= 10"
+            (clicked)="addOfferOption()"
+          >
+            Add another time
+          </app-button>
+        </app-form-field>
+
+        <div class="ticket-detail__actions">
+          <app-button variant="ghost" type="button" (clicked)="cancelOfferForm()">Cancel</app-button>
+          <app-button type="button" [disabled]="creatingOffer()" (clicked)="submitCreateOffer()">
+            {{ creatingOffer() ? 'Creating…' : 'Create offer' }}
+          </app-button>
+        </div>
+      </div>
+    } @else if (canEditCandidates()) {
+      <app-button variant="secondary" (clicked)="startCreateOffer()">Send self-scheduling offer</app-button>
+    }
+    </div>
+
+    <ng-container *ngTemplateOutlet="sectionHeader; context: { $implicit: tabMeta('offer') }" />
+    <div
+      class="ticket-detail__tabpanel"
+      role="region"
+      id="ticket-panel-offer"
+      aria-labelledby="ticket-tab-offer"
+      [hidden]="activeTab() !== 'offer'"
+    >
+    <div class="ticket-detail__tab-help"><app-page-help key="ticket-detail-offer" [page]="false" /></div>
+    <h3 class="ticket-detail__section-title">
+      Offer
+      <app-hint title="Offers" guide="b6">Create the offer and pick the letter template while it's a draft, then submit it for approval. Once approved, click <strong>Extend</strong> and send the candidate the link to sign. Move the card to Hired when they accept.</app-hint>
+    </h3>
+    @if (localChip(); as chip) {
+      <p class="ticket-detail__local-chip" [attr.title]="chip.title" data-testid="offer-local-chip">{{ chip.text }}</p>
+    }
+
+    @if (offersLoading()) {
+      <app-skeleton-list [rows]="1" [lines]="4" [cards]="false" label="Loading offer" />
+    } @else {
+    @if (primaryJobOffer(); as offer) {
+      @switch (offer.status) {
+        @case (jobOfferStatuses.Draft) {
+          <div class="ticket-detail__job-offer-form">
+            <app-form-field label="Compensation amount">
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                [value]="jobOfferCompensationAmount() ?? ''"
+                (input)="onJobOfferCompensationAmountInput($event)"
+                [disabled]="!auth.hasPermission(Permission.ExtendOffer)"
+              />
+            </app-form-field>
+            <app-form-field label="Compensation currency">
+              <input
+                type="text"
+                [value]="jobOfferCompensationCurrency()"
+                (input)="onJobOfferCompensationCurrencyInput($event)"
+                [disabled]="!auth.hasPermission(Permission.ExtendOffer)"
+              />
+            </app-form-field>
+            <app-form-field label="Start date">
+              <input
+                type="date"
+                [value]="jobOfferStartDate()"
+                (input)="onJobOfferStartDateInput($event)"
+                [disabled]="!auth.hasPermission(Permission.ExtendOffer)"
+              />
+            </app-form-field>
+            <app-form-field label="Offer letter template">
+              <select
+                [value]="jobOfferTemplateId()"
+                (change)="onJobOfferTemplateChange($event)"
+                [disabled]="!auth.hasPermission(Permission.ExtendOffer)"
+              >
+                <option value="">No template selected</option>
+                @for (option of offerLetterTemplateOptions(); track option.id) {
+                  <option [value]="option.id">{{ option.name }}</option>
+                }
+              </select>
+            </app-form-field>
+
+            @if (auth.hasPermission(Permission.ExtendOffer)) {
+              <div class="ticket-detail__actions">
+                <app-button
+                  variant="secondary"
+                  type="button"
+                  [disabled]="savingJobOffer()"
+                  (clicked)="saveJobOfferChanges()"
+                >
+                  {{ savingJobOffer() ? 'Saving…' : 'Save changes' }}
+                </app-button>
+                <app-button
+                  type="button"
+                  [disabled]="savingJobOffer() || submittingJobOfferId() === offer.id"
+                  (clicked)="submitJobOfferForApproval(offer)"
+                >
+                  {{ submittingJobOfferId() === offer.id ? 'Submitting…' : 'Submit for approval' }}
+                </app-button>
+              </div>
+            }
+          </div>
+        }
+        @case (jobOfferStatuses.PendingApproval) {
+          <div class="ticket-detail__job-offer-card">
+            <div class="ticket-detail__job-offer-row-header">
+              <span class="ticket-detail__job-offer-status">{{ offer.status }}</span>
+            </div>
+            <dl class="ticket-detail__job-offer-detail-list">
+              <dt>Compensation</dt>
+              <dd>{{ compensationDisplay(offer) }}</dd>
+              <dt>Start date</dt>
+              <dd>{{ offer.startDate | date: 'mediumDate' }}</dd>
+              <dt>Submitted</dt>
+              <dd>{{ offer.submittedForApprovalAt | date: 'medium' }}</dd>
+            </dl>
+
+            @if (auth.hasPermission(Permission.ApproveOffer)) {
+              <div class="ticket-detail__job-offer-row-actions">
+                <app-button
+                  type="button"
+                  [disabled]="approvingJobOfferId() === offer.id"
+                  (clicked)="approveJobOffer(offer)"
+                >
+                  {{ approvingJobOfferId() === offer.id ? 'Approving…' : 'Approve' }}
+                </app-button>
+                @if (rejectingJobOfferId() === offer.id) {
+                  <div class="ticket-detail__job-offer-reason-prompt">
+                    <textarea
+                      rows="2"
+                      placeholder="Rejection reason"
+                      [value]="rejectReasonInput()"
+                      (input)="onRejectReasonInput($event)"
+                    ></textarea>
+                    <div class="ticket-detail__actions">
+                      <app-button variant="ghost" type="button" (clicked)="cancelRejectJobOffer()">
+                        Cancel
+                      </app-button>
+                      <app-button
+                        variant="danger"
+                        type="button"
+                        [disabled]="rejectingJobOfferInFlight()"
+                        (clicked)="confirmRejectJobOffer(offer)"
+                      >
+                        {{ rejectingJobOfferInFlight() ? 'Rejecting…' : 'Confirm reject' }}
+                      </app-button>
+                    </div>
+                  </div>
+                } @else {
+                  <app-button variant="danger" type="button" (clicked)="startRejectJobOffer(offer)">
+                    Reject
+                  </app-button>
+                }
+              </div>
+            }
+          </div>
+        }
+        @case (jobOfferStatuses.Approved) {
+          <div class="ticket-detail__job-offer-card">
+            <div class="ticket-detail__job-offer-row-header">
+              <span class="ticket-detail__job-offer-status">{{ offer.status }}</span>
+            </div>
+            <dl class="ticket-detail__job-offer-detail-list">
+              <dt>Compensation</dt>
+              <dd>{{ compensationDisplay(offer) }}</dd>
+              <dt>Start date</dt>
+              <dd>{{ offer.startDate | date: 'mediumDate' }}</dd>
+              <dt>Approved</dt>
+              <dd>{{ offer.approvedAt | date: 'medium' }}</dd>
+            </dl>
+
+            @if (auth.hasPermission(Permission.ExtendOffer)) {
+              <div class="ticket-detail__job-offer-row-actions">
+                <app-button
+                  type="button"
+                  [disabled]="!canExtendJobOffer(offer)"
+                  (clicked)="extendJobOffer(offer)"
+                >
+                  {{ extendingJobOfferId() === offer.id ? 'Extending…' : 'Extend' }}
+                </app-button>
+                @if (!offer.offerLetterTemplateId) {
+                  <p class="ticket-detail__job-offer-note">
+                    This offer has no letter template set. Templates can only be set while an
+                    offer is still Draft, so this offer can't be extended — create a new offer
+                    with a template instead.
+                  </p>
+                }
+              </div>
+            }
+          </div>
+        }
+        @case (jobOfferStatuses.Extended) {
+          <div class="ticket-detail__job-offer-card">
+            <div class="ticket-detail__job-offer-row-header">
+              <span class="ticket-detail__job-offer-status">{{ offer.status }}</span>
+            </div>
+            <dl class="ticket-detail__job-offer-detail-list">
+              <dt>Compensation</dt>
+              <dd>{{ compensationDisplay(offer) }}</dd>
+              <dt>Start date</dt>
+              <dd>{{ offer.startDate | date: 'mediumDate' }}</dd>
+              <dt>Extended</dt>
+              <dd>{{ offer.extendedAt | date: 'medium' }}</dd>
+            </dl>
+
+            @if (offerLinkFor(offer); as link) {
+              <div class="ticket-detail__job-offer-link-row">
+                <input class="ticket-detail__job-offer-link-input" type="text" readonly [value]="link" />
+                <app-button variant="secondary" type="button" (clicked)="copyLink(link)">Copy link</app-button>
+              </div>
+            }
+
+            @if (auth.hasPermission(Permission.ExtendOffer)) {
+              <div class="ticket-detail__job-offer-row-actions">
+                @if (rescindingJobOfferId() === offer.id) {
+                  <div class="ticket-detail__job-offer-reason-prompt">
+                    <textarea
+                      rows="2"
+                      placeholder="Rescind reason"
+                      [value]="rescindReasonInput()"
+                      (input)="onRescindReasonInput($event)"
+                    ></textarea>
+                    <div class="ticket-detail__actions">
+                      <app-button variant="ghost" type="button" (clicked)="cancelRescindJobOffer()">
+                        Cancel
+                      </app-button>
+                      <app-button
+                        variant="danger"
+                        type="button"
+                        [disabled]="rescindingJobOfferInFlight()"
+                        (clicked)="confirmRescindJobOffer(offer)"
+                      >
+                        {{ rescindingJobOfferInFlight() ? 'Rescinding…' : 'Confirm rescind' }}
+                      </app-button>
+                    </div>
+                  </div>
+                } @else {
+                  <app-button variant="danger" type="button" (clicked)="startRescindJobOffer(offer)">
+                    Rescind
+                  </app-button>
+                }
+              </div>
+            }
+          </div>
+        }
+        @default {
+          <div class="ticket-detail__job-offer-card">
+            <div class="ticket-detail__job-offer-row-header">
+              <span class="ticket-detail__job-offer-status">{{ offer.status }}</span>
+            </div>
+            <dl class="ticket-detail__job-offer-detail-list">
+              <dt>Compensation</dt>
+              <dd>{{ compensationDisplay(offer) }}</dd>
+              <dt>Start date</dt>
+              <dd>{{ offer.startDate | date: 'mediumDate' }}</dd>
+              @if (offer.status === jobOfferStatuses.Rejected) {
+                <dt>Rejected</dt>
+                <dd>{{ offer.rejectedAt | date: 'medium' }}</dd>
+                <dt>Reason</dt>
+                <dd>{{ offer.rejectionReason }}</dd>
+              }
+              @if (offer.status === jobOfferStatuses.Rescinded) {
+                <dt>Rescinded</dt>
+                <dd>{{ offer.rescindedAt | date: 'medium' }}</dd>
+                <dt>Reason</dt>
+                <dd>{{ offer.rescindedReason }}</dd>
+              }
+              @if (offer.status === jobOfferStatuses.Accepted) {
+                <dt>Signed by</dt>
+                <dd>{{ offer.signedByName }}</dd>
+                <dt>Signed</dt>
+                <dd>{{ offer.signedAt | date: 'medium' }}</dd>
+              }
+              @if (offer.status === jobOfferStatuses.Declined) {
+                <dt>Declined</dt>
+                <dd>{{ offer.declinedAt | date: 'medium' }}</dd>
+                @if (offer.offerDeclineReasonId) {
+                  <dt>Decline reason id</dt>
+                  <dd>{{ offer.offerDeclineReasonId }}</dd>
+                }
+              }
+            </dl>
+          </div>
+        }
+      }
+    } @else if (auth.hasPermission(Permission.ExtendOffer)) {
+      @if (showJobOfferForm()) {
+        <div class="ticket-detail__job-offer-form">
+          <app-form-field label="Compensation amount">
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              [value]="jobOfferCompensationAmount() ?? ''"
+              (input)="onJobOfferCompensationAmountInput($event)"
+            />
+          </app-form-field>
+          <app-form-field label="Compensation currency">
+            <input
+              type="text"
+              [value]="jobOfferCompensationCurrency()"
+              (input)="onJobOfferCompensationCurrencyInput($event)"
+            />
+          </app-form-field>
+          <app-form-field label="Start date">
+            <input type="date" [value]="jobOfferStartDate()" (input)="onJobOfferStartDateInput($event)" />
+          </app-form-field>
+          <app-form-field label="Offer letter template">
+            <select [value]="jobOfferTemplateId()" (change)="onJobOfferTemplateChange($event)">
+              <option value="">No template selected</option>
+              @for (option of offerLetterTemplateOptions(); track option.id) {
+                <option [value]="option.id">{{ option.name }}</option>
+              }
+            </select>
+          </app-form-field>
+
+          <div class="ticket-detail__actions">
+            <app-button variant="ghost" type="button" (clicked)="cancelJobOfferForm()">Cancel</app-button>
+            <app-button type="button" [disabled]="savingJobOffer()" (clicked)="submitCreateJobOffer()">
+              {{ savingJobOffer() ? 'Creating…' : 'Create offer' }}
+            </app-button>
+          </div>
+        </div>
+      } @else {
+        <app-button variant="secondary" (clicked)="startCreateJobOffer()">Create offer</app-button>
+      }
+    } @else {
+      <p class="ticket-detail__job-offer-empty">No offer yet.</p>
+    }
+    }
+
+    @if (historicalJobOffers().length > 0) {
+      <h4 class="ticket-detail__job-offer-history-title">Offer history</h4>
+      <ul class="ticket-detail__job-offer-history-list">
+        @for (offer of historicalJobOffers(); track offer.id) {
+          <li>
+            <span class="ticket-detail__job-offer-status">{{ offer.status }}</span>
+            <span class="ticket-detail__job-offer-history-when">
+              {{
+                (offer.declinedAt || offer.rescindedAt || offer.rejectedAt || offer.signedAt || offer.extendedAt || offer.approvedAt || offer.submittedForApprovalAt)
+                  | date: 'medium'
+              }}
+            </span>
+          </li>
+        }
+      </ul>
+    }
+    </div>
+  </div>
+</div>
+
+@if (pendingSubmittalStageId()) {
+  <app-submit-to-client-dialog
+    [ticketId]="ticket.id"
+    [candidateName]="ticket.candidateName"
+    (confirmed)="confirmPendingSubmittal($event)"
+    (closed)="cancelPendingSubmittal()"
+  ></app-submit-to-client-dialog>
+}
+
+@if (pendingStageMove(); as pending) {
+  <app-outcome-reason-prompt
+    [stageKind]="pending.stageKind"
+    [candidateName]="ticket.candidateName"
+    (confirmed)="confirmPendingStageMove($event)"
+    (cancelled)="cancelPendingStageMove()"
+  ></app-outcome-reason-prompt>
+}

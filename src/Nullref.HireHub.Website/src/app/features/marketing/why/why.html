@@ -1,0 +1,113 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Why HireHub</span>
+    <h1 class="mk-display">Hiring software that treats everyone like a <span class="mk-hl">person</span>.</h1>
+    <p class="mk-lead">
+      Your team, your hiring managers and your candidates. HireHub was designed around the most
+      common complaints about applicant tracking systems, and built to fix them.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container feats">
+    @for (p of featured; track p.title; let i = $index) {
+      <article class="mk-split feat" [class.mk-split--reverse]="i % 2 === 1">
+        <div>
+          <span class="mk-eyebrow">{{ (i + 1).toString().padStart(2, '0') }} · Principle</span>
+          <h2 class="mk-h2 feat__title">{{ p.title }}</h2>
+          <p class="mk-lead feat__body">{{ p.body }}</p>
+          <p class="proof">
+            <app-mk-icon name="check" [size]="15" [stroke]="2.2" />
+            {{ p.proof }}
+          </p>
+        </div>
+
+        <div class="pane mk-dotgrid" aria-hidden="true">
+          @switch (i) {
+            @case (0) {
+              <div class="mk-mock vis">
+                <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Board</strong></div>
+                <div class="vis__cols">
+                  <div><span class="mk-stage">Applied <b>3</b></span><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
+                  <div><span class="mk-stage">Interview <b>2</b></span><i class="bar"></i><i class="bar bar--now"></i></div>
+                  <div><span class="mk-stage mk-stage--go">Offer <b>1</b></span><i class="bar bar--go"></i></div>
+                </div>
+              </div>
+            }
+            @case (1) {
+              <div class="mk-mock vis">
+                <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Your application</strong></div>
+                <ul class="vis__list">
+                  <li><span>Stage</span><b>Phone screen</b></li>
+                  <li><span>Next step</span><b>Pick an interview time</b></li>
+                  <li><span>Contact</span><b>The recruiting team</b></li>
+                </ul>
+              </div>
+            }
+            @case (2) {
+              <div class="stats">
+                <div><b class="stats__num">&lt;5<small>min</small></b><span class="mk-eyebrow">To apply</span></div>
+                <div><b class="stats__num stats__num--go">3.5<small>&times;</small></b><span class="mk-eyebrow mk-eyebrow--mint">As often completed</span></div>
+              </div>
+            }
+          }
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="mk-section mk-section--tint">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">And the rest of the list</span>
+      <h2 class="mk-h2">Five more reasons it works.</h2>
+    </div>
+    <div class="cards">
+      @for (p of rest; track p.title; let i = $index) {
+        <article class="card">
+          <div class="card__top">
+            <span class="card__num">{{ (i + 4).toString().padStart(2, '0') }}</span>
+            <span class="mk-icon-tile card__icon"><app-mk-icon [name]="p.icon" [size]="20" /></span>
+          </div>
+          <h3 class="mk-h3">{{ p.title }}</h3>
+          <p class="mk-body">{{ p.body }}</p>
+          <p class="proof">
+            <app-mk-icon name="check" [size]="15" [stroke]="2.2" />
+            {{ p.proof }}
+          </p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container">
+    <div class="mk-section-head mk-section-head--center">
+      <span class="mk-eyebrow">The difference</span>
+      <h2 class="mk-h2">HireHub compared with a typical ATS.</h2>
+    </div>
+
+    <div class="compare" role="table" aria-label="HireHub compared with a typical applicant tracking system">
+      <div class="compare__row compare__row--head" role="row">
+        <span role="columnheader"><span class="mk-visually-hidden">Topic</span></span>
+        <span role="columnheader">Typical ATS</span>
+        <span role="columnheader" class="compare__us">HireHub</span>
+      </div>
+      @for (row of comparison; track row.topic; let i = $index) {
+        <div class="compare__row" role="row">
+          <span role="rowheader" class="compare__topic"><i>{{ (i + 1).toString().padStart(2, '0') }}</i>{{ row.topic }}</span>
+          <span role="cell" class="compare__typical">{{ row.typical }}</span>
+          <span role="cell" class="compare__us">
+            <app-mk-icon name="check" [size]="16" [stroke]="2.2" />
+            {{ row.hirehub }}
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<app-cta-band heading="See the difference for yourself." />

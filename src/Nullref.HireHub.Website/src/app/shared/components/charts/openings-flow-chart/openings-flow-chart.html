@@ -1,0 +1,145 @@
+<div class="ofc" data-testid="openings-flow-chart">
+  <p class="ofc__summary" data-testid="ofc-summary">{{ summary() }}</p>
+
+  @if (layout().isEmpty) {
+    <p class="ofc__empty" data-testid="ofc-empty">{{ emptyText() }}</p>
+  } @else {
+    <ul class="ofc__legend" aria-label="Chart key" data-testid="ofc-legend">
+      <li class="ofc__legend-item">
+        <svg class="ofc__key" viewBox="0 0 34 12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="ofc__line ofc__line--opened" /><circle cx="17" cy="6" r="3.5" class="ofc__mark ofc__mark--opened" /></svg>
+        <span>Opened (left axis)</span>
+      </li>
+      <li class="ofc__legend-item">
+        <svg class="ofc__key" viewBox="0 0 34 12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="ofc__line ofc__line--filled" /><rect x="13.5" y="2.5" width="7" height="7" class="ofc__mark ofc__mark--filled" /></svg>
+        <span>Filled (left axis)</span>
+      </li>
+      <li class="ofc__legend-item">
+        <svg class="ofc__key" viewBox="0 0 34 12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="ofc__line ofc__line--backlog" /><polygon points="17,1 22,6 17,11 12,6" class="ofc__mark ofc__mark--backlog" /></svg>
+        <span>Open backlog (right axis)</span>
+      </li>
+      @if (ageLayout().hasData) {
+        <li class="ofc__legend-item">
+          <svg class="ofc__key" viewBox="0 0 34 12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" class="ofc__line ofc__line--age" /><polygon points="17,1 22,10 12,10" class="ofc__mark ofc__mark--age" /></svg>
+          <span>Mean age of open openings, days (lower panel)</span>
+        </li>
+      }
+      <li class="ofc__legend-item">
+        <svg class="ofc__key" viewBox="0 0 34 12" aria-hidden="true"><rect x="0" y="0" width="34" height="12" rx="2" class="ofc__swatch-bg" /><rect x="0" y="0" width="34" height="12" rx="2" [attr.fill]="'url(#' + uid + '-growing)'" /></svg>
+        <span>More opened than filled (backlog growing)</span>
+      </li>
+      <li class="ofc__legend-item">
+        <svg class="ofc__key" viewBox="0 0 34 12" aria-hidden="true"><rect x="0" y="0" width="34" height="12" rx="2" class="ofc__swatch-bg" /><rect x="0" y="0" width="34" height="12" rx="2" [attr.fill]="'url(#' + uid + '-shrinking)'" /></svg>
+        <span>More filled than opened (catching up)</span>
+      </li>
+    </ul>
+
+    <div class="ofc__scroll">
+      <svg
+        class="ofc__svg"
+        [attr.viewBox]="'0 0 ' + width + ' ' + height"
+        role="group"
+        [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'"
+        data-testid="ofc-svg"
+      >
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} The plot is one stop for the keyboard: use the left and right arrow keys to read each week. The data table lists the same numbers.</desc>
+
+        <defs>
+          <pattern [attr.id]="uid + '-growing'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" class="ofc__hatch ofc__hatch--growing" stroke-width="2" />
+          </pattern>
+          <pattern [attr.id]="uid + '-shrinking'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <line x1="0" y1="0" x2="0" y2="6" class="ofc__hatch ofc__hatch--shrinking" stroke-width="1.2" />
+          </pattern>
+        </defs>
+
+        @for (t of layout().leftTicks; track t.value) {
+          <line class="ofc__grid" [attr.x1]="layout().plotLeft" [attr.x2]="layout().plotRight" [attr.y1]="t.y" [attr.y2]="t.y" aria-hidden="true" />
+          <text class="ofc__tick" [attr.x]="layout().plotLeft - 6" [attr.y]="t.y + 3" text-anchor="end" aria-hidden="true">{{ t.value }}</text>
+        }
+        @for (t of layout().rightTicks; track t.value) {
+          <text class="ofc__tick ofc__tick--right" [attr.x]="layout().plotRight + 6" [attr.y]="t.y + 3" aria-hidden="true">{{ t.value }}</text>
+        }
+        <text class="ofc__axis-title" [attr.x]="layout().plotLeft" [attr.y]="layout().plotTop - 5" aria-hidden="true">Openings per week</text>
+        <text class="ofc__axis-title" [attr.x]="layout().plotRight" [attr.y]="layout().plotTop - 5" text-anchor="end" aria-hidden="true">Open backlog</text>
+
+        @for (t of layout().xTicks; track t.index) {
+          <text class="ofc__tick" [attr.x]="t.x" [attr.y]="layout().plotBottom + 16" text-anchor="middle" aria-hidden="true">{{ t.text }}</text>
+        }
+        <text class="ofc__axis-title" [attr.x]="(layout().plotLeft + layout().plotRight) / 2" [attr.y]="layout().plotBottom + 32" text-anchor="middle" aria-hidden="true">Week starting (Monday)</text>
+        <line class="ofc__axis" [attr.x1]="layout().plotLeft" [attr.x2]="layout().plotRight" [attr.y1]="layout().plotBottom" [attr.y2]="layout().plotBottom" aria-hidden="true" />
+
+        @for (gap of layout().gaps; track gap.kind) {
+          <path [attr.d]="gap.path" [attr.fill]="'url(#' + uid + '-' + gap.kind + ')'" [attr.data-gap]="gap.kind" aria-hidden="true" />
+        }
+
+        <path class="ofc__line ofc__line--backlog" [attr.d]="layout().backlogPath" fill="none" aria-hidden="true" />
+        <path class="ofc__line ofc__line--filled" [attr.d]="layout().filledPath" fill="none" aria-hidden="true" />
+        <path class="ofc__line ofc__line--opened" [attr.d]="layout().openedPath" fill="none" aria-hidden="true" />
+
+        @for (p of layout().points; track p.index) {
+          @if (markerShown(p.index)) {
+            <polygon class="ofc__mark ofc__mark--backlog" [attr.points]="diamond(p.x, p.yBacklog)" aria-hidden="true" />
+            <rect class="ofc__mark ofc__mark--filled" [attr.x]="p.x - 4" [attr.y]="p.yFilled - 4" width="8" height="8" [class.ofc__mark--partial]="p.partial" aria-hidden="true" />
+            <circle class="ofc__mark ofc__mark--opened" [attr.cx]="p.x" [attr.cy]="p.yOpened" r="4" [class.ofc__mark--partial]="p.partial" aria-hidden="true" />
+          }
+        }
+
+        @for (label of layout().labels; track label.key) {
+          <line class="ofc__leader" [attr.x1]="layout().plotRight" [attr.y1]="label.lineY" [attr.x2]="layout().plotRight + 40" [attr.y2]="label.y" aria-hidden="true" />
+          <text class="ofc__label" [class]="'ofc__label--' + label.key" [attr.x]="layout().plotRight + 44" [attr.y]="label.y + 4" [attr.data-testid]="'ofc-label-' + label.key" aria-hidden="true">{{ label.text }}</text>
+        }
+
+        @if (active(); as a) {
+          <line class="ofc__cursor" [attr.x1]="a.x" [attr.x2]="a.x" [attr.y1]="layout().plotTop" [attr.y2]="layout().plotBottom" aria-hidden="true" />
+        }
+
+        <rect
+          class="ofc__hit"
+          [attr.x]="layout().plotLeft"
+          [attr.y]="layout().plotTop"
+          [attr.width]="layout().plotRight - layout().plotLeft"
+          [attr.height]="layout().plotBottom - layout().plotTop"
+          tabindex="0"
+          role="img"
+          [attr.aria-label]="chartTitle() + '. ' + readout()"
+          data-testid="ofc-hit"
+          (keydown)="onKey($event)"
+          (pointermove)="onPointer($event)"
+        />
+      </svg>
+    </div>
+
+    @if (ageLayout(); as age) {
+      @if (age.hasData) {
+        <div class="ofc__scroll">
+          <svg class="ofc__svg ofc__svg--age" [attr.viewBox]="'0 0 ' + width + ' ' + ageHeight" role="img" [attr.aria-label]="'Mean age in days of the openings still open, by week. The data table lists the same numbers.'" data-testid="ofc-age-svg">
+            @for (t of age.ticks; track t.value) {
+              <line class="ofc__grid" [attr.x1]="age.plotLeft" [attr.x2]="age.plotRight" [attr.y1]="t.y" [attr.y2]="t.y" aria-hidden="true" />
+              <text class="ofc__tick" [attr.x]="age.plotLeft - 6" [attr.y]="t.y + 3" text-anchor="end" aria-hidden="true">{{ t.value }}</text>
+            }
+            <text class="ofc__axis-title" [attr.x]="age.plotLeft" [attr.y]="age.plotTop - 5" aria-hidden="true">Mean age of open openings (days)</text>
+            @for (t of age.xTicks; track t.index) {
+              <text class="ofc__tick" [attr.x]="t.x" [attr.y]="age.plotBottom + 16" text-anchor="middle" aria-hidden="true">{{ t.text }}</text>
+            }
+            <line class="ofc__axis" [attr.x1]="age.plotLeft" [attr.x2]="age.plotRight" [attr.y1]="age.plotBottom" [attr.y2]="age.plotBottom" aria-hidden="true" />
+            <path class="ofc__line ofc__line--age" [attr.d]="age.path" fill="none" data-testid="ofc-age-path" aria-hidden="true" />
+            @for (p of age.points; track p.index) {
+              @if (p.y !== null && markerShown(p.index)) {
+                <polygon class="ofc__mark ofc__mark--age" [attr.points]="triangle(p.x, p.y)" aria-hidden="true" />
+              }
+            }
+            @if (age.label; as l) {
+              <text class="ofc__label ofc__label--age" [attr.x]="age.plotRight + 8" [attr.y]="l.y + 4" data-testid="ofc-label-age" aria-hidden="true">{{ l.text }}</text>
+            }
+            @if (active(); as a) {
+              <line class="ofc__cursor" [attr.x1]="a.x" [attr.x2]="a.x" [attr.y1]="age.plotTop" [attr.y2]="age.plotBottom" aria-hidden="true" />
+            }
+          </svg>
+        </div>
+      }
+    }
+
+    <p class="ofc__readout" aria-live="polite" data-testid="ofc-readout">{{ readout() }}</p>
+  }
+</div>

@@ -1,0 +1,145 @@
+<div class="offer-page">
+  @if (loading()) {
+    <div class="offer-skeleton" role="status" aria-busy="true" aria-label="Loading offer details">
+      <div class="offer-skeleton__header">
+        <app-skeleton width="12rem" height="1.5rem" />
+        <app-skeleton width="65%" height="2rem" />
+      </div>
+      <div class="offer-skeleton__document">
+        @for (w of ['40%', '100%', '95%', '100%', '85%', '100%', '90%', '60%']; track $index) {
+          <app-skeleton [width]="w" />
+        }
+      </div>
+    </div>
+  } @else if (invalid()) {
+    <app-card class="offer-status-card">
+      <div class="offer-status-card__icon">&#9888;</div>
+      <h1 class="offer-status-card__title">Offer Link Not Found</h1>
+      <p class="offer-status-card__message">
+        This offer link is invalid, expired, or has already been completed.
+      </p>
+      <a class="offer-btn" [routerLink]="['/careers', tenantSlug]">View Careers Page</a>
+    </app-card>
+  } @else if (offer(); as o) {
+    <header class="offer-header">
+      <span class="offer-header__tag">Official Offer of Employment</span>
+      <h1 class="offer-header__title">{{ o.renderedSubject }}</h1>
+    </header>
+
+    @if (actionStep() === 'accepted') {
+      <div class="offer-banner offer-banner--success">
+        <div class="offer-banner__icon">&#10003;</div>
+        <div>
+          <h2 class="offer-banner__title">Offer Accepted!</h2>
+          <p class="offer-banner__desc">
+            You have accepted this employment offer. We look forward to welcoming you to the team!
+          </p>
+        </div>
+      </div>
+    } @else if (actionStep() === 'declined') {
+      <div class="offer-banner offer-banner--neutral">
+        <div class="offer-banner__icon">&#8505;</div>
+        <div>
+          <h2 class="offer-banner__title">Offer Declined</h2>
+          <p class="offer-banner__desc">
+            You have declined this offer. Thank you for taking the time to consider our opportunity.
+          </p>
+        </div>
+      </div>
+    }
+
+    <!-- Letter Document -->
+    <div class="offer-document">
+      <div class="offer-document__body">
+        {{ o.renderedBody }}
+      </div>
+    </div>
+
+    <!-- Sign Modal -->
+    @if (actionStep() === 'sign') {
+      <div class="offer-modal-overlay">
+        <app-card class="offer-modal">
+          <h2 class="offer-modal__title">Sign and Accept Offer</h2>
+          <p class="offer-modal__intro">
+            Please enter your full legal name below as your electronic signature. By signing, you confirm your acceptance of the terms outlined in this offer letter.
+          </p>
+
+          <app-form-field label="Your Full Legal Name" [error]="error()">
+            <input
+              type="text"
+              class="offer-input"
+              name="signedByName"
+              placeholder="e.g. Jane Doe"
+              [ngModel]="signedByName()"
+              (ngModelChange)="signedByName.set($event)"
+            />
+          </app-form-field>
+
+          <div class="offer-modal__actions">
+            <app-button variant="ghost" (clicked)="cancelDialog()">Cancel</app-button>
+            <app-button
+              variant="primary"
+              [disabled]="!signedByName().trim() || submitting()"
+              (clicked)="confirmAccept()"
+            >
+              {{ submitting() ? 'Submitting…' : 'Accept & Sign Offer' }}
+            </app-button>
+          </div>
+        </app-card>
+      </div>
+    }
+
+    <!-- Decline Modal -->
+    @if (actionStep() === 'decline') {
+      <div class="offer-modal-overlay">
+        <app-card class="offer-modal">
+          <h2 class="offer-modal__title">Decline Offer</h2>
+          <p class="offer-modal__intro">
+            Are you sure you wish to decline this offer of employment? This decision is final.
+          </p>
+
+          @if (declineReasons().length > 0) {
+            <app-form-field label="Reason for declining (optional)">
+              <select
+                class="offer-input"
+                name="declineReason"
+                [ngModel]="selectedDeclineReasonId()"
+                (ngModelChange)="selectedDeclineReasonId.set($event)"
+              >
+                <option value="">Prefer not to say</option>
+                @for (reason of declineReasons(); track reason.id) {
+                  <option [value]="reason.id">{{ reason.name }}</option>
+                }
+              </select>
+            </app-form-field>
+          }
+
+          @if (error(); as err) {
+            <p class="offer-error">{{ err }}</p>
+          }
+
+          <div class="offer-modal__actions">
+            <app-button variant="ghost" (clicked)="cancelDialog()">Back</app-button>
+            <app-button
+              variant="danger"
+              [disabled]="submitting()"
+              (clicked)="confirmDecline()"
+            >
+              {{ submitting() ? 'Declining…' : 'Yes, Decline Offer' }}
+            </app-button>
+          </div>
+        </app-card>
+      </div>
+    }
+
+    <!-- Bottom Actions -->
+    @if (isExtended && actionStep() === 'review') {
+      <footer class="offer-actions-bar">
+        <div class="offer-actions-bar__inner">
+          <app-button variant="ghost" (clicked)="openDeclineDialog()">Decline Offer</app-button>
+          <app-button variant="primary" (clicked)="openSignDialog()">Review & Sign Offer</app-button>
+        </div>
+      </footer>
+    }
+  }
+</div>

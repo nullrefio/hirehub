@@ -1,0 +1,43 @@
+@if (step(); as s) {
+  <div class="tour">
+    <!-- Swallows clicks on the dimmed area: they neither reach the page nor end the tour. -->
+    <div class="tour__blocker" [class.tour__blocker--dim]="!spot()"></div>
+    @if (spot(); as r) {
+      <div
+        class="tour__spot"
+        [style.top.px]="r.top"
+        [style.left.px]="r.left"
+        [style.width.px]="r.width"
+        [style.height.px]="r.height"
+      ></div>
+    }
+    <div
+      #card
+      class="tour__card tour-card"
+      [class.tour__card--center]="!cardPos()"
+      [style.top.px]="cardPos()?.top"
+      [style.left.px]="cardPos()?.left"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tour-card-title"
+      aria-describedby="tour-card-body"
+      tabindex="-1"
+    >
+      <button type="button" class="tour__close" aria-label="Close tour" (click)="tours.end()">
+        <app-icon name="x" [size]="16" />
+      </button>
+      <p class="tour__count">Step {{ tours.activeStepIndex() + 1 }} of {{ total() }}</p>
+      <h2 class="tour__title" id="tour-card-title">{{ s.title }}</h2>
+      <p class="tour__body" id="tour-card-body" [innerHTML]="s.body"></p>
+      <div class="tour__actions">
+        <button type="button" class="tour__skip" (click)="tours.end()">Skip tour</button>
+        @if (!isFirst()) {
+          <button type="button" class="tour__btn" (click)="tours.back()">Back</button>
+        }
+        <button type="button" class="tour__btn tour__btn--primary" (click)="tours.next()">
+          {{ isLast() ? 'Done' : 'Next' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

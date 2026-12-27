@@ -1,0 +1,127 @@
+<app-card class="flow-card" data-testid="spread-report">
+  <div class="spread-heading">
+    <div>
+      <h3 class="flow-title">
+        Where does the agency make its money, and which deals are thin?
+        <app-hint title="Why this matters" guide="ins-spread">
+          <strong>Question:</strong> where is the weekly spread coming from, and which deals earn too little? <strong>Action:</strong> renegotiate a thin rate at the next extension, or steer new work to the clients that pay well. Spread is the bill rate minus the pay rate, times the guaranteed hours a week, and follows rate changes made at an extension. A group under 5 assignments shows the count only.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">
+        The weekly spread of the assignments that ran in the last {{ preset() }} days, by {{ groupLabel().toLowerCase() }}. Bars split each group's weekly spread into Thin, Healthy and Strong deals by margin as a share of the bill.
+      </p>
+      <div class="flow-export">
+        <app-export-csv-button path="/analytics/export" fileBase="spread" subject="the spread table" [params]="exportParams()" [disabled]="!report()" />
+      </div>
+    </div>
+    <div class="spread-controls">
+      <div class="spread-toggle" role="group" aria-label="Group by" data-testid="spread-groups">
+        @for (g of groups; track g.id) {
+          <button type="button" class="flow-chip" [class.flow-chip--on]="groupBy() === g.id" [attr.aria-pressed]="groupBy() === g.id" (click)="setGroupBy(g.id)" [attr.data-testid]="'spread-group-' + g.id">{{ g.label }}</button>
+        }
+      </div>
+      <div class="spread-toggle" role="group" aria-label="Date range" data-testid="spread-presets">
+        @for (days of presets; track days) {
+          <button type="button" class="flow-chip" [class.flow-chip--on]="preset() === days" [attr.aria-pressed]="preset() === days" (click)="setPreset(days)" [attr.data-testid]="'spread-preset-' + days">Last {{ days }} days</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="spread-error">{{ message }}</p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading spread">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="spread-summary" data-testid="spread-summary">{{ summary() }}</p>
+    @if (r.rows.length === 0) {
+      <p class="empty-state" data-testid="spread-empty">Nothing to show. Try the longer range.</p>
+    } @else {
+      <div class="flow-frame" [class.flow-frame--stale]="loading()">
+        @if (chart(); as c) {
+          @if (c.categories.length > 0) {
+            <app-stacked-bar-chart [model]="c" chartTitle="Weekly spread by band" [summary]="'Weekly spread in dollars per ' + groupLabel().toLowerCase() + ', split by deal band.'" noun="dollars of weekly spread" />
+          }
+        }
+        <ul class="spread-legend" aria-label="Deal bands" data-testid="spread-legend">
+          @for (b of bandStyle; track b.key; let i = $index) {
+            <li>{{ bandLabel(r, i) }}</li>
+          }
+        </ul>
+        <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Spread data table">
+          <table class="report-table flow-table" data-testid="spread-table">
+            <caption class="visually-hidden">Weekly spread by {{ groupLabel().toLowerCase() }}, with the deals in each band</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ groupLabel() }}</th>
+                <th scope="col" class="text-right">Assignments</th>
+                <th scope="col" class="text-right">Spread per week</th>
+                <th scope="col" class="text-right">Spread in range</th>
+                <th scope="col" class="text-right">Margin of bill</th>
+                @for (b of bandStyle; track b.key) {
+                  <th scope="col" class="text-right">{{ b.label }} deals</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.key) {
+                <tr>
+                  <th scope="row">{{ row.name }}</th>
+                  <td class="text-right font-mono">{{ row.assignments }}</td>
+                  @if (row.suppressed) {
+                    <td class="text-right spread-withheld" colspan="6">Fewer than {{ r.minimumSampleSize }} assignments: results withheld</td>
+                  } @else {
+                    <td class="text-right font-mono">{{ dollars(row.spreadPerWeek) }}</td>
+                    <td class="text-right font-mono">{{ dollars(row.spread) }}</td>
+                    <td class="text-right font-mono">{{ shareText(row.marginShare) }}</td>
+                    @for (b of bandStyle; track b.key; let i = $index) {
+                      <td class="text-right font-mono">{{ band(row, i) }}</td>
+                    }
+                  }
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">All</th>
+                <td class="text-right font-mono">{{ r.assignmentCount }}</td>
+                @if (r.isSuppressed) {
+                  <td class="text-right spread-withheld" colspan="6">Fewer than {{ r.minimumSampleSize }} assignments: results withheld</td>
+                } @else {
+                  <td class="text-right font-mono">{{ dollars(r.totalSpreadPerWeek) }}</td>
+                  <td class="text-right font-mono">{{ dollars(r.totalSpread) }}</td>
+                  <td class="text-right font-mono">{{ shareText(r.totalMarginShare) }}</td>
+                  @for (count of r.bandCounts; track $index) {
+                    <td class="text-right font-mono">{{ count }}</td>
+                  }
+                }
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      @if (hasSuppressed()) {
+        <p class="spread-note" data-testid="spread-suppressed-note">
+          Groups with fewer than {{ r.minimumSampleSize }} assignments show only the count; their money is withheld because a few deals would identify one person's pay.
+        </p>
+      }
+      @if (hasUnassigned()) {
+        <p class="spread-note" data-testid="spread-unassigned-note">
+          "No client", "No facility" and "Unassigned" hold assignments whose job has no such value on record.
+        </p>
+      }
+    }
+
+    <details class="spread-how">
+      <summary>How the spread is counted</summary>
+      <p>
+        Spread is the bill rate minus the pay rate, times the guaranteed hours a week, summed over each day an assignment was active in the range; an hourly rate is multiplied by the hours, a weekly rate is used as it is.
+        When an extension changed the rates, each day uses the rates in force that day. A deal is Thin under {{ shareText(r.thinBelow) }} of the bill, Strong from {{ shareText(r.strongFrom) }}, and Healthy between.
+        Recruiters are credited as in the Team tab: the recruiter on the job on that day. Assignments with no rate or no guaranteed hours cannot be valued and are left out.
+      </p>
+    </details>
+  }
+</app-card>

@@ -1,0 +1,76 @@
+@if (loading()) {
+  <section class="submittals" aria-label="Submittals" aria-busy="true">
+    <app-skeleton-list [rows]="1" [lines]="2" [cards]="false" label="Loading submittals" />
+  </section>
+} @else if (failed()) {
+  <section class="submittals" aria-labelledby="submittals-title" data-testid="submittals-failed">
+    <h3 class="submittals__title" id="submittals-title">Submittals</h3>
+    <p class="submittals__empty" role="alert">
+      Couldn't load the submittals.
+      <button type="button" class="submittals__link" (click)="load()">Try again</button>
+    </p>
+  </section>
+} @else if (!empty()) {
+  <section class="submittals" aria-labelledby="submittals-title" data-testid="submittal-panel">
+    <h3 class="submittals__title" id="submittals-title">
+      Submittals
+      <app-hint title="Submittals" guide="ins-submittals">
+        <strong>Question:</strong> who has this candidate been sent to, and have they answered? <strong>Action:</strong> chase the ones still waiting, and record what the client said. A row is written each time the card is moved into the Submitted to client stage.
+      </app-hint>
+    </h3>
+
+    <app-submittal-duplicate-warning [check]="duplicates()" [excludeThisTicket]="true" />
+
+    @if (items().length === 0) {
+      <p class="submittals__empty" data-testid="submittal-none">Not sent to the client yet.</p>
+    } @else {
+      <ol class="submittals__list" data-testid="submittal-list">
+        @for (s of items(); track s.id) {
+          <li class="submittals__item" data-testid="submittal-item">
+            <div class="submittals__head">
+              <span class="submittals__chip" [attr.data-status]="s.status" [attr.title]="statusView(s.status).hint" data-testid="submittal-status">
+                <app-icon [name]="statusView(s.status).icon" [size]="14" />
+                {{ statusView(s.status).label }}
+              </span>
+              <span class="submittals__who" data-testid="submittal-contact">
+                {{ s.contactName ?? 'No contact recorded' }}@if (s.contactTitle) {<span class="submittals__muted">, {{ s.contactTitle }}</span>}
+              </span>
+            </div>
+            <p class="submittals__muted">
+              Sent {{ s.submittedAt | date: 'mediumDate' }}@if (s.submittedByName) { by {{ s.submittedByName }}}@if (s.clientRespondedAt) {
+                · answered {{ s.clientRespondedAt | date: 'mediumDate' }}
+              }
+            </p>
+            @if (s.note) {
+              <p class="submittals__note" data-testid="submittal-note">"{{ s.note }}"</p>
+            }
+            @if (s.clientResponseNote) {
+              <p class="submittals__note" data-testid="submittal-response">Client: "{{ s.clientResponseNote }}"</p>
+            }
+            @if (s.canViewRates && (s.billRatePresented !== null || s.payRatePresented !== null)) {
+              <p class="submittals__muted" data-testid="submittal-rates">Presented at {{ money(s.billRatePresented) }} bill, {{ money(s.payRatePresented) }} pay.</p>
+            }
+            @if (canEdit) {
+              <div class="submittals__actions">
+                <app-button type="button" variant="ghost" (clicked)="answering.set(s)" data-testid="submittal-answer">Record response</app-button>
+              </div>
+            }
+          </li>
+        }
+      </ol>
+    }
+
+    @if (canEdit) {
+      <div class="submittals__actions">
+        <app-button type="button" variant="secondary" (clicked)="recording.set(true)" data-testid="submittal-record">Record submittal</app-button>
+      </div>
+    }
+  </section>
+}
+
+@if (recording()) {
+  <app-submit-to-client-dialog [ticketId]="ticketId" [candidateName]="candidateName" title="Record submittal" confirmLabel="Record" (confirmed)="record($event)" (closed)="recording.set(false)" />
+}
+@if (answering(); as s) {
+  <app-submittal-status-dialog [ticketId]="ticketId" [submittal]="s" (saved)="onAnswered($event)" (closed)="answering.set(null)" />
+}

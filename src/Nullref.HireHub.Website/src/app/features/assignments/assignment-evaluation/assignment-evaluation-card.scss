@@ -1,0 +1,97 @@
+/* Chunk 67b: the evaluation card on the assignment panel. */
+.eval {
+  margin-top: var(--space-3, 0.75rem);
+  padding-top: var(--space-3, 0.75rem);
+  border-top: 1px solid var(--color-border, #d0d5dd);
+}
+
+.eval__title {
+  margin: 0 0 var(--space-2, 0.5rem);
+  font-size: 0.875rem;
+}
+
+.eval__group {
+  margin: 0 0 var(--space-3, 0.75rem);
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+}
+
+/* The Do Not Return fieldset is boxed and dashed, so it reads as a separate, serious control without relying on colour. */
+.eval__group--dnr {
+  padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  border: 1px dashed var(--color-danger, #b42318);
+  border-radius: var(--radius-md, 6px);
+}
+
+.eval__group--inner {
+  margin: var(--space-2, 0.5rem) 0;
+}
+
+.eval__radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.eval__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.eval__field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: var(--space-3, 0.75rem);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-border-strong, #98a2b3);
+    border-radius: 4px;
+    background: var(--color-surface, #fff);
+    color: var(--color-text, inherit);
+  }
+}
+
+.eval__dnr {
+  margin: 0 0 var(--space-2, 0.5rem);
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--color-danger, #b42318);
+  border-radius: 4px;
+}
+
+.eval__muted {
+  margin: 0 0 var(--space-2, 0.5rem);
+  color: var(--color-text-muted, #5b6472);
+}
+
+.eval__error {
+  margin: 0 0 var(--space-2, 0.5rem);
+  color: var(--color-danger, #b42318);
+}
+
+.eval__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+}
+
+.eval__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link, #1d4ed8);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,0 +1,142 @@
+// Chunk 55c: the two-column Sankey. Tokens follow styles.scss; flow colours are --chart-series-N.
+:host {
+  display: block;
+}
+
+.sankey__summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.sankey__empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+// On a phone the labels would shrink below readable text, so the diagram scrolls inside its own box (the page itself never scrolls sideways).
+.sankey__scroll {
+  overflow-x: auto;
+}
+
+.sankey__plot {
+  position: relative;
+  min-width: 40rem;
+}
+
+.sankey__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sankey__ribbon {
+  cursor: pointer;
+  outline: none;
+}
+
+.sankey__ribbon-fill {
+  fill-opacity: 0.55;
+  stroke: var(--color-surface);
+  stroke-width: 0.75;
+  transition: fill-opacity 0.15s ease;
+}
+
+.sankey__ribbon-pattern {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+// While a ribbon is hovered or focused the others step back; the active one gets a solid outline so it is not only a matter of opacity.
+.sankey__ribbons--active .sankey__ribbon:not(.sankey__ribbon--active) {
+  opacity: 0.3;
+}
+
+.sankey__ribbon--active .sankey__ribbon-fill {
+  fill-opacity: 0.9;
+  stroke: var(--color-text);
+  stroke-width: 1.25;
+}
+
+.sankey__ribbon:focus-visible .sankey__ribbon-fill {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+
+.sankey__bar {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+
+  &--source {
+    fill: var(--color-text-muted);
+  }
+}
+
+.sankey__bar-pattern {
+  pointer-events: none;
+}
+
+.sankey__pattern {
+  stroke: rgba(255, 255, 255, 0.7);
+  fill: none;
+}
+
+.sankey__pattern-fill {
+  fill: rgba(255, 255, 255, 0.8);
+}
+
+.sankey__label {
+  fill: var(--color-text);
+  font-size: 12px;
+
+  &--outcome {
+    font-weight: 600;
+  }
+}
+
+.sankey__count {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.sankey__tooltip {
+  position: absolute;
+  transform: translate(12px, -50%);
+  min-width: 11rem;
+  max-width: 17rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  z-index: 2;
+
+  &--flip {
+    transform: translate(calc(-100% - 12px), -50%);
+  }
+
+  &-title {
+    margin-bottom: 0.2rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  strong {
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sankey__ribbon-fill {
+    transition: none;
+  }
+}

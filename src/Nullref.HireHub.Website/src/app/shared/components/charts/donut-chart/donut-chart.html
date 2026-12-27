@@ -1,0 +1,85 @@
+<div class="donut" data-testid="donut-chart">
+  <p class="donut__summary" data-testid="donut-summary">{{ summary() }}</p>
+
+  @if (model().isEmpty) {
+    <p class="donut__empty" data-testid="donut-empty">Nothing to chart yet.</p>
+  } @else {
+    <div class="donut__body">
+      <svg class="donut__svg" [attr.viewBox]="'0 0 ' + size + ' ' + size" role="img" [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'" data-testid="donut-svg">
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} The legend and the data table list the same numbers.</desc>
+        <defs>
+          <pattern [attr.id]="uid + '-stripes'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" class="donut__pattern" stroke-width="2.2" />
+          </pattern>
+          <pattern [attr.id]="uid + '-dots'" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="3.5" cy="3.5" r="1.4" class="donut__pattern-fill" />
+          </pattern>
+          <pattern [attr.id]="uid + '-cross'" width="7" height="7" patternUnits="userSpaceOnUse">
+            <path d="M0 0L7 7M7 0L0 7" class="donut__pattern" stroke-width="1.4" />
+          </pattern>
+        </defs>
+        @for (seg of segments(); track seg.key; let i = $index) {
+          <g [attr.data-testid]="'donut-segment-' + seg.key">
+            <title>{{ segmentLabel(i) }}</title>
+            <path class="donut__segment" [attr.d]="seg.path" [style.fill]="'var(--chart-series-' + seg.slot + ')'" fill-rule="evenodd" />
+            @if (patternUrl(seg.pattern); as url) {
+              <path class="donut__segment-pattern" [attr.d]="seg.path" [attr.fill]="url" fill-rule="evenodd" />
+            }
+          </g>
+        }
+        <text class="donut__total" [attr.x]="centre" [attr.y]="centre + 2" text-anchor="middle" data-testid="donut-total">{{ model().total }}</text>
+        <text class="donut__total-label" [attr.x]="centre" [attr.y]="centre + 18" text-anchor="middle">{{ noun() }}</text>
+      </svg>
+
+      <ul class="donut__legend" aria-label="Chart key" data-testid="donut-legend">
+        @for (seg of segments(); track seg.key) {
+          <li class="donut__legend-item">
+            <svg class="donut__swatch" viewBox="0 0 16 12" aria-hidden="true">
+              <rect width="16" height="12" rx="2" [style.fill]="'var(--chart-series-' + seg.slot + ')'" />
+              @if (patternUrl(seg.pattern); as url) {
+                <rect width="16" height="12" rx="2" [attr.fill]="url" />
+              }
+            </svg>
+            <span class="donut__legend-label">{{ seg.label }}</span>
+            <span class="donut__legend-count">{{ seg.value }}@if (seg.percent !== null) { · {{ seg.percent }}%}</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <button type="button" class="donut__toggle" [attr.aria-expanded]="showTable()" [attr.aria-controls]="uid + '-table'" (click)="showTable.set(!showTable())" data-testid="donut-table-toggle">
+      {{ showTable() ? 'Hide data table' : 'Show data table' }}
+    </button>
+    @if (showTable()) {
+      <div [attr.id]="uid + '-table'" class="donut__table-wrap" tabindex="0" role="region" [attr.aria-label]="chartTitle() + ' data table'">
+        <table class="donut__table" data-testid="donut-table">
+          <caption class="donut__hidden">{{ chartTitle() }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ categoryHeading() }}</th>
+              <th scope="col" class="donut__num">{{ noun() }}</th>
+              @if (model().showShare) {
+                <th scope="col" class="donut__num">Share</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (seg of segments(); track seg.key) {
+              <tr>
+                <th scope="row">{{ seg.label }}</th>
+                <td class="donut__num">{{ seg.value }}</td>
+                @if (model().showShare) {
+                  <td class="donut__num">{{ seg.percent }}%</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (!model().showShare) {
+      <p class="donut__note" data-testid="donut-small-n">Fewer than 5 {{ noun() }}: counts only, no percentages.</p>
+    }
+  }
+</div>

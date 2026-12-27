@@ -1,0 +1,80 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Security and compliance</span>
+    <h1 class="mk-display">Candidate data deserves <span class="mk-hl">serious care</span>.</h1>
+    <p class="mk-lead">
+      Hiring records contain some of the most personal information a company holds. HireHub was
+      designed from its first line of code to protect it, and to help you show you treated every
+      candidate fairly.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Access · Hiring manager view</strong></div>
+        <div class="mk-mock__rows">
+          <div class="mk-stage"><span>Requisitions</span><span>2 of 3 visible</span></div>
+          <div class="row"><span>Senior Backend Engineer</span><span class="mk-pill mk-pill--green">Assigned</span></div>
+          <div class="row"><span>Data Analyst</span><span class="mk-pill mk-pill--green">Assigned</span></div>
+          <div class="row row--off"><span>Product Designer</span><span class="mk-pill">Not assigned</span></div>
+          <div class="scope"><app-mk-icon name="lock" [size]="14" /><span>Company schema · brightwater · separate from every other customer</span></div>
+        </div>
+      </div>
+      <div class="mk-float logged">
+        <span class="mk-stage"><span>Audit log</span><span>09:41</span></span>
+        <span><span class="mk-pill mk-pill--blue">Viewed</span> Riley Chen opened a candidate record</span>
+      </div>
+    </div>
+
+    <div>
+      <span class="mk-eyebrow">Protecting your data</span>
+      <h2 class="mk-h2">Security built into the architecture.</h2>
+      <ol class="rail">
+        @for (item of dataItems; track item.title; let i = $index) {
+          <li>
+            <span class="rail__n">{{ '0' + (i + 1) }}</span>
+            <div>
+              <h3 class="mk-h3">{{ item.title }}</h3>
+              <p class="mk-body">{{ item.body }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="mk-section mk-section--surface">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">Fair, defensible hiring</span>
+      <h2 class="mk-h2">Tools that help you meet your obligations.</h2>
+      <p class="mk-lead">
+        Hiring rules keep changing. HireHub gives you the record-keeping and structure most
+        requirements rely on, without a consultant to switch them on.
+      </p>
+    </div>
+
+    <ul class="ledger">
+      @for (item of complianceItems; track item.title; let i = $index) {
+        <li>
+          <span class="rail__n">{{ '0' + (i + 1) }}</span>
+          <h3 class="mk-h3">{{ item.title }}</h3>
+          <p class="mk-body">{{ item.body }}</p>
+        </li>
+      }
+    </ul>
+
+    <p class="mk-note">
+      HireHub provides tools that support compliance; it does not provide legal advice. Talk to
+      your own counsel about the requirements that apply to your organisation.
+      See <a routerLink="/compliance" class="mk-link">Compliance</a> for the audit log, retention
+      and record-keeping tools in detail.
+    </p>
+  </div>
+</section>
+
+<app-cta-band heading="Hire with confidence." />

@@ -1,0 +1,35 @@
+.approvals-page {
+  &__load-error {
+    color: var(--color-warning);
+    font-size: 0.85rem;
+    margin-bottom: var(--space-3);
+  }
+
+  &__candidate {
+    font-weight: 600;
+  }
+
+  &__comp {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  &__submitted {
+    color: var(--color-text-muted);
+  }
+
+  &__row-actions {
+    white-space: nowrap;
+    text-align: right;
+
+    a {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- EF Core / Npgsql -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.5" />
+    <PackageVersion Include="Npgsql" Version="10.0.3" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.5" />
+    <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
+
+    <!-- ASP.NET Core auth / versioning / swagger -->
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.15.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
+    <PackageVersion Include="Asp.Versioning.Mvc" Version="8.1.0" />
+    <PackageVersion Include="Asp.Versioning.Mvc.ApiExplorer" Version="8.1.0" />
+    <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+    <PackageVersion Include="Swashbuckle.AspNetCore.Annotations" Version="6.9.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.CommandLine" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.5" />
+
+    <!-- AWS SDK v3 line, deliberately: Nullref.Common.AwsFakes (the FakeAws S3 fake) is built on AWSSDK.S3 3.7.x, and v3 and v4 cannot share one AWSSDK.Core.
+         SES was 4.0.105 before the document-storage work; move SES, S3 and AwsFakes to v4 together if the Nullref library is ever upgraded. -->
+    <PackageVersion Include="AWSSDK.SimpleEmailV2" Version="3.7.402.4" />
+    <PackageVersion Include="AWSSDK.S3" Version="3.7.402.4" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.5" />
+
+    <!-- FCM HTTP v1 push (Hosting/Push) -->
+    <PackageVersion Include="FirebaseAdmin" Version="3.7.0" />
+
+    <!-- CSV import/export -->
+    <PackageVersion Include="CsvHelper" Version="33.0.1" />
+
+    <!-- Serilog — wired via ConfigurationExtensions.StandardConfig + appsettings "Serilog" section -->
+    <PackageVersion Include="Serilog.AspNetCore" Version="9.0.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="9.0.0" />
+    <PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.1" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="6.0.0" />
+    <PackageVersion Include="Serilog.Formatting.Compact" Version="3.0.0" />
+    
+    <PackageVersion Include="MediatR" Version="11.1.0" />
+    <PackageVersion Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="11.1.0" />
+
+    <!-- Runtime dependencies of Nullref.HireHub.IntegrationApi.ApiClient: latest stable at the time (nuget.org); System.Text.Json is part of net10.0 itself -->
+    <PackageVersion Include="System.ComponentModel.Annotations" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.12" />
+
+    <!-- Nullref.* — newest builds on https://nuget.nullref.io as of 2026-12-27 -->
+    <PackageVersion Include="Nullref.Common.AwsFakes" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.DependencyInjection" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.Logging" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.ModelBases" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.EFFunctional" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.EFCore.Extensions" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.Testing" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.SwaggerConfiguration" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.SwaggerGeneration" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Analyzers.CommandQueryGenerator" Version="2026.1227.2027" />
+
+    <!-- Docuparse offline resume-parsing engine (TIER0-CHUNK8-SPEC.md §0/§1) — newest build in
+         C:\code\nullref-nuget as of this chunk. PdfUtils is not referenced by any project;
+         ResumeDocumentParser.Parse handles extraction internally from raw file bytes. -->
+    <PackageVersion Include="Nullref.Docuparse.Models" Version="2026.906.1955" />
+    <PackageVersion Include="Nullref.Docuparse.Parsing" Version="2026.906.1955" />
+    <PackageVersion Include="Nullref.Docuparse.PdfUtils" Version="2026.906.1955" />
+
+    <!-- Test-only, mirrors northwindtherapy's Directory.Packages.props (C:\code\reference-app\src) -->
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="coverlet.msbuild" Version="6.0.4" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+    <PackageVersion Include="Moq" Version="4.20.72" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.console" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.0" />
+  </ItemGroup>
+</Project>

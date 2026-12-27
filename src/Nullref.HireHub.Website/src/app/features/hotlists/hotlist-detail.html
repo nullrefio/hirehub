@@ -1,0 +1,141 @@
+<div class="page hotlist-page" data-testid="hotlist-detail">
+  <a routerLink="/hotlists" class="hotlist-page__back" data-testid="hotlist-back"><app-icon name="arrow-left" [size]="14" /> All hotlists</a>
+
+  @if (notFound()) {
+    <p class="hotlist-page__error" role="alert" data-testid="hotlist-not-found">This hotlist doesn't exist, or it is private to someone else.</p>
+  } @else {
+    <div class="page-header">
+      <div class="page-header__title">
+        <h1 data-testid="hotlist-title">{{ hotlist()?.name ?? 'Hotlist' }}</h1>
+        @if (hotlist(); as h) {
+          <p class="page-header__subtitle" data-testid="hotlist-subtitle">
+            {{ counts() }}. {{ scope() }}{{ h.isOwner ? ', owned by you' : ', owned by ' + (h.ownerName ?? 'a colleague') }}.
+          </p>
+          @if (h.description) {
+            <p class="hotlist-page__description">{{ h.description }}</p>
+          }
+        }
+      </div>
+      <div class="page-header__actions">
+        <app-export-csv-button [path]="exportPath()" fileBase="hotlist" subject="this hotlist" [disabled]="loading() || totalItems() === 0" />
+        @if (isOwner()) {
+          <app-button type="button" variant="ghost" (clicked)="editing.set(true)" data-testid="hotlist-edit">Edit</app-button>
+          <app-button type="button" variant="ghost" (clicked)="deleteList()" data-testid="hotlist-delete">Delete</app-button>
+        }
+      </div>
+    </div>
+
+    <div class="hotlist-page__filters">
+      <label class="hotlist-page__field">
+        <span class="hotlist-page__label">Search</span>
+        <input class="search-input" type="search" [ngModel]="search()" (ngModelChange)="onSearch($event)" placeholder="Name" aria-label="Search this hotlist" data-testid="hotlist-search" />
+      </label>
+      <label class="hotlist-page__field">
+        <span class="hotlist-page__label">Type</span>
+        <select class="select-input" [ngModel]="kind()" (ngModelChange)="onKind($event)" aria-label="Filter by type" data-testid="hotlist-kind">
+          <option value="">Everything</option>
+          @for (k of kinds; track k) {
+            <option [value]="k">{{ kindView(k).label }}s</option>
+          }
+        </select>
+      </label>
+      <p class="hotlist-page__summary" aria-live="polite" data-testid="hotlist-summary">{{ summary() }}</p>
+    </div>
+
+    @if (selectedCount() > 0) {
+      <div class="hotlist-page__bulk" role="group" aria-label="Actions for the selected entries" data-testid="hotlist-bulk">
+        <span class="hotlist-page__count" data-testid="hotlist-selected">{{ selectedCount() }} selected</span>
+        @if (overCap()) {
+          <span class="hotlist-page__warning" role="alert">Select at most {{ bulkMax }} entries per action.</span>
+        }
+        @if (isOwner()) {
+          <app-button type="button" variant="ghost" [disabled]="busy() || overCap()" (clicked)="move(directions.Top)" data-testid="hotlist-top">Move to top</app-button>
+          <app-button type="button" variant="ghost" [disabled]="busy() || overCap()" (clicked)="move(directions.Up)" data-testid="hotlist-up">Move up</app-button>
+          <app-button type="button" variant="ghost" [disabled]="busy() || overCap()" (clicked)="move(directions.Down)" data-testid="hotlist-down">Move down</app-button>
+          <app-button type="button" variant="ghost" [disabled]="busy() || overCap()" (clicked)="move(directions.Bottom)" data-testid="hotlist-bottom">Move to bottom</app-button>
+          <app-button type="button" variant="ghost" [disabled]="busy() || overCap()" (clicked)="removeSelected()" data-testid="hotlist-remove">Remove</app-button>
+        }
+        @if (canEmail()) {
+          <select class="hotlist-page__select" [ngModel]="emailTemplateId()" (ngModelChange)="emailTemplateId.set($event)" aria-label="Email template" data-testid="hotlist-template">
+            <option value="">Email a template…</option>
+            @for (t of emailTemplates(); track t.id) {
+              <option [value]="t.id">{{ t.name }}</option>
+            }
+          </select>
+          <app-button type="button" [disabled]="busy() || overCap() || !emailTemplateId()" (clicked)="sendEmail()" data-testid="hotlist-email">Email candidates</app-button>
+        }
+        <app-button type="button" variant="ghost" (clicked)="clearSelection()" data-testid="hotlist-clear">Clear selection</app-button>
+      </div>
+    }
+
+    @if (outcome(); as o) {
+      <div class="hotlist-page__outcome" role="status" data-testid="hotlist-outcome">
+        <span>{{ o.text }}</span>
+        <button type="button" class="hotlist-page__link" (click)="dismissOutcome()">Dismiss</button>
+        @if (o.failures.length > 0) {
+          <ul data-testid="hotlist-failures">
+            @for (f of o.failures; track f.targetId) {
+              <li>{{ f.name }}: {{ f.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    @if (loadError()) {
+      <p class="hotlist-page__error" role="alert" data-testid="hotlist-load-error">
+        Couldn't load the entries.
+        <button type="button" class="hotlist-page__link" (click)="loadItems()">Try again</button>
+      </p>
+    }
+
+    <app-data-grid
+      caption="Hotlist entries, in the order to work them"
+      emptyText="Nothing on this hotlist."
+      [columns]="columns"
+      [rows]="rows()"
+      [rowId]="rowId"
+      [selectable]="true"
+      [selectedIds]="selectedIds()"
+      [loading]="loading()"
+      (selectionChange)="toggle($event)"
+      (selectAllChange)="selectPage($event)"
+      (rowActivate)="open($event)"
+    >
+      <ng-template appGridCell="type" let-row>
+        <span class="hotlist-page__kind" data-testid="hotlist-kind-chip">
+          <app-icon [name]="kindView(row.kind).icon" [size]="14" />
+          {{ kindView(row.kind).label }}
+        </span>
+      </ng-template>
+      <ng-template appGridCell="name" let-row>
+        @if (link(row); as to) {
+          <a [routerLink]="to" class="hotlist-page__name">{{ row.name }}</a>
+        } @else {
+          {{ row.name }}
+        }
+      </ng-template>
+      <ng-template appGridCell="available" let-row>
+        @if (row.availableFrom) {
+          {{ row.availableFrom | date: 'mediumDate' }}
+        } @else {
+          <span aria-label="Not applicable">—</span>
+        }
+      </ng-template>
+    </app-data-grid>
+
+    <app-paginator
+      [pageNumber]="pageNumber()"
+      [pageSize]="pageSize()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [disabled]="loading()"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+
+    @if (editing() && hotlist(); as h) {
+      <app-hotlist-form-dialog [hotlist]="h" (saved)="saved($event)" (closed)="editing.set(false)" />
+    }
+  }
+</div>

@@ -1,0 +1,129 @@
+# Self-contained stack: Postgres, migrations, three APIs and a Caddy web server.
+# Copy .env.example to .env and run build.sh first. See README.md.
+
+x-app-env: &app-env
+  ASPNETCORE_URLS: http://+:8080
+  ConnectionString: Host=postgres;Port=5432;Database=hirehub;Username=hirehub;Password=${POSTGRES_PASSWORD:?set it in .env}
+  Jwt__SigningKey: ${JWT_SIGNING_KEY:?set it in .env}
+  Jwt__CandidateSigningKey: ${JWT_CANDIDATE_SIGNING_KEY:?set it in .env}
+  PublicSiteBaseUrl: https://${SITE_DOMAIN:?set it in .env}
+  AppBaseUrl: https://${SITE_DOMAIN}
+  ResumeStoragePath: /data/resumes
+  EmailOutboxPath: /data/email-outbox
+  # All apps must share one key ring.
+  DataProtection__KeysPath: /data/keys
+  # Documents: true keeps them on the data volume; false uses S3.
+  FakeAws: ${FAKE_AWS:-true}
+  DocumentStorage__FakeFolder: /data/documents
+  DocumentStorage__BucketName: ${S3_BUCKET:-}
+  DocumentStorage__AwsRegion: ${AWS_REGION:-}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  Email__FromAddress: ${EMAIL_FROM_ADDRESS:-}
+  Email__AwsRegion: ${AWS_REGION:-}
+  Email__AwsAccessKeyId: ${AWS_ACCESS_KEY_ID:-}
+  Email__AwsSecretAccessKey: ${AWS_SECRET_ACCESS_KEY:-}
+
+x-app: &app
+  restart: unless-stopped
+  volumes:
+    - appdata:/data
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hirehub
+      POSTGRES_USER: hirehub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hirehub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-off: applies database migrations, then exits.
+  migrate:
+    build:
+      context: ./out/migrations
+      dockerfile: ../../Dockerfile.migrations
+    environment:
+      ConnectionString: Host=postgres;Port=5432;Database=hirehub;Username=hirehub;Password=${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    build:
+      context: ./out/api
+      dockerfile: ../../Dockerfile.api
+    environment:
+      <<: *app-env
+      DemoSite__CandidateLinksEnabled: ${DEMO_SITE:-false}
+      DemoSite__StaffLoginsEnabled: ${DEMO_SITE:-false}
+
+  integrationapi:
+    <<: *app
+    build:
+      context: ./out/integrationapi
+      dockerfile: ../../Dockerfile.integrationapi
+    environment: *app-env
+
+  mobileapi:
+    <<: *app
+    build:
+      context: ./out/mobileapi
+      dockerfile: ../../Dockerfile.mobileapi
+    environment:
+      <<: *app-env
+      DemoSite__CandidateLinksEnabled: ${DEMO_SITE:-false}
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./out/web:/srv:ro
+      - caddy_data:/data
+    depends_on:
+      - api
+
+  # Optional demo data: docker compose run --rm demo-data
+  demo-data:
+    profiles: ["tools"]
+    build:
+      context: ./out/mockdata
+      dockerfile: ../../Dockerfile.mockdata
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'test -n "$$MockData__Password" || { echo "Set DEMO_PASSWORD in .env first."; exit 1; }; exec dotnet Nullref.HireHub.MockData.TestHarness.dll'
+    environment:
+      ConnectionString: Host=postgres;Port=5432;Database=hirehub;Username=hirehub;Password=${POSTGRES_PASSWORD}
+      MockData__Password: ${DEMO_PASSWORD:-}
+      MockData__ResumeStoragePath: /data/resumes
+      MockData__EmailOutboxPath: /data/email-outbox
+      MockData__DataProtectionKeysPath: /data/keys
+      MockData__TokensFile: /data/demo-integration-tokens.json
+    volumes:
+      - appdata:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  appdata:
+  caddy_data:

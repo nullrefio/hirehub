@@ -1,0 +1,74 @@
+<div class="comparable-positions-page">
+  <div class="page-header comparable-positions-page__header">
+    <div class="page-header__title">
+      <h1>
+        Comparable Positions
+        <app-hint title="Comparable Positions" guide="b9">For compliance questions: enter a job's ID and a past date to see which stage every candidate on that job was in on that day. The job ID is the long code in the address of the job's page.</app-hint>
+      </h1>
+      <p class="comparable-positions-page__intro">
+        Reconstructs every candidate's pipeline stage on a job as of a past date, alongside their
+        current stage -- useful when answering a discrimination charge or another after-the-fact
+        compliance question about how candidates on a job were treated relative to one another.
+      </p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="comparable-positions" />
+    </div>
+  </div>
+
+  <app-card>
+    <form [formGroup]="form" (ngSubmit)="search()" class="comparable-positions-page__form">
+      <app-form-field label="Job ID" hint="The job's UUID.">
+        <input type="text" formControlName="jobId" />
+      </app-form-field>
+      <app-form-field label="As of date">
+        <input type="date" formControlName="asOfDate" />
+      </app-form-field>
+      <div class="comparable-positions-page__form-actions">
+        <app-button type="submit">Search</app-button>
+      </div>
+    </form>
+  </app-card>
+
+  @if (loading()) {
+    <app-card [flush]="true">
+      <app-skeleton-table [rows]="5" [columns]="4" label="Loading comparable positions" />
+    </app-card>
+  } @else if (loadError()) {
+    <p class="comparable-positions-page__load-error">
+      {{ errorMessage() ?? "Couldn't load comparable positions for that job." }}
+    </p>
+  } @else if (searched() && results().length === 0) {
+    <p class="comparable-positions-page__status">
+      No candidates found on that job as of that date.
+    </p>
+  } @else if (results().length > 0) {
+    <app-card>
+      <table class="comparable-positions-page__table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Ticket</th>
+            <th>Stage as of date</th>
+            <th>Current stage</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of results(); track row.candidateId) {
+            <tr>
+              <td>{{ row.candidateDisplayName }}</td>
+              <td>{{ row.ticketId }}</td>
+              <td>{{ row.stageNameAsOfDate }}</td>
+              <td [class.comparable-positions-page__cell--changed]="stageChanged(row)">
+                {{ row.currentStageName }}
+                @if (stageChanged(row)) {
+                  <span class="comparable-positions-page__changed-badge">changed</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-card>
+  }
+</div>

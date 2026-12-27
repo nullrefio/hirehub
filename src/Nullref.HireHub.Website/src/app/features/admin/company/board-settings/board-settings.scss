@@ -1,0 +1,139 @@
+:host {
+  display: block;
+  margin-top: 1.5rem;
+}
+
+.board-settings__heading {
+  margin-bottom: 0.75rem;
+}
+
+.board-settings__section + .board-settings__section {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.board-settings__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+.board-settings__help,
+.board-settings__default {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin: 0 0 0.75rem;
+}
+
+.board-settings__error {
+  font-size: 0.82rem;
+  color: var(--color-danger);
+}
+
+.board-settings__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  max-width: 22rem;
+
+  &--inline {
+    max-width: none;
+  }
+}
+
+.board-settings__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.board-settings__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+}
+
+.board-settings__name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.board-settings__rank {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  min-width: 1.5rem;
+}
+
+.board-settings__grip {
+  cursor: grab;
+  color: var(--color-text-faint);
+  letter-spacing: -0.2em;
+  user-select: none;
+}
+
+.board-settings__icon-btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.7rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background-color: var(--color-surface-hover);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.board-settings__link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.board-settings__actions,
+.board-settings__add {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.board-settings__add {
+  margin-top: 0.5rem;
+}
+
+.board-settings__save {
+  margin-top: 1.25rem;
+}
+
+.cdk-drag-preview.board-settings__row {
+  box-shadow: var(--shadow-md);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}

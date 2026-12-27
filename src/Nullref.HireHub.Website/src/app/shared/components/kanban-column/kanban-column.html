@@ -1,0 +1,48 @@
+<div class="kanban-column">
+  <div class="kanban-column__header" [class.is-over]="limit.state === 'over'">
+    <span class="kanban-column__title">{{ title }}</span>
+    <span class="kanban-column__meta">
+      @if (limit.hint) {
+        <!-- Not colour alone: the state is also written out, and the chip's tooltip/label spells out the numbers. -->
+        <span class="kanban-column__hint" [class.kanban-column__hint--over]="limit.state === 'over'">{{ limit.hint }}</span>
+      }
+      <span
+        class="kanban-column__count"
+        [class.kanban-column__count--over]="limit.state === 'over'"
+        [attr.title]="limit.title"
+        [attr.aria-label]="limit.title"
+        role="img"
+      >
+        @if (limit.state === 'over') {
+          <app-icon name="alert-triangle" [size]="11" />
+        }{{ limit.text }}
+      </span>
+    </span>
+  </div>
+  <div
+    class="kanban-column__body thin-scroll"
+    cdkDropList
+    [id]="listId ?? statusId"
+    [cdkDropListData]="tickets"
+    [cdkDropListConnectedTo]="connectedTo"
+    [cdkDropListDisabled]="dragDisabled"
+    [cdkDropListEnterPredicate]="dropAllowed"
+    (cdkDropListDropped)="ticketDropped.emit($event)"
+  >
+    @for (ticket of tickets; track ticket.id) {
+      <app-kanban-card
+        [ticket]="ticket"
+        [selectable]="selectable"
+        [compact]="compact"
+        [stageName]="title"
+        [selected]="selectedTicketIds.has(ticket.id)"
+        [canBlock]="canBlock"
+        (menuRequested)="cardMenuRequested.emit($event)"
+        (opened)="cardOpened.emit($event)"
+        (toggled)="ticketToggled.emit($event)"
+      ></app-kanban-card>
+    } @empty {
+      <p class="kanban-column__empty">No tickets</p>
+    }
+  </div>
+</div>

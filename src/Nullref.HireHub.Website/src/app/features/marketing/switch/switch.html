@@ -1,0 +1,69 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Switching to HireHub</span>
+    <h1 class="mk-display">Coming from spreadsheets or <span class="mk-hl">another ATS</span>?</h1>
+    <p class="mk-lead">
+      You do not need an implementation project. Most teams can bring their candidates over and post
+      a first job in an afternoon.
+    </p>
+    <ul class="chips">
+      <li class="mk-chip">CSV import</li>
+      <li class="mk-chip">Bulk actions</li>
+      <li class="mk-chip">One record per person</li>
+    </ul>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <ol class="rail">
+      @for (s of steps; track s.title; let i = $index) {
+        <li>
+          <span class="rail__n">{{ '0' + (i + 1) }}</span>
+          <div>
+            <h2 class="mk-h3">{{ s.title }}</h2>
+            <p class="mk-body">{{ s.body }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Talent pool · Import CSV</strong></div>
+        <div class="mk-mock__rows">
+          <div class="file"><span>candidates.csv</span><span class="mk-pill mk-pill--green">Ready</span></div>
+          <div class="mk-stage"><span>Preview</span><span>3 rows shown</span></div>
+          <div class="cand"><span class="mk-avatar" style="background: #a89eff">PN</span><span>Priya Nair<small>priya.nair&#64;example.com</small></span><span class="mk-pill mk-pill--blue">Talent pool</span></div>
+          <div class="cand"><span class="mk-avatar" style="background: #3ee0a1">JL</span><span>Jordan Lee<small>jordan.lee&#64;example.com</small></span><span class="mk-pill mk-pill--blue">Talent pool</span></div>
+          <div class="cand"><span class="mk-avatar" style="background: #ffb547">SO</span><span>Sam Okafor<small>sam.okafor&#64;example.com</small></span><span class="mk-pill mk-pill--blue">Talent pool</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mk-section mk-section--surface">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">What helps</span>
+      <h2 class="mk-h2">Built for a fast start.</h2>
+    </div>
+    <ul class="ledger">
+      @for (b of benefits; track b.title) {
+        <li>
+          <span class="mk-icon-tile"><app-mk-icon [name]="b.icon" [size]="22" /></span>
+          <h3 class="mk-h3">{{ b.title }}</h3>
+          <p class="mk-body">{{ b.body }}</p>
+        </li>
+      }
+    </ul>
+    <p class="mk-note">
+      Want a hand with the move? <a [href]="helpLink" class="mk-link">Email us</a> or visit the
+      <a routerLink="/contact" class="mk-link">contact page</a>, and try the
+      <a routerLink="/demo" class="mk-link">live demo</a> first if you like.
+    </p>
+  </div>
+</section>
+
+<app-cta-band heading="Make the switch this afternoon." />

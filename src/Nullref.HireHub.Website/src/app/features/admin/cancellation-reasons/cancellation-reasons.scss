@@ -1,0 +1,33 @@
+// Chunk 67a: the Cancellation reasons admin page.
+.cancellation-reasons-page__error {
+  margin: 0.5rem 0;
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}
+
+.cancellation-reasons-page__link {
+  margin-left: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.cancellation-reasons-page__check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.cancellation-reasons-page__retired {
+  color: var(--color-text-muted);
+}

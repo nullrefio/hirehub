@@ -1,0 +1,38 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Changelog</span>
+    <h1 class="mk-display">What is <span class="mk-hl">new</span> in HireHub.</h1>
+    <p class="mk-lead">
+      {{ total }} improvements shipped so far, in customer language. We add to the list as things
+      are built.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container log">
+    @for (m of months; track m.key) {
+      <div class="month">
+        <h2 class="month__title">{{ m.label }}</h2>
+        <ul class="month__list">
+          @for (e of m.entries; track e.title) {
+            <li class="entry" [class.entry--new]="e.kind === 'new'">
+              <time class="entry__date" [attr.datetime]="e.date">{{ e.date.slice(8) }}</time>
+              <div>
+                <h3 class="mk-h3 entry__title">
+                  {{ e.title }}
+                  <span class="mk-pill" [class.mk-pill--green]="e.kind === 'new'" [class.mk-pill--blue]="e.kind === 'improved'">
+                    {{ e.kind === 'new' ? 'New' : 'Improved' }}
+                  </span>
+                </h3>
+                <p class="mk-body">{{ e.body }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</section>
+
+<app-cta-band />

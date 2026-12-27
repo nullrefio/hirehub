@@ -1,0 +1,36 @@
+{
+ "voice": "Kore", "stylePrompt": "Read for a professional business video.", "model": "gemini-3.1-flash-tts-preview", "project": "cosmic-dialect-512206-p1",
+ "aliases": { "hirehub.cc": "HireHub dot C C", "EEO": "E E O" },
+ "scenes": [
+  {"id":"s1","section":"","secs":6,"line":"Medical staffing is won on speed and lost on paperwork. HireHub handles both.","caption":"Fill shifts faster. Stay compliant.","p60":"Medical staffing is won on speed and lost on paperwork.","t30":"Won on speed. Lost on paperwork."},
+  {"id":"s2","section":"Recruiting","secs":8,"line":"Every recruiter starts the day on My Desk: submittals, interviews, offers and starts, plus today's to-dos.","caption":"My Desk: your week and your to-dos","p60":"Every recruiter starts on My Desk: this week's numbers and today's to-dos."},
+  {"id":"s3","section":"Recruiting","secs":8,"line":"Queues turn the backlog into worklists, so no lead goes cold and no client waits on feedback.","caption":"Queues: worklists, not backlogs"},
+  {"id":"s4","section":"Recruiting","secs":9,"line":"Jobs carry the clinical details that matter: specialty, facility, shift, start date and pay.","caption":"Jobs with the clinical details"},
+  {"id":"s5","section":"Recruiting","secs":9,"line":"Publish once: a branded careers page, a QR flyer and resume-first apply bring candidates straight in.","caption":"Careers page, QR flyer, easy apply"},
+  {"id":"s6","section":"Recruiting","secs":12,"line":"The board shows every candidate's stage and readiness. Move someone forward, and HireHub warns you if a credential is missing.","caption":"Board: readiness and warnings","p60":"The board shows every stage and readiness. Move someone forward, and HireHub warns you if a credential is missing.","t30":"Move a candidate forward, and HireHub warns you if a credential is missing."},
+  {"id":"s7","section":"Recruiting","secs":10,"line":"One profile holds the resume, credentials, messages and full history, so any recruiter can pick it up.","caption":"One profile, full history","p60":"One profile holds the resume, credentials, messages and history."},
+  {"id":"s8","section":"Recruiting","secs":9,"line":"Clients and their facilities live in one place, with contacts, open jobs and every placement.","caption":"Clients, facilities, placements"},
+  {"id":"s9","section":"Recruiting","secs":8,"line":"Submittals show who went to which client, and when, so nobody is submitted twice.","caption":"Submittals by client"},
+  {"id":"s10","section":"Recruiting","secs":7,"line":"Hotlists keep your best clinicians ready to market the moment a job opens.","caption":"Hotlists: ready when a job opens"},
+  {"id":"s11","section":"Recruiting","secs":8,"line":"Structured interview scorecards keep every decision fair and on the record.","caption":"Scorecards on the record"},
+  {"id":"s12","section":"Recruiting","secs":8,"line":"Offers go through approval, with separation of duties built in.","caption":"Offer approvals"},
+  {"id":"s13","section":"Compliance","secs":9,"line":"The expiry radar flags licenses and certifications before they lapse, and logs the renewal reminder.","caption":"Credential expiry radar","p60":"The expiry radar flags licenses and certifications before they lapse."},
+  {"id":"s14","section":"Compliance","secs":10,"line":"See who is working where, and line up the next assignment before the current one ends.","caption":"Assignments: line up the next one","p60":"See who is working where, and line up the next assignment before one ends.","t30":"Line up the next assignment before the current one ends."},
+  {"id":"s15","section":"Compliance","secs":6,"line":"Interviews, assignments and expiries, on one calendar.","caption":"One calendar"},
+  {"id":"s16","section":"Compliance","secs":7,"line":"Two-way messaging keeps every candidate conversation on the record.","caption":"Every conversation on the record"},
+  {"id":"s17","section":"Compliance","secs":6,"line":"And the ghosted list makes sure no candidate is left without an answer.","caption":"No candidate left waiting"},
+  {"id":"s18","section":"Compliance","secs":9,"line":"Candidates check their own status from a link. No password to forget.","caption":"Candidate self-service, by link"},
+  {"id":"s19","section":"Insights","secs":14,"line":"Managers get real answers: where candidates drop off, which sources produce placements, time to fill, and how the team performs.","caption":"Where candidates drop off, what works","p60":"Managers see where candidates drop off, which sources place, and how long fills take.","t30":"See what works: sources, time to fill, team results."},
+  {"id":"s20","section":"Insights","secs":6,"line":"Put the numbers on the office TV with the wallboard.","caption":"Wallboard for the office TV","p60":"Put the numbers on the office TV."},
+  {"id":"s21","section":"Admin","secs":10,"line":"Make it yours: pipelines, automations, email templates and custom fields, no developer needed.","caption":"Configure it yourself"},
+  {"id":"s22","section":"Admin","secs":9,"line":"Job boards push jobs and candidates in through the integration API, and your openings flow back out.","caption":"Job boards connect by API"},
+  {"id":"s23","section":"Admin","secs":8,"line":"Set how long records are kept, place legal holds, and keep a history of every policy change.","caption":"Retention and legal holds"},
+  {"id":"s24","section":"","secs":5,"line":"HireHub. Try the live demo at hirehub.cc.","caption":"hirehub.cc","p60":"HireHub. Try the live demo at hirehub.cc.","t30":"Try the live demo at hirehub.cc."}
+ ],
+ "cuts": {
+  "Walkthrough": {"w":1920,"h":1080,"scenes":["s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","s12","s13","s14","s15","s16","s17","s18","s19","s20","s21","s22","s23","s24"],"key":"line"},
+  "Promo60": {"w":1920,"h":1080,"scenes":["s1","s2","s6","s7","s13","s14","s19","s20","s24"],"key":"p60","scale":0.62},
+  "Teaser30": {"w":1920,"h":1080,"scenes":["s1","s6","s14","s19","s24"],"key":"t30","scale":0.42},
+  "Square30": {"w":1080,"h":1080,"scenes":["s1","s6","s14","s19","s24"],"key":"t30","scale":0.42}
+ }
+}

@@ -1,0 +1,83 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Product</span>
+    <h1 class="mk-display">Everything you need to <span class="mk-hl">hire well</span>, in one place.</h1>
+    <p class="mk-lead">
+      From the job post to the signed offer, HireHub covers the whole hiring loop, and keeps a
+      complete, honest record of it.
+    </p>
+
+    <nav class="jump" aria-label="Product areas">
+      @for (area of areas; track area.id; let i = $index) {
+        <a [routerLink]="[]" [fragment]="area.id" class="jump__link">
+          <span class="jump__n">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          {{ area.eyebrow }}
+        </a>
+      }
+    </nav>
+  </div>
+</section>
+
+@for (area of areas; track area.id; let odd = $odd; let i = $index) {
+  <section class="mk-section area" [class.mk-section--surface]="odd" [id]="area.id">
+    <div class="mk-container area__inner">
+      <div class="area__head">
+        <div class="area__top">
+          <span class="mk-icon-tile"><app-mk-icon [name]="area.icon" [size]="22" /></span>
+          <span class="area__num" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+        </div>
+        <span class="mk-eyebrow">{{ area.eyebrow }}</span>
+        <h2 class="mk-h2 area__title">{{ area.title }}</h2>
+        <p class="mk-body">{{ area.intro }}</p>
+
+        @switch (area.id) {
+          @case ('board') {
+            <div class="mk-mock mock" aria-hidden="true">
+              <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Backend Engineer</strong></div>
+              <div class="mock__cols">
+                <div><span class="mk-stage">Applied <b>4</b></span><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
+                <div><span class="mk-stage">Screen <b>3</b></span><i class="bar"></i><i class="bar bar--stall"></i></div>
+                <div><span class="mk-stage">Loop <b>2</b></span><i class="bar bar--now"></i></div>
+                <div><span class="mk-stage mk-stage--go">Offer <b>1</b></span><i class="bar bar--go"></i></div>
+              </div>
+            </div>
+          }
+          @case ('automation') {
+            <div class="mk-mock mock" aria-hidden="true">
+              <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Automation rule</strong></div>
+              <div class="mock__rule">
+                <span class="mk-stage">When</span>
+                <p>A candidate waits too long in <b>Phone screen</b></p>
+                <span class="mk-stage mk-stage--go">Then</span>
+                <p><i class="mk-pill mk-pill--green">Send an email</i> <i class="mk-pill mk-pill--blue">Add a tag</i></p>
+              </div>
+            </div>
+          }
+          @case ('analytics') {
+            <div class="mk-mock mock" aria-hidden="true">
+              <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Funnel pass-through</strong></div>
+              <div class="mock__funnel">
+                <span class="fn" style="--w: 100%"><em>Applied</em><b>120</b></span>
+                <span class="fn" style="--w: 54%"><em>Screen</em><b>64</b></span>
+                <span class="fn" style="--w: 23%"><em>Interview</em><b>28</b></span>
+                <span class="fn fn--go" style="--w: 8%"><em>Offer</em><b>9</b></span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <div class="area__features" [class.area__features--rows]="odd">
+        @for (f of area.features; track f.title; let j = $index) {
+          <div class="feat">
+            <span class="feat__n" aria-hidden="true">{{ (j + 1).toString().padStart(2, '0') }}</span>
+            <h3 class="mk-h3">{{ f.title }}</h3>
+            <p class="mk-body">{{ f.body }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<app-cta-band heading="See it with real data." body="The live demo is loaded with two sample companies, hundreds of candidates and months of hiring history. Or create your own workspace and post your first job today." />

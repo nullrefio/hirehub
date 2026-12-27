@@ -1,0 +1,128 @@
+<div class="submittal-list" data-testid="submittal-list">
+  <div class="submittal-list__filters">
+    <label class="submittal-list__search">
+      <span class="submittal-list__label">Search</span>
+      <input class="search-input" type="search" [ngModel]="filters().search" (ngModelChange)="onSearch($event)" placeholder="Candidate, job, facility or client" aria-label="Search submittals" data-testid="submittal-search" />
+    </label>
+    <label class="submittal-list__status">
+      <span class="submittal-list__label">Status</span>
+      <select class="select-input" [ngModel]="filters().status" (ngModelChange)="change({ status: statusOf($event) })" aria-label="Filter by status" data-testid="submittal-status-filter">
+        <option value="">Any status</option>
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ statusView(s).label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="submittal-list__chips" role="group" aria-label="Quick filters">
+    <button type="button" class="submittal-list__chip" [attr.aria-pressed]="filters().mine" (click)="toggle('mine')" data-testid="chip-mine">Mine</button>
+    <button type="button" class="submittal-list__chip" [attr.aria-pressed]="filters().awaiting" (click)="toggle('awaiting')" data-testid="chip-awaiting" title="Sent or Client reviewing: the client has not answered yet">Awaiting client</button>
+    <button type="button" class="submittal-list__chip" [attr.aria-pressed]="filters().noReply" (click)="toggle('noReply')" data-testid="chip-no-reply" title="Waiting longer than the company's feedback window (48 hours unless an admin changed it)">No reply</button>
+    <button type="button" class="submittal-list__chip" [attr.aria-pressed]="filters().thisWeek" (click)="toggle('thisWeek')" data-testid="chip-week" title="Sent since Monday">This week</button>
+  </div>
+
+  <div class="submittal-list__bar">
+    <p class="submittal-list__summary" aria-live="polite" data-testid="submittal-summary">{{ summary() }}</p>
+    <app-export-csv-button
+      path="/submittals/export"
+      fileBase="submittals"
+      subject="the submittals list"
+      [params]="exportParams"
+      [disabled]="loading() || totalItems() === 0"
+    />
+  </div>
+
+  @if (loadError()) {
+    <p class="submittal-list__error" role="alert" data-testid="submittal-error">
+      Couldn't load the submittals.
+      <button type="button" class="submittal-list__link" (click)="load()">Try again</button>
+    </p>
+  }
+
+  @if (loading() && items().length === 0) {
+    <app-skeleton-table [rows]="5" [columns]="6" label="Loading submittals" />
+  } @else {
+    <div class="admin-card">
+      <table class="data-table" data-testid="submittal-table">
+        <caption class="submittal-list__caption">Submittals. One the client has not answered within the feedback window is marked No reply.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Candidate</th>
+            <th scope="col">Job</th>
+            <th scope="col">Sent to</th>
+            <th scope="col">Sent</th>
+            <th scope="col">Waiting</th>
+            <th scope="col">Status</th>
+            @if (canAnswer()) {
+              <th scope="col" class="data-table__actions">Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of items(); track s.id) {
+            <tr data-testid="submittal-row">
+              <td><a [routerLink]="['/tickets', s.ticketId]" class="submittal-list__name" data-testid="submittal-candidate">{{ s.candidateName }}</a></td>
+              <td>
+                {{ s.jobTitle }}
+                @if (place(s); as where) {
+                  <span class="submittal-list__sub" data-testid="submittal-place">{{ where }}</span>
+                }
+              </td>
+              <td data-testid="submittal-contact">{{ s.contactName ?? 'No contact recorded' }}</td>
+              <td>
+                {{ s.submittedAt | date: 'mediumDate' }}
+                @if (s.submittedByName) {
+                  <span class="submittal-list__sub">by {{ s.submittedByName }}</span>
+                }
+              </td>
+              <td data-testid="submittal-waiting">
+                @if (s.isAwaiting) {
+                  {{ waited(s) }}
+                } @else if (s.clientRespondedAt) {
+                  <span class="submittal-list__sub">answered {{ s.clientRespondedAt | date: 'mediumDate' }}</span>
+                } @else {
+                  <span aria-label="Not applicable">—</span>
+                }
+              </td>
+              <td>
+                <span class="submittal-list__status-chip" [attr.data-status]="s.status" [attr.title]="statusView(s.status).hint" data-testid="submittal-status">
+                  <app-icon [name]="statusView(s.status).icon" [size]="14" />
+                  {{ statusView(s.status).label }}
+                </span>
+                @if (noReply(s); as mark) {
+                  <span class="submittal-list__no-reply" data-testid="submittal-no-reply">
+                    <app-icon name="alert-triangle" [size]="14" />
+                    {{ mark }}
+                  </span>
+                }
+              </td>
+              @if (canAnswer()) {
+                <td class="data-table__actions">
+                  <app-button type="button" variant="ghost" (clicked)="answering.set(s)" data-testid="submittal-answer">Update</app-button>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="canAnswer() ? 7 : 6" data-testid="submittal-empty">{{ summary() || 'No submittals.' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-paginator
+      [pageNumber]="pageNumber()"
+      [pageSize]="pageSize()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [disabled]="loading()"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+</div>
+
+@if (answeringSubmittal(); as submittal) {
+  <app-submittal-status-dialog [ticketId]="submittal.ticketId" [submittal]="submittal" (saved)="answered()" (closed)="answering.set(null)" />
+}

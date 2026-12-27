@@ -1,0 +1,7 @@
+<app-button variant="secondary" [disabled]="isDisabled()" (clicked)="run()">
+  <app-icon name="download" class="export-csv__icon" />
+  {{ busy() ? 'Exporting…' : label() }}
+  @if (!busy()) {
+    <span class="export-csv__subject"> CSV of {{ subject() }}</span>
+  }
+</app-button>

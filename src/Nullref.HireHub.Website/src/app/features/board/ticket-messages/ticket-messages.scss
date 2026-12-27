@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.ticket-messages {
+  &__title {
+    margin: 0 0 var(--space-3);
+    font-size: 1rem;
+  }
+
+  &__form,
+  &__thread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__help,
+  &__meta,
+  &__note {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  &__note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  &__preview {
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    overflow-wrap: anywhere;
+  }
+
+  &__open {
+    align-self: flex-start;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  &__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  &__count {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--color-text-faint);
+  }
+
+  &__error {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-danger);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  box-sizing: border-box;
+}

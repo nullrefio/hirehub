@@ -1,0 +1,104 @@
+<div class="page custom-fields-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Custom Fields<app-hint title="Custom fields" guide="a5">Fields shown on every card's Details section, so your team records the same facts for every candidate. Adding a field as a question on a job's application form isn't in the app yet: create it here, then ask HireHub support to attach it.</app-hint></h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="custom-fields" />
+      <app-button data-tour="custom-fields-new" (clicked)="startCreate()">New field</app-button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <app-modal [title]="editingId() ? 'Edit field' : 'New field'" size="md" (closed)="cancel()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="custom-fields-page__form-help">
+          <app-page-help key="custom-fields-form" [page]="false" />
+        </div>
+        <app-form-field label="Name">
+          <input type="text" formControlName="name" />
+        </app-form-field>
+        <app-form-field label="Type">
+          <app-hint title="Field type" guide="a5"><strong>Text</strong>: short answers. <strong>Multiline</strong>: longer notes. <strong>Date</strong> / <strong>DateTime</strong>: a date, or date and time. <strong>Numeric</strong>: numbers such as a desired pay rate.</app-hint>
+          <select formControlName="type">
+            @for (type of fieldTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-toggle formControlName="isRequired">Required<app-hint title="Required" guide="a5">A required field must be answered when it is used as a question on the application form, where it shows a red *.</app-hint></app-toggle>
+        <app-form-field label="Display order">
+          <app-hint title="Display order">Sets the order fields are listed in. Lower numbers come first.</app-hint>
+          <input type="number" formControlName="displayOrder" />
+        </app-form-field>
+        @if (supportsGhostText(form.getRawValue().type)) {
+          <app-form-field label="Ghost text" hint="Shown greyed out in the empty field">
+            <app-hint title="Ghost text" guide="a5">Greyed-out example text shown while the field is empty, such as "4 weeks" for a notice period. It is only a prompt, never saved as an answer. The preview below shows how it looks.</app-hint>
+            <input type="text" formControlName="ghostText" maxlength="200" />
+          </app-form-field>
+        }
+
+        <div class="custom-fields-page__preview">
+          <span class="custom-fields-page__preview-label">Preview on a ticket</span>
+          <div class="custom-fields-page__preview-box">
+            @if (form.getRawValue().type === 'Multiline') {
+              <textarea disabled rows="2" aria-label="Field preview" [attr.placeholder]="previewGhostText" [value]="previewControlValue"></textarea>
+            } @else {
+              <input disabled aria-label="Field preview" [type]="previewInputType" [attr.placeholder]="previewGhostText" [value]="previewControlValue" />
+            }
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editingId() ? 'Save changes' : 'Save field' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="5" [columns]="5" label="Loading custom fields" />
+  } @else {
+  <div class="admin-card">
+<table class="data-table custom-fields-page__table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Required</th>
+        <th>Ghost text</th>
+        <th class="data-table__actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (field of fields(); track field.id) {
+        <tr>
+          <td>{{ field.name }}</td>
+          <td><span class="badge">{{ field.type }}</span></td>
+          <td>
+            <span class="badge" [class.badge--success]="field.isRequired">{{ field.isRequired ? 'Yes' : 'No' }}</span>
+          </td>
+          <td class="custom-fields-page__ghost">{{ field.ghostText || '—' }}</td>
+          <td class="data-table__actions">
+            <div class="icon-btn-group">
+              <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEdit(field)">
+                <app-icon name="pencil" />
+              </button>
+              <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="remove(field)">
+                <app-icon name="trash" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No custom fields yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+<div class="admin-card__footer">{{ fields().length }} {{ fields().length === 1 ? 'field' : 'fields' }}</div>
+</div>
+  }
+</div>

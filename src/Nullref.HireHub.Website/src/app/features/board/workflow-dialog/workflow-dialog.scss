@@ -1,0 +1,258 @@
+// Theme-aware: everything derives from the app's tokens, so light gets a light canvas and dark a dark one.
+:host {
+  display: contents;
+  --wf-canvas: var(--color-bg-elevated);
+  --wf-edge: var(--color-text-muted);
+  --wf-edge-hi: var(--color-accent);
+  --wf-active-fill: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
+  --wf-active-stroke: var(--color-accent);
+  --wf-hired-fill: color-mix(in srgb, var(--color-success) 22%, var(--color-surface));
+  --wf-hired-stroke: var(--color-success);
+  --wf-rejected-fill: color-mix(in srgb, var(--color-danger) 18%, var(--color-surface));
+  --wf-rejected-stroke: var(--color-danger);
+  --wf-withdrawn-fill: color-mix(in srgb, var(--color-text-faint) 22%, var(--color-surface));
+  --wf-withdrawn-stroke: var(--color-text-faint);
+}
+
+:host-context([data-theme='dark']) {
+  --wf-canvas: var(--color-bg);
+  --wf-active-fill: color-mix(in srgb, var(--color-primary) 38%, var(--color-bg));
+  --wf-active-stroke: color-mix(in srgb, var(--color-accent) 80%, white);
+  --wf-edge: color-mix(in srgb, var(--color-text) 70%, var(--color-bg));
+}
+
+.wf__state,
+.wf__empty {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.wf__canvas {
+  overflow: auto;
+  background: var(--wf-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.5rem;
+  // Grow with the dialog on desktop; on a phone keep a legible minimum and let the canvas scroll/pan.
+  max-height: 65vh;
+}
+
+.wf__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: var(--wf-w);
+  min-width: min(var(--wf-w), 720px);
+  margin: 0 auto;
+  font-family: var(--font-family);
+}
+
+.wf__edge-line {
+  fill: none;
+  stroke: var(--wf-edge);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  transition: opacity 0.12s ease, stroke 0.12s ease;
+}
+.wf__edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+}
+.wf__edge.is-any .wf__edge-line {
+  stroke-dasharray: 5 3;
+}
+.wf__edge.is-hi .wf__edge-line {
+  stroke: var(--wf-edge-hi);
+  stroke-width: 2.2;
+}
+.wf__arrowhead {
+  fill: var(--wf-edge);
+  &--hi {
+    fill: var(--wf-edge-hi);
+  }
+}
+
+.wf--focus .wf__edge:not(.is-hi) {
+  opacity: 0.14;
+}
+
+.wf__node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.12s ease;
+
+  &.is-dim {
+    opacity: 0.3;
+  }
+  &:focus-visible .wf__box,
+  &.is-focus .wf__box {
+    stroke-width: 3;
+  }
+  &:focus-visible .wf__box {
+    stroke: var(--color-text);
+  }
+}
+
+.wf__box {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+.wf__name {
+  fill: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.wf__tag {
+  fill: var(--color-text-muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.stage--active .wf__box,
+.stage--onhold .wf__box {
+  fill: var(--wf-active-fill);
+  stroke: var(--wf-active-stroke);
+}
+.stage--onhold .wf__box {
+  stroke-dasharray: 6 3;
+}
+.stage--hired .wf__box {
+  fill: var(--wf-hired-fill);
+  stroke: var(--wf-hired-stroke);
+}
+.stage--rejected .wf__box {
+  fill: var(--wf-rejected-fill);
+  stroke: var(--wf-rejected-stroke);
+}
+.stage--withdrawn .wf__box {
+  fill: var(--wf-withdrawn-fill);
+  stroke: var(--wf-withdrawn-stroke);
+  stroke-dasharray: 6 3;
+}
+// Terminal look: fully rounded pills (set in the layout via rx) with a heavier border.
+.is-terminal .wf__box {
+  stroke-width: 2.2;
+}
+.any .wf__box {
+  fill: transparent;
+  stroke: var(--color-text-muted);
+  stroke-dasharray: 5 4;
+}
+.any .wf__name {
+  font-size: 10.5px;
+}
+
+.wf__start-dot {
+  fill: var(--color-text-faint);
+  stroke: var(--wf-edge);
+  stroke-width: 1.5;
+}
+.wf__start-label {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.start.is-dim {
+  opacity: 0.3;
+}
+
+.wf__label {
+  transition: opacity 0.12s ease;
+  rect {
+    fill: var(--wf-canvas);
+    stroke: var(--color-border);
+    stroke-width: 0.75;
+  }
+  text {
+    fill: var(--color-text);
+    font-size: 10.5px;
+  }
+  &.is-hi rect {
+    stroke: var(--wf-edge-hi);
+  }
+  &.is-dim {
+    opacity: 0.14;
+  }
+}
+
+.wf__legend {
+  margin: var(--space-3) 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.wf__table-wrap {
+  margin-top: var(--space-3);
+}
+.wf__table-toggle {
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+.wf__table-scroll {
+  max-height: 14rem;
+  overflow: auto;
+  margin-top: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+.wf__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  th,
+  td {
+    text-align: left;
+    padding: 0.4rem 0.65rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+  tbody th {
+    font-weight: 600;
+  }
+}
+.wf__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf__edge-line,
+  .wf__node,
+  .wf__label {
+    transition: none;
+  }
+}
+
+.wf__help {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}

@@ -1,0 +1,31 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Contact</span>
+    <h1 class="mk-display">Talk to <span class="mk-hl">us</span>.</h1>
+    <p class="mk-lead">
+      A real person reads every message. Pick the closest match below, or write to
+      <a [href]="'mailto:' + email" class="mk-link">{{ email }}</a>.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container contact">
+    @for (r of reasons; track r.title; let first = $first) {
+      <div class="mk-card contact__card" [class.contact__card--lead]="first">
+        <span class="mk-icon-tile" [class.mk-icon-tile--mint]="first"><app-mk-icon [name]="r.icon" [size]="22" /></span>
+        <h2 class="mk-h3">{{ r.title }}</h2>
+        <p class="mk-body">{{ r.body }}</p>
+        <a [href]="r.href" class="mk-btn" [class.mk-btn--primary]="first" [class.mk-btn--secondary]="!first">{{ r.cta }}</a>
+      </div>
+    }
+  </div>
+  <div class="mk-container">
+    <p class="mk-note">
+      These buttons open your email app. Prefer to look around first?
+      <a routerLink="/demo" class="mk-link">Try the live demo</a>, no sign-up needed.
+    </p>
+  </div>
+</section>
+
+<app-cta-band />

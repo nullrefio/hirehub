@@ -1,0 +1,120 @@
+<h2 class="page-section__heading board-settings__heading">Board cards</h2>
+<app-card>
+  <section class="board-settings__section" aria-labelledby="bs-mode">
+    <h3 id="bs-mode" class="board-settings__title">Colour bar</h3>
+    <p class="board-settings__help">
+      What the coloured bar on the left of each card means for everyone by default. Each person can pick their own on the board.
+    </p>
+    <label class="board-settings__field">
+      <span>Colour cards by</span>
+      <select [value]="mode()" (change)="setMode($any($event.target).value)">
+        @for (m of modes; track m) {
+          <option [value]="m" [selected]="m === mode()">{{ modeLabels[m] }}</option>
+        }
+      </select>
+    </label>
+  </section>
+
+  <section class="board-settings__section" aria-labelledby="bs-pills">
+    <h3 id="bs-pills" class="board-settings__title">Pills on a card</h3>
+    <p class="board-settings__help">
+      Choose up to {{ maxPills }} pills and their order. A blocked card always shows its reason first, whatever is chosen here. With none
+      chosen, cards show whichever apply in the standard priority.
+    </p>
+    @if (pills().length === 0) {
+      <p class="board-settings__default">Using the standard priority.</p>
+    } @else {
+      <ol class="board-settings__list" aria-label="Chosen pills, first shown first">
+        @for (pill of pills(); track pill; let i = $index; let last = $last) {
+          <li class="board-settings__row">
+            <span class="board-settings__name">{{ pillLabels[pill] }}</span>
+            <button type="button" class="board-settings__icon-btn" [disabled]="i === 0" [attr.aria-label]="'Move ' + pillLabels[pill] + ' up'" (click)="movePill(i, -1)">&#9650;</button>
+            <button type="button" class="board-settings__icon-btn" [disabled]="last" [attr.aria-label]="'Move ' + pillLabels[pill] + ' down'" (click)="movePill(i, 1)">&#9660;</button>
+            <button type="button" class="board-settings__icon-btn" [attr.aria-label]="'Remove ' + pillLabels[pill]" (click)="removePill(i)">&#10005;</button>
+          </li>
+        }
+      </ol>
+    }
+    <div class="board-settings__actions">
+      @if (pills().length < maxPills) {
+        <label class="board-settings__field board-settings__field--inline">
+          <span>Add a pill</span>
+          <select #add (change)="addPill(add.value); add.value = ''">
+            <option value="">Choose...</option>
+            @for (p of addablePills(); track p) {
+              <option [value]="p">{{ pillLabels[p] }}</option>
+            }
+          </select>
+        </label>
+      }
+      @if (pills().length > 0) {
+        <button type="button" class="board-settings__link" (click)="useDefaultPills()">Use the standard priority</button>
+      }
+    </div>
+  </section>
+
+  <div class="board-settings__save">
+    <app-button [disabled]="!dirty() || savingSettings()" (clicked)="saveSettings()">
+      {{ savingSettings() ? 'Saving...' : 'Save board card settings' }}
+    </app-button>
+  </div>
+</app-card>
+
+<app-card>
+  <section class="board-settings__section" aria-labelledby="bs-rules">
+    <h3 id="bs-rules" class="board-settings__title">Colour rules</h3>
+    <p class="board-settings__help">
+      With "Rules" as the colour bar, a card gets the colour of the first rule, from the top, whose saved view it matches. Only views shared
+      with the whole company can be used. Up to {{ maxRules }} rules; drag to reorder, or use the arrows. Rules apply as soon as you change them.
+    </p>
+    @if (rulesLoading()) {
+      <p class="board-settings__default">Loading rules...</p>
+    } @else if (rulesLoadFailed()) {
+      <p class="board-settings__error" role="alert">Couldn't load the colour rules.</p>
+    } @else {
+      @if (rules().length === 0) {
+        <p class="board-settings__default">No rules yet.</p>
+      } @else {
+        <ol class="board-settings__list" cdkDropList (cdkDropListDropped)="dropRule($event)" aria-label="Colour rules, first match wins">
+          @for (rule of rules(); track rule.id; let i = $index; let last = $last) {
+            <li class="board-settings__row board-settings__row--rule" cdkDrag [cdkDragDisabled]="ruleBusy()">
+              <span class="board-settings__grip" cdkDragHandle aria-hidden="true">&#8942;&#8942;</span>
+              <span class="board-settings__rank">{{ i + 1 }}.</span>
+              <span class="board-settings__name">{{ viewLabel(rule) }}</span>
+              <app-palette-picker
+                [label]="'Colour for ' + viewLabel(rule)"
+                [value]="rule.colorKey"
+                [disabled]="ruleBusy()"
+                (valueChange)="setRuleColour(rule, $event)"
+              />
+              <button type="button" class="board-settings__icon-btn" [disabled]="i === 0 || ruleBusy()" [attr.aria-label]="'Move ' + viewLabel(rule) + ' up'" (click)="moveRule(i, i - 1)">&#9650;</button>
+              <button type="button" class="board-settings__icon-btn" [disabled]="last || ruleBusy()" [attr.aria-label]="'Move ' + viewLabel(rule) + ' down'" (click)="moveRule(i, i + 1)">&#9660;</button>
+              <button type="button" class="board-settings__icon-btn" [disabled]="ruleBusy()" [attr.aria-label]="'Delete rule ' + viewLabel(rule)" (click)="deleteRule(rule)">&#10005;</button>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (rules().length >= maxRules) {
+        <p class="board-settings__default">The limit of {{ maxRules }} rules is reached.</p>
+      } @else {
+        <div class="board-settings__add">
+          <label class="board-settings__field board-settings__field--inline">
+            <span>Saved view</span>
+            <select [value]="newViewId()" (change)="newViewId.set($any($event.target).value)">
+              <option value="">Choose a shared view...</option>
+              @for (v of availableViews(); track v.id) {
+                <option [value]="v.id" [selected]="v.id === newViewId()">{{ v.name }}</option>
+              }
+            </select>
+          </label>
+          <app-palette-picker label="Colour for the new rule" [value]="newColour()" (valueChange)="newColour.set($event)" />
+          <app-button variant="secondary" [disabled]="!newViewId() || ruleBusy()" (clicked)="addRule()">Add rule</app-button>
+        </div>
+        @if (availableViews().length === 0) {
+          <p class="board-settings__default">No shared board views are left to use. Share a saved view with the whole company on the board first.</p>
+        }
+      }
+    }
+  </section>
+</app-card>

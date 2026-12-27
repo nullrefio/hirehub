@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Universal Links: served by https://hirehub.cc/.well-known/apple-app-site-association -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:hirehub.cc</string>
+	</array>
+	<!-- Push: "development" for debug builds; Xcode switches it to "production" when archiving
+	     with a distribution profile. Needs the APNs key uploaded to Firebase. -->
+	<key>aps-environment</key>
+	<string>development</string>
+</dict>
+</plist>

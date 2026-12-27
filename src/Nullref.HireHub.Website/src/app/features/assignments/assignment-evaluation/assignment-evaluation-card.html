@@ -1,0 +1,132 @@
+@if (visible()) {
+  <section class="eval" aria-labelledby="eval-title" data-testid="evaluation-card">
+    <h4 class="eval__title" id="eval-title">How did it go? <app-page-help key="assignment-evaluation" [page]="false" /></h4>
+
+    @if (loading()) {
+      <p class="eval__muted" role="status" data-testid="evaluation-loading">Loading the evaluation…</p>
+    } @else if (failed()) {
+      <p class="eval__error" role="alert" data-testid="evaluation-failed">
+        Couldn't load the evaluation.
+        <button type="button" class="eval__link" (click)="load()">Try again</button>
+      </p>
+    } @else {
+      @if (dnrActive() && !canManageDnr()) {
+        <p class="eval__dnr" data-testid="evaluation-dnr-readonly">
+          <strong>Do Not Return</strong> at {{ activeScopeText() }}@if (mine()?.doNotReturnSetAt; as at) {, set {{ at | date: 'mediumDate' }}}@if (mine()?.doNotReturnSetByName; as by) { by {{ by }}}. Only someone who manages Do Not Return can change it.
+        </p>
+      }
+
+      @if (canEdit) {
+        <form (submit)="$event.preventDefault(); save()" data-testid="evaluation-form">
+          <fieldset class="eval__group" data-testid="evaluation-rating">
+            <legend>Rating</legend>
+            <div class="eval__radios">
+              @for (r of ratings; track r.value) {
+                <label class="eval__radio">
+                  <input type="radio" [name]="name() + '-rating'" [value]="r.value" [checked]="rating() === r.value" (change)="rating.set(r.value)" [attr.data-testid]="'evaluation-rating-' + r.value" />
+                  <span>{{ r.value }} {{ r.label }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="eval__group" data-testid="evaluation-rehire">
+            <legend>Would the facility take them back?</legend>
+            <div class="eval__radios">
+              @for (c of rehireChoices; track c.value) {
+                <label class="eval__radio">
+                  <input type="radio" [name]="name() + '-rehire'" [value]="c.value" [checked]="rehire() === c.value" (change)="rehire.set(c.value)" [attr.data-testid]="'evaluation-rehire-' + c.value" />
+                  <span>{{ c.label }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <label class="eval__field">
+            <span>Note (optional)</span>
+            <textarea rows="3" maxlength="1000" [value]="note()" (input)="onNote($any($event.target).value)" data-testid="evaluation-note"></textarea>
+          </label>
+
+          @if (canManageDnr()) {
+            <fieldset class="eval__group eval__group--dnr" data-testid="evaluation-dnr">
+              <legend>Do Not Return</legend>
+              @if (!hasFacility()) {
+                <p class="eval__muted" data-testid="evaluation-no-facility">This placement has no facility record, so Do Not Return cannot be set. Pick the facility on the assignment first.</p>
+              } @else {
+                @if (dnrActive()) {
+                  <p class="eval__dnr" data-testid="evaluation-dnr-active">
+                    <strong>Do Not Return</strong> is active@if (mine()?.doNotReturnSetAt; as at) { since {{ at | date: 'mediumDate' }}}@if (mine()?.doNotReturnSetByName; as by) { (set by {{ by }})}.
+                  </p>
+                } @else {
+                  <label class="eval__radio">
+                    <input type="checkbox" [checked]="doNotReturn()" (change)="setDoNotReturn($any($event.target).checked)" data-testid="evaluation-dnr-checkbox" />
+                    <span>Do Not Return this clinician</span>
+                  </label>
+                }
+                @if (doNotReturn() || dnrActive()) {
+                  <fieldset class="eval__group eval__group--inner" data-testid="evaluation-scope">
+                    <legend>Where does it apply?</legend>
+                    <div class="eval__radios">
+                      <label class="eval__radio">
+                        <input type="radio" [name]="name() + '-scope'" [value]="Scope.Facility" [checked]="scope() === Scope.Facility" (change)="scope.set(Scope.Facility)" data-testid="evaluation-scope-facility" />
+                        <span>This facility</span>
+                      </label>
+                      <label class="eval__radio">
+                        <input type="radio" [name]="name() + '-scope'" [value]="Scope.Client" [checked]="scope() === Scope.Client" (change)="scope.set(Scope.Client)" data-testid="evaluation-scope-client" />
+                        <span>Every facility of {{ clientLabel() }}</span>
+                      </label>
+                    </div>
+                  </fieldset>
+                }
+                @if (dnrActive() && !clearing()) {
+                  <app-button type="button" variant="secondary" (clicked)="startClear()" data-testid="evaluation-clear">Clear DNR</app-button>
+                }
+                @if (clearing()) {
+                  <div class="eval__clear" data-testid="evaluation-clear-form">
+                    <label class="eval__field">
+                      <span>Why is Do Not Return being lifted? (required)</span>
+                      <textarea rows="2" maxlength="500" [value]="clearReason()" (input)="clearReason.set($any($event.target).value)" data-testid="evaluation-clear-reason"></textarea>
+                    </label>
+                    @if (clearError(); as message) {
+                      <p class="eval__error" role="alert" data-testid="evaluation-clear-error">{{ message }}</p>
+                    }
+                    <div class="eval__actions">
+                      <app-button type="button" variant="danger" [disabled]="saving()" (clicked)="confirmClear()" data-testid="evaluation-clear-confirm">Clear Do Not Return</app-button>
+                      <app-button type="button" variant="ghost" (clicked)="cancelClear()">Keep Do Not Return</app-button>
+                    </div>
+                  </div>
+                }
+              }
+              @if (lastCleared(); as cleared) {
+                <p class="eval__muted" data-testid="evaluation-dnr-cleared">
+                  Do Not Return was cleared {{ cleared.doNotReturnClearedAt | date: 'mediumDate' }}@if (cleared.doNotReturnClearedByName) { by {{ cleared.doNotReturnClearedByName }}}@if (cleared.doNotReturnClearedReason) {: {{ cleared.doNotReturnClearedReason }}}.
+                </p>
+              }
+            </fieldset>
+          }
+
+          @if (error(); as message) {
+            <p class="eval__error" role="alert" data-testid="evaluation-error">{{ message }}</p>
+          }
+          <div class="eval__actions">
+            <app-button type="submit" variant="primary" [disabled]="saving()" data-testid="evaluation-save">{{ saving() ? 'Saving…' : 'Save evaluation' }}</app-button>
+          </div>
+        </form>
+      } @else {
+        <p class="eval__muted" data-testid="evaluation-readonly">
+          @if (mine(); as m) {
+            {{ ratingText(m.rating) }}. {{ rehireText(m.wouldRehire) }}.@if (m.note) { "{{ m.note }}" }
+          } @else {
+            Not evaluated yet.
+          }
+        </p>
+      }
+
+      @for (o of others(); track o.id) {
+        <p class="eval__muted" data-testid="evaluation-contact">
+          From {{ o.clientContactName || 'the facility' }}: {{ ratingText(o.rating) }}. {{ rehireText(o.wouldRehire) }}.@if (o.note) { "{{ o.note }}" }
+        </p>
+      }
+    }
+  </section>
+}

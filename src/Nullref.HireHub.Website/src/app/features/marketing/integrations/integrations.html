@@ -1,0 +1,112 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Integrations &amp; API</span>
+    <h1 class="mk-display">Your hiring data is <span class="mk-hl">yours to connect</span>.</h1>
+    <p class="mk-lead">
+      HireHub publishes your jobs where aggregators can find them, and its Integration API lets
+      partner sites work with your pipeline directly.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow"><span class="mk-pill mk-pill--green">Available today</span></span>
+      <h2 class="mk-h2">Feeds, tokens and chat alerts.</h2>
+    </div>
+    <div class="bento">
+      @for (c of today; track c.title; let i = $index) {
+        <div class="mk-card bento__item">
+          <span class="bento__n">{{ '0' + (i + 1) }}</span>
+          <span class="mk-icon-tile"><app-mk-icon [name]="c.icon" [size]="22" /></span>
+          <h3 class="mk-h3">{{ c.title }}</h3>
+          <p class="mk-body">{{ c.body }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="mk-section mk-section--surface">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow"><span class="mk-pill mk-pill--green">Available today</span></span>
+      <h2 class="mk-h2">The Integration API.</h2>
+      <p class="mk-lead">
+        A separate, machine-to-machine API for job boards and partner sites, authenticated with the
+        tokens above. Each partner is its own integration client, sees only the jobs and candidates
+        it sent, and can be switched off without touching the others.
+      </p>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Admin · Integrations</strong></div>
+        <div class="mk-mock__rows">
+          <div class="client">
+            <span><strong>Partner job board</strong><small>2 tokens · created by an admin</small></span>
+            <span class="mk-pill mk-pill--green">Active</span>
+          </div>
+          <div class="client">
+            <span><strong>Careers aggregator</strong><small>1 token · expires in 90 days</small></span>
+            <span class="mk-pill mk-pill--green">Active</span>
+          </div>
+          <div class="client client--off">
+            <span><strong>Retired integration</strong><small>Tokens revoked</small></span>
+            <span class="mk-pill">Inactive</span>
+          </div>
+        </div>
+      </div>
+      <div class="mk-float calls">
+        <span class="mk-stage"><span>Partner calls</span><span>Own IDs</span></span>
+        <code>PUT job</code>
+        <code>PUT candidate + application</code>
+        <code>GET application status</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk-container">
+    <ol class="api-grid">
+      @for (c of api; track c.title; let i = $index) {
+        <li>
+          <span class="bento__n">{{ '0' + (i + 1) }}</span>
+          <h3 class="mk-h3">{{ c.title }}</h3>
+          <p class="mk-body">{{ c.body }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">For job boards</span>
+      <h2 class="mk-h2">HireHub is the system of record behind you.</h2>
+      <p class="mk-lead">
+        If you run a job board or a niche hiring site, your employers can keep their pipeline in
+        HireHub while you keep the audience.
+      </p>
+      <ul class="mk-checklist">
+        <li>Your board pushes jobs and applicants in.</li>
+        <li>The employer works them in HireHub: stages, interviews, scorecards, offers.</li>
+        <li>Your board reads application status back for its own candidates.</li>
+      </ul>
+      <p class="mk-note">Jobs a partner sends are marked with the partner&rsquo;s name, and applications show where they came from. <a routerLink="/contact" class="mk-link">Talk to us</a> if you would like to connect your board.</p>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="board">
+        <div class="board__node">Partner site<small>pushes jobs and applicants</small></div>
+        <app-mk-icon name="arrow" [size]="22" />
+        <div class="board__node board__node--core">HireHub<small>system of record</small></div>
+        <app-mk-icon name="arrow" [size]="22" />
+        <div class="board__node">Status feed<small>read back by the partner</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-cta-band heading="Want to connect your board or your tools?" body="Tell us what you would like HireHub to talk to, and we will help you set up your integration." />

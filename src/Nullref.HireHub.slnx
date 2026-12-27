@@ -1,0 +1,35 @@
+<Solution>
+  <Folder Name="/artifacts/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Packages.props" />
+    <File Path="nuget.config" />
+  </Folder>
+  <Project Path="Nullref.HireHub.Communication/Nullref.HireHub.Communication.csproj" />
+  <Project Path="Nullref.HireHub.DocumentStorage/Nullref.HireHub.DocumentStorage.csproj" />
+  <Project Path="Nullref.HireHub.DocumentStorage.Tests/Nullref.HireHub.DocumentStorage.Tests.csproj" />
+  <Project Path="Nullref.HireHub.Geo/Nullref.HireHub.Geo.csproj" />
+  <Project Path="Nullref.HireHub.Geo.Tests/Nullref.HireHub.Geo.Tests.csproj" />
+  <Project Path="Nullref.HireHub.DataStorage.AdminDataContext.Migrations/Nullref.HireHub.DataStorage.AdminDataContext.Migrations.csproj" />
+  <Project Path="Nullref.HireHub.DataStorage.AdminDataContext/Nullref.HireHub.DataStorage.AdminDataContext.csproj" />
+  <Project Path="Nullref.HireHub.DataStorage.Migrations/Nullref.HireHub.DataStorage.Migrations.csproj" />
+  <Project Path="Nullref.HireHub.MockData/Nullref.HireHub.MockData.csproj" />
+  <Project Path="Nullref.HireHub.MockData.TestHarness/Nullref.HireHub.MockData.TestHarness.csproj" />
+  <Project Path="Nullref.HireHub.DataStorage.DemographicDataContext.Migrations/Nullref.HireHub.DataStorage.DemographicDataContext.Migrations.csproj" />
+  <Project Path="Nullref.HireHub.DataStorage.DemographicDataContext/Nullref.HireHub.DataStorage.DemographicDataContext.csproj" />
+  <Project Path="Nullref.HireHub.DataStorage.Domain.Types/Nullref.HireHub.DataStorage.Domain.Types.csproj" Id="153bb5f3-e05b-4a6b-86ba-2c821c6e3a46" />
+  <Project Path="Nullref.HireHub.DataStorage.MigrationBase/Nullref.HireHub.DataStorage.MigrationBase.csproj" />
+  <Project Path="Nullref.HireHub.Services.Core/Nullref.HireHub.Services.Core.csproj" />
+  <Project Path="Nullref.HireHub.Services.Core.Tests/Nullref.HireHub.Services.Core.Tests.csproj" />
+  <Project Path="Nullref.HireHub.DataStorage.TenantDataContext.Migrations/Nullref.HireHub.DataStorage.TenantDataContext.Migrations.csproj" />
+  <Project Path="Nullref.HireHub.DataStorage.TenantDataContext/Nullref.HireHub.DataStorage.TenantDataContext.csproj" />
+  <Project Path="Nullref.HireHub.Hosting/Nullref.HireHub.Hosting.csproj" />
+  <Project Path="Nullref.HireHub.IntegrationApi/Nullref.HireHub.IntegrationApi.csproj" />
+  <Project Path="Nullref.HireHub.IntegrationApi.ApiClient/Nullref.HireHub.IntegrationApi.ApiClient.csproj" />
+  <Project Path="Nullref.HireHub.IntegrationApi.Tests/Nullref.HireHub.IntegrationApi.Tests.csproj" />
+  <Project Path="Nullref.HireHub.MobileApi/Nullref.HireHub.MobileApi.csproj" />
+  <Project Path="Nullref.HireHub.MobileApi.Tests/Nullref.HireHub.MobileApi.Tests.csproj" />
+  <Project Path="Nullref.HireHub.Infrastructure/Nullref.HireHub.Infrastructure.csproj" />
+  <Project Path="Nullref.HireHub.Services.Models/Nullref.HireHub.Services.Models.csproj" />
+  <Project Path="Nullref.HireHub.RestApi/Nullref.HireHub.RestApi.csproj" />
+  <Project Path="Nullref.HireHub.RestApi.Tests/Nullref.HireHub.RestApi.Tests.csproj" />
+</Solution>

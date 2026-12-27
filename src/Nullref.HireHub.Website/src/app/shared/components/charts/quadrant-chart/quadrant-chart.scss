@@ -1,0 +1,132 @@
+// Chunk 65b: quadrant chart. Tokens follow styles.scss. A quadrant is told by its written name and a mark shape; colour is a bonus.
+:host {
+  display: block;
+}
+
+.qc__empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.qc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.qc__key {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+
+.qc__scroll {
+  overflow-x: auto;
+}
+
+.qc__svg {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  height: auto;
+}
+
+.qc__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.qc__frame {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.qc__tick,
+.qc__axis-title {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qc__axis-title {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.qc__corner {
+  fill: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.qc__divider {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+}
+
+.qc__divider-label {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.qc__bubble {
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible .qc__mark,
+  &:hover .qc__mark {
+    stroke: var(--color-text);
+    stroke-width: 2.5;
+  }
+}
+
+.qc__mark {
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+  fill-opacity: 0.85;
+
+  &--s1 {
+    fill: var(--chart-series-1);
+  }
+  &--s2 {
+    fill: var(--chart-series-2);
+  }
+  &--s3 {
+    fill: var(--chart-series-3);
+  }
+  &--s4 {
+    fill: var(--chart-series-4);
+  }
+}
+
+.qc__name {
+  fill: var(--color-text);
+  font-size: 10.5px;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 3px;
+}
+
+.qc__readout {
+  margin: 0.5rem 0 0;
+  min-height: 1.4em;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}

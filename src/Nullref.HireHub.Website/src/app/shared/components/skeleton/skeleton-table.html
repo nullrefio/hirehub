@@ -1,0 +1,14 @@
+<div class="skeleton-table">
+  <div class="skeleton-table__row skeleton-table__row--head">
+    @for (c of columnIndexes; track c) {
+      <app-skeleton width="50%" height="0.75rem" />
+    }
+  </div>
+  @for (r of rowIndexes; track r) {
+    <div class="skeleton-table__row">
+      @for (c of columnIndexes; track c) {
+        <app-skeleton [width]="(r + c) % 3 === 0 ? '80%' : (r + c) % 3 === 1 ? '60%' : '70%'" />
+      }
+    </div>
+  }
+</div>

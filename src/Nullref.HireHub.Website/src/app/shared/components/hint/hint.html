@@ -1,0 +1,34 @@
+@if (prefs.hintsEnabled()) {
+  <button
+    #btn
+    type="button"
+    class="hint__btn"
+    [attr.aria-label]="'Help: ' + title"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="popId"
+    (click)="toggle($event)"
+    (keydown.escape)="onEscape($event)"
+  >
+    ?
+  </button>
+}
+<!-- Moved to <body> after first render (see hint.ts); kept in the DOM so projection is stable. -->
+<div
+  #pop
+  class="hint__pop"
+  role="dialog"
+  [id]="popId"
+  [attr.aria-labelledby]="titleId"
+  [hidden]="!open() || !prefs.hintsEnabled()"
+  [style.top.px]="pos()?.top"
+  [style.left.px]="pos()?.left"
+  [style.visibility]="pos() ? null : 'hidden'"
+  (click)="$event.stopPropagation()"
+  (keydown.escape)="onEscape($event)"
+>
+  <p class="hint__title" [id]="titleId">{{ title }}</p>
+  <div class="hint__body"><ng-content /></div>
+  @if (guide) {
+    <a class="hint__link" [href]="guideUrl" target="_blank" rel="noopener">Read more in the guide</a>
+  }
+</div>

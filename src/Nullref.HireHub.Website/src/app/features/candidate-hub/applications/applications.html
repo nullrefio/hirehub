@@ -1,0 +1,114 @@
+<div class="hub-apps" [style.--color-primary]="me()?.companyPrimaryColorHex || null">
+  @if (loading()) {
+    <div class="hub-apps__skeleton" role="status" aria-busy="true" aria-label="Loading your applications">
+      <app-skeleton width="12rem" height="1.5rem" />
+      @for (i of [1, 2]; track i) {
+        <app-card>
+          <div class="hub-apps__skeleton-body">
+            <app-skeleton width="60%" height="1.4rem" />
+            <app-skeleton width="30%" height="1.5rem" />
+            <app-skeleton width="45%" />
+          </div>
+        </app-card>
+      }
+    </div>
+  } @else if (failed()) {
+    <app-card>
+      <div class="hub-apps__state" role="alert">
+        <h1 class="hub-apps__state-title">We couldn't load your applications</h1>
+        <p class="hub-apps__state-text">Something went wrong. Please try again.</p>
+        <app-button (clicked)="load()">Try again</app-button>
+      </div>
+    </app-card>
+  } @else {
+    @if (me(); as m) {
+      <header class="hub-apps__header">
+        <div class="hub-apps__brand">
+          @if (m.companyLogoUrl) {
+            <img class="hub-apps__logo" [src]="m.companyLogoUrl" [alt]="m.companyName + ' logo'" />
+          }
+          <div>
+            <p class="hub-apps__company">{{ m.companyName }}</p>
+            <h1 class="hub-apps__greeting">Hi {{ m.firstName }}</h1>
+          </div>
+        </div>
+        <div class="hub-apps__header-actions">
+          <a class="hub-apps__messages" [routerLink]="['/careers', tenantSlug, 'my', 'messages']">
+            Messages
+            @if (unread() > 0) {
+              <span class="hub-apps__badge" [attr.aria-label]="unread() + ' unread'">{{ unread() }}</span>
+            }
+          </a>
+          <app-button variant="secondary" (clicked)="signOut()">Sign out</app-button>
+        </div>
+      </header>
+    }
+
+    @if (applications().length === 0) {
+      <app-card>
+        <div class="hub-apps__state">
+          <h2 class="hub-apps__state-title">We don't see any applications for this email</h2>
+          <a class="hub-apps__link" [routerLink]="['/careers', tenantSlug]">View open positions</a>
+        </div>
+      </app-card>
+    } @else {
+      <ul class="hub-apps__list">
+        @for (app of applications(); track $index) {
+          <li>
+            <app-card class="hub-app">
+              <h2 class="hub-app__title">{{ app.jobTitle }}</h2>
+              <p class="hub-app__status">
+                <span class="hub-app__badge" [ngClass]="getStageBadgeClass(app.stageKind)">
+                  {{ app.stageLabel }}
+                </span>
+              </p>
+              <p class="hub-app__meta">Applied {{ app.appliedAt | date: 'mediumDate' }}</p>
+              <p class="hub-app__meta">In this stage since {{ app.enteredStageAt | date: 'mediumDate' }}</p>
+
+              @if (app.pendingActions.length > 0) {
+                <div class="hub-app__actions">
+                  @for (action of app.pendingActions; track $index) {
+                    <a class="hub-app__action" [routerLink]="actionLink(action)">
+                      {{ actionLabel(action) }}
+                    </a>
+                  }
+                </div>
+              }
+
+              @if (app.outcomeReasonName) {
+                <div class="hub-app__outcome">
+                  <span class="hub-app__label">Decision note</span>
+                  <p class="hub-app__outcome-text">{{ app.outcomeReasonName }}</p>
+                </div>
+              }
+
+              @if (app.contactName || app.contactEmail) {
+                <div class="hub-app__contact">
+                  <span class="hub-app__label">Recruiting contact</span>
+                  @if (app.contactName) {
+                    <p class="hub-app__contact-name">{{ app.contactName }}</p>
+                  }
+                  @if (app.contactEmail) {
+                    <a class="hub-app__contact-email" [href]="'mailto:' + app.contactEmail">
+                      {{ app.contactEmail }}
+                    </a>
+                  }
+                </div>
+              }
+
+              @if (app.ticketId) {
+                <a
+                  class="hub-app__message"
+                  [routerLink]="['/careers', tenantSlug, 'my', 'messages', 'new']"
+                  [queryParams]="{ ticketId: app.ticketId }"
+                >
+                  Message the recruiter
+                </a>
+              }
+            </app-card>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

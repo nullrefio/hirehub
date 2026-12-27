@@ -1,0 +1,105 @@
+.assignment {
+  margin-bottom: var(--space-4, 1rem);
+  padding: var(--space-3, 0.75rem);
+  border: 1px solid var(--color-border, #d0d5dd);
+  border-radius: var(--radius-md, 6px);
+}
+
+.assignment__title {
+  margin: 0 0 var(--space-2, 0.5rem);
+  font-size: 1rem;
+}
+
+.assignment__subtitle {
+  margin: var(--space-3, 0.75rem) 0 var(--space-1, 0.25rem);
+  font-size: 0.875rem;
+}
+
+.assignment__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+  margin-bottom: var(--space-2, 0.5rem);
+}
+
+/* Status is words plus an icon; the border style also differs per status so it never relies on colour alone. */
+.assignment__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--color-border, #d0d5dd);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--color-surface-muted, #f2f4f7);
+}
+
+.assignment__chip[data-status='Active'] {
+  border-color: var(--color-success, #067647);
+}
+
+.assignment__chip[data-status='EndedEarly'],
+.assignment__chip[data-status='Cancelled'] {
+  border-style: dashed;
+}
+
+.assignment__dates {
+  font-weight: 500;
+}
+
+.assignment__muted {
+  color: var(--color-text-muted, #5b6472);
+  font-weight: 400;
+}
+
+.assignment__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem var(--space-3, 0.75rem);
+  margin: 0;
+
+  dt {
+    color: var(--color-text-muted, #5b6472);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.assignment__history {
+  margin: 0;
+  padding-left: 1.25rem;
+
+  li {
+    margin-bottom: 0.25rem;
+  }
+}
+
+.assignment__note {
+  display: block;
+  font-style: italic;
+}
+
+.assignment__empty {
+  margin: 0 0 var(--space-2, 0.5rem);
+  color: var(--color-text-muted, #5b6472);
+}
+
+.assignment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+  margin-top: var(--space-3, 0.75rem);
+}
+
+.assignment__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link, #1d4ed8);
+  text-decoration: underline;
+  cursor: pointer;
+}

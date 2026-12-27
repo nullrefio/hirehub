@@ -1,0 +1,85 @@
+@if (isEmptyInbox()) {
+  <app-card>
+    <div class="msg-empty">
+      <h2 class="msg-empty__title">{{ emptyTitle() }}</h2>
+      @if (emptyBody()) {
+        <p class="msg-empty__body">{{ emptyBody() }}</p>
+      }
+      <ng-content select="[messaging-empty-action]" />
+    </div>
+  </app-card>
+} @else if (listError() && !hasSelection()) {
+  <app-card>
+    <div class="msg-empty" role="alert">
+      <p class="msg-empty__error">{{ listError() }}</p>
+      <app-button variant="secondary" (clicked)="loadList()">Retry</app-button>
+    </div>
+  </app-card>
+} @else {
+  <div class="msg-split" [class.msg-split--thread-open]="hasSelection()">
+    <aside class="msg-split__list" aria-label="Conversations">
+      <div class="msg-split__list-head">
+        <h2>Conversations</h2>
+        @if (conversations(); as list) {
+          <span class="msg-split__count">{{ list.length }}</span>
+        }
+        <label class="msg-split__archived">
+          <input type="checkbox" [checked]="includeArchived()" (change)="toggleArchived()" />
+          Archived
+        </label>
+      </div>
+      <div class="msg-split__list-scroll thin-scroll">
+        @if (conversations(); as list) {
+          @if (list.length === 0) {
+            <p class="msg-split__inline">No conversations yet.</p>
+          } @else {
+            <app-conversation-list
+              [conversations]="list"
+              [selectedId]="conversationId()"
+              [basePath]="basePath()"
+              [peerLink]="peerLink()"
+            />
+          }
+        } @else if (listError()) {
+          <p class="msg-split__inline" role="alert">{{ listError() }}</p>
+        } @else {
+          <div class="msg-split__skeleton" role="status" aria-busy="true" aria-label="Loading conversations">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="msg-split__skeleton-row">
+                <app-skeleton variant="circle" width="38px" height="38px" />
+                <div class="msg-split__skeleton-lines">
+                  <app-skeleton width="45%" />
+                  <app-skeleton width="70%" />
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </aside>
+
+    <section class="msg-split__thread" aria-label="Conversation">
+      @if (!hasSelection()) {
+        <div class="msg-placeholder">
+          <span class="msg-placeholder__icon" aria-hidden="true"><app-icon name="message-square" [size]="26" /></span>
+          <h2>Select a conversation</h2>
+          <p>Pick a conversation on the left to read the messages and reply.</p>
+        </div>
+      } @else {
+        <app-conversation-thread
+          [conversation]="conversation()"
+          [loading]="threadLoading()"
+          [error]="threadError()"
+          [sending]="sending()"
+          [sendError]="sendError()"
+          [archiving]="archiving()"
+          [backLink]="basePath()"
+          [peerLink]="peerLink()"
+          [ticketLink]="ticketLink()"
+          (sendMessage)="onSend($event)"
+          (archiveChanged)="onArchive($event)"
+        />
+      }
+    </section>
+  </div>
+}

@@ -1,0 +1,232 @@
+<div class="owner" data-testid="owner-tab">
+  @if (canSeeRates) {
+    <app-card class="flow-card" data-testid="owner-gp-card">
+      <div class="owner-heading">
+        <div>
+          <h3 class="flow-title">
+            Revenue on the books
+            <app-hint title="Why this matters" guide="ins-assignments">
+              <strong>Question:</strong> how much gross profit is already contracted, and how much is at stake when assignments end? <strong>Action:</strong> start the extension conversation early for the assignments ending in the thin weeks. Gross profit is the bill rate minus the pay rate, times the guaranteed hours; a part week is counted by the days worked. The expected line adds the upside at your own 12-month extension rate.
+            </app-hint>
+          </h3>
+          <p class="flow-subtitle">Gross profit of the assignments already booked, week by week, starting with this week.</p>
+          <div class="flow-export">
+            <app-export-csv-button path="/analytics/export" fileBase="booked-gp" subject="revenue on the books" [params]="gpExportParams()" [disabled]="!gp()" />
+          </div>
+        </div>
+        <div class="owner-toggle" role="group" aria-label="Weeks ahead" data-testid="owner-weeks">
+          @for (w of weekChoices; track w) {
+            <button type="button" class="flow-chip" [class.flow-chip--on]="weeks() === w" [attr.aria-pressed]="weeks() === w" (click)="setWeeks(w)" [attr.data-testid]="'owner-weeks-' + w">{{ w }} weeks</button>
+          }
+        </div>
+      </div>
+
+      @if (gpError(); as message) {
+        <p class="flow-error" role="alert" data-testid="owner-gp-error">{{ message }}</p>
+        <button type="button" class="flow-chip" (click)="loadGp()" data-testid="owner-gp-retry">Try again</button>
+      } @else if (!gp() && gpLoading()) {
+        <div role="status" aria-busy="true" aria-label="Loading revenue on the books">
+          <app-skeleton variant="block" height="14rem" />
+        </div>
+      } @else if (gp(); as r) {
+        <p class="owner-summary" data-testid="owner-gp-summary">{{ gpSummary() }}</p>
+        <div class="flow-frame" [class.flow-frame--stale]="gpLoading()">
+          <app-booked-gp-chart [chart]="gpChart()" [summary]="gpSummary()" />
+        </div>
+        @for (note of gpNotes(); track $index) {
+          <p class="owner-note" data-testid="owner-gp-note">{{ note }}</p>
+        }
+        @if (!gpChart().isEmpty) {
+          <button type="button" class="flow-chip flow-table-toggle" [attr.aria-expanded]="showGpTable()" aria-controls="owner-gp-table-region" (click)="showGpTable.set(!showGpTable())" data-testid="owner-gp-table-toggle">
+            {{ showGpTable() ? 'Hide table' : 'Show table' }}
+          </button>
+          @if (showGpTable() && gpTable(); as t) {
+            <div id="owner-gp-table-region" class="flow-table-wrap" tabindex="0" role="region" aria-label="Revenue on the books data table">
+              <table class="report-table flow-table" data-testid="owner-gp-table">
+                <caption class="visually-hidden">Gross profit on the books for each of the next {{ r.weekCount }} weeks</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Week</th>
+                    <th scope="col" class="text-right">Assignments</th>
+                    <th scope="col" class="text-right">Contracted</th>
+                    <th scope="col" class="text-right">Ending</th>
+                    <th scope="col" class="text-right">Upside</th>
+                    <th scope="col" class="text-right">Expected</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of t.rows; track row.key) {
+                    <tr>
+                      <th scope="row">{{ row.week }}</th>
+                      <td class="text-right font-mono">{{ row.assignments }}</td>
+                      <td class="text-right font-mono">{{ row.contracted }}</td>
+                      <td class="text-right font-mono">{{ row.ending }}</td>
+                      <td class="text-right font-mono">{{ row.upside }}</td>
+                      <td class="text-right font-mono">{{ row.expected }}</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">All {{ r.weekCount }} weeks</th>
+                    <td class="text-right font-mono">{{ t.total.assignments }}</td>
+                    <td class="text-right font-mono">{{ t.total.contracted }}</td>
+                    <td class="text-right font-mono">{{ t.total.ending }}</td>
+                    <td class="text-right font-mono">{{ t.total.upside }}</td>
+                    <td class="text-right font-mono">{{ t.total.expected }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          }
+        }
+      }
+    </app-card>
+  }
+
+  <app-card class="flow-card" data-testid="owner-heads-card">
+    <div class="owner-heading">
+      <div>
+        <h3 class="flow-title">
+          Heads on billing
+          <app-hint title="Why this matters" guide="ins-assignments">
+            <strong>Question:</strong> how many people are working for us each week, and how many will be in the coming weeks? <strong>Action:</strong> if the booked weeks ahead drop, there is placing to do now. A head is a person on a live assignment for at least one day of the week; weeks ahead count only assignments already booked. No money is shown here.
+          </app-hint>
+        </h3>
+        <p class="flow-subtitle">People on a live assignment each week: 25 weeks back, this week and 13 weeks ahead.</p>
+        <div class="flow-export">
+          <app-export-csv-button path="/analytics/export" fileBase="heads-on-billing" subject="heads on billing" [params]="headsExportParams()" [disabled]="!heads()" />
+        </div>
+      </div>
+    </div>
+
+    @if (headsError(); as message) {
+      <p class="flow-error" role="alert" data-testid="owner-heads-error">{{ message }}</p>
+      <button type="button" class="flow-chip" (click)="loadHeads()" data-testid="owner-heads-retry">Try again</button>
+    } @else if (!heads() && headsLoading()) {
+      <div role="status" aria-busy="true" aria-label="Loading heads on billing">
+        <app-skeleton variant="block" height="14rem" />
+      </div>
+    } @else if (heads(); as r) {
+      <p class="owner-summary" data-testid="owner-heads-summary">{{ headsSummary() }}</p>
+      <div class="flow-frame" [class.flow-frame--stale]="headsLoading()">
+        <app-heads-chart [chart]="headsChart()" [summary]="headsSummary()" />
+      </div>
+      @for (note of headsNotes(); track $index) {
+        <p class="owner-note" data-testid="owner-heads-note">{{ note }}</p>
+      }
+      @if (!r.isSuppressed) {
+        <button type="button" class="flow-chip flow-table-toggle" [attr.aria-expanded]="showHeadsTable()" aria-controls="owner-heads-table-region" (click)="showHeadsTable.set(!showHeadsTable())" data-testid="owner-heads-table-toggle">
+          {{ showHeadsTable() ? 'Hide table' : 'Show table' }}
+        </button>
+        @if (showHeadsTable()) {
+          <div id="owner-heads-table-region" class="flow-table-wrap" tabindex="0" role="region" aria-label="Heads on billing data table">
+            <table class="report-table flow-table" data-testid="owner-heads-table">
+              <caption class="visually-hidden">People on billing for each week from {{ r.from }} to {{ r.to }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Week</th>
+                  <th scope="col" class="text-right">People on billing</th>
+                  <th scope="col">When</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of headsTable(); track row.key) {
+                  <tr>
+                    <th scope="row">{{ row.week }}</th>
+                    <td class="text-right font-mono">{{ row.heads }}</td>
+                    <td>{{ row.status }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    }
+  </app-card>
+  @if (canSeeCandidates) {
+    <app-card class="flow-card" data-testid="owner-clear-card">
+      <div class="owner-heading">
+        <div>
+          <h3 class="flow-title">
+            Starts not clear
+            <app-hint title="Why this matters" guide="ins-assignments">
+              <strong>Question:</strong> which placements are about to start without every credential the job requires verified? <strong>Action:</strong> chase the missing documents now, before the first shift. A credential counts as outstanding when it is missing, expired, not yet verified or expires before the assignment ends. Gross profit at risk is the gross profit of the whole assignment.
+            </app-hint>
+          </h3>
+          <p class="flow-subtitle">Assignments starting in the next 14 days that still have a required credential outstanding. The same list is in the Queues page.</p>
+        </div>
+        @if (clearToStartTotal(); as total) {
+          <p class="owner-total" data-testid="owner-clear-total"><span class="owner-total__figure font-mono">{{ total }}</span> GP at risk</p>
+        }
+      </div>
+
+      @if (clearToStartError(); as message) {
+        <p class="flow-error" role="alert" data-testid="owner-clear-error">{{ message }}</p>
+        <button type="button" class="flow-chip" (click)="loadClearToStart()" data-testid="owner-clear-retry">Try again</button>
+      } @else if (!clearToStart() && clearToStartLoading()) {
+        <div role="status" aria-busy="true" aria-label="Loading starts not clear">
+          <app-skeleton variant="block" height="8rem" />
+        </div>
+      } @else if (clearToStart(); as r) {
+        <p class="owner-summary" data-testid="owner-clear-summary">{{ clearToStartSummary() }}</p>
+        @if (r.items.length > 0) {
+          <div class="flow-table-wrap" [class.flow-frame--stale]="clearToStartLoading()" tabindex="0" role="region" aria-label="Starts not clear data table">
+            <table class="report-table flow-table" data-testid="owner-clear-table">
+              <caption class="visually-hidden">Assignments starting in the next {{ r.days }} days that are not clear to start, with what is outstanding</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Candidate</th>
+                  <th scope="col">Job</th>
+                  <th scope="col">Starts</th>
+                  <th scope="col">Days</th>
+                  <th scope="col">Missing</th>
+                  @if (!r.ratesHidden) {
+                    <th scope="col" class="text-right">GP</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of clearToStartRows(); track row.key) {
+                  <tr data-testid="owner-clear-row">
+                    <th scope="row"><a [routerLink]="['/candidates', row.candidateId]">{{ row.candidate }}</a></th>
+                    <td>{{ row.job }}</td>
+                    <td>{{ row.starts }}</td>
+                    <td>{{ row.days }}</td>
+                    <td>{{ row.missing }} <span class="visually-hidden">({{ row.progress }})</span></td>
+                    @if (!r.ratesHidden) {
+                      <td class="text-right font-mono">{{ row.gp }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </app-card>
+  }
+  <div class="owner-range" role="group" aria-label="Date range for the client cards" data-testid="owner-range">
+    <span class="owner-range__label">Clients, trailing range:</span>
+    @for (d of rangeChoices; track d) {
+      <button type="button" class="flow-chip" [class.flow-chip--on]="rangeDays() === d" [attr.aria-pressed]="rangeDays() === d" (click)="setRange(d)" [attr.data-testid]="'owner-range-' + d">Last {{ d }} days</button>
+    }
+  </div>
+
+  <app-client-quadrant-section [report]="scorecards()" [canViewRates]="canSeeRates" [loading]="scorecardsLoading()" [error]="scorecardsError()" (retry)="loadScorecards()" />
+
+  @if (canSeeRates) {
+    <app-gp-treemap-section [report]="concentration()" [loading]="concentrationLoading()" [error]="concentrationError()" (retry)="loadConcentration()" />
+  }
+
+  <app-fall-offs-report />
+
+  <app-evaluations-report />
+
+  <app-retention-report />
+
+  <app-placement-map-report />
+
+  <app-file-completeness-card />
+</div>

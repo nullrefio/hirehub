@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REPLACE_WITH_APPLE_TEAM_ID.cc.hirehub.app"],
+        "components": [
+          { "/": "/careers/*/my/verify", "comment": "Candidate sign-in link of the mobile email" },
+          { "/": "/app/*", "comment": "Get the app link with the agency preselected" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,416 @@
+<div class="page pipelines-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Pipeline Workflow<app-hint title="Pipeline workflow" guide="a9">Optional. Without transitions, a card can move from any stage to any other. Add one when HireHub should check something before a move (a <strong>rule</strong>) or do something after it (an <strong>effect</strong>).</app-hint></h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="pipelines" />
+    </div>
+  </div>
+
+  @if (pipelinesLoading()) {
+    <div class="pipelines-page__skeleton" role="status" aria-busy="true" aria-label="Loading pipelines">
+      <app-skeleton width="30%" height="0.85rem" />
+      <app-skeleton variant="block" height="2.25rem" />
+    </div>
+    <app-skeleton-list [rows]="3" [lines]="2" label="Loading transitions" />
+  } @else if (pipelines().length === 0) {
+    <p class="pipelines-page__status">No pipelines found.</p>
+  } @else {
+    <app-form-field label="Pipeline" data-tour="pipelines-select">
+      <app-hint title="Pipelines and stages" guide="a9">Adding, renaming or reordering stages, adding a second pipeline, or setting stage time targets isn't in the app yet (stage ticket limits are set below). Ask HireHub support; new stages then appear here and on the board automatically.</app-hint>
+      <select [value]="selectedPipelineId()" (change)="onPipelineChange($event)">
+        @for (p of pipelines(); track p.id) {
+          <option [value]="p.id">{{ p.name }}{{ p.isDefault ? ' (default)' : '' }}</option>
+        }
+      </select>
+    </app-form-field>
+  }
+
+  @if (selectedPipeline(); as pipeline) {
+    <div class="pipelines-page__limits" data-tour="pipelines-limits">
+      <h2>Stage limits<app-hint title="Stage limits" guide="a9">Optional soft limits on how many cards a board column should hold. Over the maximum, the column count turns amber with a warning icon; below the minimum, the column shows a quiet hint. Neither one stops a card being moved. Leave a box empty for no limit.</app-hint></h2>
+      <app-card>
+        @for (stage of stagesFor(pipeline); track stage.id) {
+          <div class="pipelines-page__limit-row">
+            <span class="pipelines-page__stage-name">{{ stage.name }}</span>
+            <label class="pipelines-page__limit-field">
+              <span>Min</span>
+              <input type="text" inputmode="numeric" [value]="limitText(stage, 'min')" (input)="onLimitInput(stage, 'min', $event)" [attr.aria-label]="'Minimum cards in ' + stage.name" [attr.aria-invalid]="limitError(stage) ? 'true' : null" />
+            </label>
+            <label class="pipelines-page__limit-field">
+              <span>Max</span>
+              <input type="text" inputmode="numeric" [value]="limitText(stage, 'max')" (input)="onLimitInput(stage, 'max', $event)" [attr.aria-label]="'Maximum cards in ' + stage.name" [attr.aria-invalid]="limitError(stage) ? 'true' : null" />
+            </label>
+            <app-button variant="secondary" [disabled]="!limitsDirty(stage) || !!limitError(stage) || savingLimits().has(stage.id)" (clicked)="saveLimits(stage)">
+              {{ savingLimits().has(stage.id) ? 'Saving…' : 'Save' }}
+            </app-button>
+            @if (limitError(stage)) {
+              <p class="pipelines-page__limit-error" role="alert">{{ limitError(stage) }}</p>
+            }
+          </div>
+        }
+      </app-card>
+    </div>
+
+    <div class="pipelines-page__transitions-header">
+      <h2>Transitions<app-hint title="Transitions" guide="a9">A transition is one move between two stages, such as Screening → Interview. Its rules and effects apply only to that move; moves without a transition stay allowed.</app-hint></h2>
+      <app-button data-tour="pipelines-new-transition" (clicked)="startCreateTransition()">New transition</app-button>
+    </div>
+
+    @if (showTransitionForm()) {
+<app-modal [title]="editingTransitionId() ? 'Edit transition' : 'New transition'" size="md" (closed)="cancelTransitionForm()">
+        <form [formGroup]="transitionForm" (ngSubmit)="submitTransition()">
+          <div class="pipelines-page__form-help">
+            <app-page-help key="pipelines-transition" [page]="false" />
+          </div>
+          <app-form-field label="From stage" hint="Leave as (Any stage) for a global transition.">
+            <app-hint title="From stage" guide="a9"><strong>(Any stage)</strong> covers every route into the To stage. If both exist, a transition from a specific stage is used instead of the (Any stage) one.</app-hint>
+            <select formControlName="fromStageId">
+              <option value="">(Any stage)</option>
+              @for (stage of stagesFor(pipeline); track stage.id) {
+                <option [value]="stage.id">{{ stage.name }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field label="To stage">
+            <select formControlName="toStageId">
+              <option value="" disabled>Select a stage</option>
+              @for (stage of stagesFor(pipeline); track stage.id) {
+                <option [value]="stage.id">{{ stage.name }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field label="Name">
+            <input type="text" formControlName="name" />
+          </app-form-field>
+          <app-toggle formControlName="isActive">Active<app-hint title="Active" guide="a9">Turn off to pause this transition's rules and effects without deleting it. An inactive transition is ignored, so the move is allowed.</app-hint></app-toggle>
+          <div class="modal-actions">
+<app-button variant="ghost" type="button" (clicked)="cancelTransitionForm()">
+              Cancel
+            </app-button>
+<app-button type="submit" [disabled]="savingTransition()">{{ editingTransitionId() ? 'Save changes' : 'Save transition' }}</app-button>
+</div>
+        </form>
+</app-modal>
+    }
+
+    @if (loadingTransitions()) {
+      <app-skeleton-list [rows]="3" [lines]="2" label="Loading transitions" />
+    } @else if (loadError()) {
+      <p class="pipelines-page__load-error">Couldn't load transitions from the server.</p>
+    } @else {
+      @for (transition of transitions(); track transition.id) {
+        <app-card>
+          <div class="pipelines-page__transition-row">
+            <div class="pipelines-page__transition-summary">
+              <span class="pipelines-page__stage-name">{{ stageName(transition.fromStageId) }}</span>
+              <span class="pipelines-page__arrow">&rarr;</span>
+              <span class="pipelines-page__stage-name">{{ stageName(transition.toStageId) }}</span>
+              <span class="pipelines-page__transition-name">{{ transition.name }}</span>
+              <span
+                class="pipelines-page__status-pill"
+                [class.pipelines-page__status-pill--inactive]="!transition.isActive"
+              >
+                {{ transition.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+            <div class="pipelines-page__row-actions">
+              <app-button variant="ghost" (clicked)="toggleExpanded(transition)">
+                {{
+                  expandedTransitionId() === transition.id
+                    ? 'Hide rules & effects'
+                    : 'Rules & effects'
+                }}
+              </app-button>
+              <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEditTransition(transition)">
+                <app-icon name="pencil" />
+              </button>
+              <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="deleteTransition(transition)">
+                <app-icon name="trash" />
+              </button>
+            </div>
+          </div>
+
+          @if (expandedTransitionId() === transition.id) {
+            <div class="pipelines-page__expanded">
+              <div class="pipelines-page__section">
+                <div class="pipelines-page__section-header">
+                  <h3>Rules<app-hint title="Rules" guide="a9">Checks made before a card can make this move. If one fails, the move is blocked and the person moving the card sees the error message.</app-hint></h3>
+                  <app-button variant="secondary" (clicked)="startCreateRule(transition)">Add rule</app-button>
+                </div>
+
+                <ul class="pipelines-page__item-list">
+                  @for (rule of transition.rules; track rule.id) {
+                    <li class="pipelines-page__item-row">
+                      <div class="pipelines-page__item-summary">
+                        <span class="pipelines-page__item-kind">{{ rule.ruleKind }}</span>
+                        <span class="pipelines-page__item-phase">{{ rule.phase }}</span>
+                        <span class="pipelines-page__item-ordinal">#{{ rule.ordinal }}</span>
+                        <span class="pipelines-page__item-description">
+                          {{ ruleDescription(rule) }}
+                        </span>
+                      </div>
+                      <div class="pipelines-page__row-actions">
+                        <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEditRule(transition, rule)">
+                          <app-icon name="pencil" />
+                        </button>
+                        <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="deleteRule(transition, rule)">
+                          <app-icon name="trash" />
+                        </button>
+                      </div>
+                    </li>
+                  } @empty {
+                    <li class="pipelines-page__item-empty">
+                      No rules yet — this transition is unconditional.
+                    </li>
+                  }
+                </ul>
+
+                @if (activeRuleTransitionId() === transition.id) {
+<app-modal [title]="editingRuleId() ? 'Edit rule' : 'New rule'" size="md" (closed)="cancelRuleForm()">
+                  <form
+                    [formGroup]="ruleForm"
+                    (ngSubmit)="submitRule(transition)"
+                  >
+                    <div class="pipelines-page__form-help">
+                      <app-page-help key="pipelines-rule" [page]="false" />
+                    </div>
+                    <app-form-field label="Rule kind">
+                      <app-hint title="Rule kind" guide="a9">Checks that…<br><strong>MinScorecards</strong>: at least N scorecards are submitted.<br><strong>HasAttachment</strong>: a resume is on file.<br><strong>FieldRequired</strong>: a custom field is filled in.<br><strong>AllInterviewsComplete</strong>: every scheduled interview has taken place.<br><strong>DaysInStageAtLeast</strong>: the card has waited N days.<br><strong>ActorHasJobRole</strong>: the mover holds a given role on the job.<br>The note under the form explains the others.</app-hint>
+                      <select formControlName="ruleKind">
+                        @for (kind of ruleKinds; track kind) {
+                          <option [value]="kind">{{ kind }}</option>
+                        }
+                      </select>
+                    </app-form-field>
+                    <app-form-field
+                      label="Phase"
+                      hint="Condition hides the option before submission; Validator rejects the submission with an error. MoveStage enforces both regardless of phase."
+                    >
+                      <app-hint title="Phase" guide="a9"><strong>Condition</strong>: the stage button is greyed out with the message before anyone tries. <strong>Validator</strong>: the move is refused with the message when submitted. Either way, the move is blocked until the rule passes.</app-hint>
+                      <select formControlName="phase">
+                        @for (phase of rulePhases; track phase) {
+                          <option [value]="phase">{{ phase }}</option>
+                        }
+                      </select>
+                    </app-form-field>
+                    <app-form-field label="Ordinal">
+                      <input type="number" formControlName="ordinal" />
+                    </app-form-field>
+                    <app-form-field
+                      label="Error message"
+                      hint="Optional — overrides this rule kind's default failure message."
+                    >
+                      <app-hint title="Error message" guide="a9">What people see when this rule blocks a move. Make it say what to do, e.g. "Get at least one scorecard submitted first."</app-hint>
+                      <input type="text" formControlName="errorMessage" />
+                    </app-form-field>
+
+                    @if (ruleKindNeedsConfig(ruleForm.getRawValue().ruleKind)) {
+                      @switch (ruleForm.getRawValue().ruleKind) {
+                        @case (RuleKindConstants.ActorHasJobRole) {
+                          <app-form-field label="Job role">
+                            <select formControlName="jobRole">
+                              <option value="" disabled>Select a job role</option>
+                              @for (role of jobRoles; track role) {
+                                <option [value]="role">{{ role }}</option>
+                              }
+                            </select>
+                          </app-form-field>
+                        }
+                        @case (RuleKindConstants.HasPassedStage) {
+                          <app-form-field label="Stage">
+                            <select formControlName="stageId">
+                              <option value="" disabled>Select a stage</option>
+                              @for (stage of stagesFor(pipeline); track stage.id) {
+                                <option [value]="stage.id">{{ stage.name }}</option>
+                              }
+                            </select>
+                          </app-form-field>
+                        }
+                        @case (RuleKindConstants.FieldRequired) {
+                          <app-form-field label="Custom field">
+                            <select formControlName="customFieldId">
+                              <option value="" disabled>Select a field</option>
+                              @for (field of customFields(); track field.id) {
+                                <option [value]="field.id">{{ field.name }}</option>
+                              }
+                            </select>
+                          </app-form-field>
+                        }
+                        @case (RuleKindConstants.CustomFieldMatches) {
+                          <app-form-field label="Custom field">
+                            <select formControlName="customFieldId">
+                              <option value="" disabled>Select a field</option>
+                              @for (field of customFields(); track field.id) {
+                                <option [value]="field.id">{{ field.name }}</option>
+                              }
+                            </select>
+                          </app-form-field>
+                          <app-form-field label="Operator">
+                            <select formControlName="operator">
+                              <option value="" disabled>Select an operator</option>
+                              @for (op of filterOperators; track op) {
+                                <option [value]="op">{{ op }}</option>
+                              }
+                            </select>
+                          </app-form-field>
+                          <app-form-field label="Value">
+                            <input type="text" formControlName="value" />
+                          </app-form-field>
+                        }
+                        @case (RuleKindConstants.MinScorecards) {
+                          <app-form-field label="Minimum submitted scorecards">
+                            <input type="number" formControlName="minCount" />
+                          </app-form-field>
+                        }
+                        @case (RuleKindConstants.DaysInStageAtLeast) {
+                          <app-form-field label="Days in stage">
+                            <input type="number" formControlName="days" />
+                          </app-form-field>
+                        }
+                      }
+                    } @else {
+                      <p class="pipelines-page__no-config-note">
+                        This rule kind takes no configuration
+                        @switch (ruleForm.getRawValue().ruleKind) {
+                          @case (RuleKindConstants.NotSameActorAs) {
+                            — it always checks that the mover isn't the ticket's own scorecard
+                            submitter.
+                          }
+                          @case (RuleKindConstants.AllInterviewsComplete) {
+                            — it always checks every non-cancelled interview's scheduled window
+                            has passed.
+                          }
+                          @case (RuleKindConstants.OpeningApproved) {
+                            — it always checks the job has an approved, open, unfilled opening.
+                          }
+                          @case (RuleKindConstants.HasAttachment) {
+                            — it always checks the candidate has a resume on file.
+                          }
+                        }
+                      </p>
+                    }
+
+                    <div class="modal-actions">
+<app-button variant="ghost" type="button" (clicked)="cancelRuleForm()">
+                        Cancel
+                      </app-button>
+<app-button type="submit" [disabled]="savingRule()">
+                        {{ editingRuleId() ? 'Save changes' : 'Save rule' }}
+                      </app-button>
+</div>
+                  </form>
+</app-modal>
+                }
+              </div>
+
+              <div class="pipelines-page__section">
+                <div class="pipelines-page__section-header">
+                  <h3>Effects<app-hint title="Effects" guide="a9">Actions HireHub takes after a card makes this move, such as emailing the candidate an interview invitation.</app-hint></h3>
+                  <app-button variant="secondary" (clicked)="startCreateEffect(transition)">Add effect</app-button>
+                </div>
+
+                <ul class="pipelines-page__item-list">
+                  @for (effect of transition.effects; track effect.id) {
+                    <li class="pipelines-page__item-row">
+                      <div class="pipelines-page__item-summary">
+                        <span class="pipelines-page__item-kind">{{ effect.effectKind }}</span>
+                        <span class="pipelines-page__item-ordinal">#{{ effect.ordinal }}</span>
+                        <span class="pipelines-page__item-description">
+                          {{ effectDescription(effect) }}
+                        </span>
+                      </div>
+                      <div class="pipelines-page__row-actions">
+                        <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEditEffect(transition, effect)">
+                          <app-icon name="pencil" />
+                        </button>
+                        <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="deleteEffect(transition, effect)">
+                          <app-icon name="trash" />
+                        </button>
+                      </div>
+                    </li>
+                  } @empty {
+                    <li class="pipelines-page__item-empty">No effects yet.</li>
+                  }
+                </ul>
+
+                @if (activeEffectTransitionId() === transition.id) {
+<app-modal [title]="editingEffectId() ? 'Edit effect' : 'New effect'" size="md" (closed)="cancelEffectForm()">
+                  <form
+                    [formGroup]="effectForm"
+                    (ngSubmit)="submitEffect(transition)"
+                  >
+                    <div class="pipelines-page__form-help">
+                      <app-page-help key="pipelines-effect" [page]="false" />
+                    </div>
+                    <app-form-field label="Effect kind">
+                      <app-hint title="Effect kind" guide="a9"><strong>SendEmail</strong>: sends the chosen email template to the candidate.<br><strong>SetCustomField</strong>: fills in a custom field on the card.<br><strong>AddNote</strong>: adds a note to the card.<br><strong>CreateAssignment</strong>: records the placement when the job has start and end dates. Added to hire moves by default.<br><strong>CreateSubmittal</strong>: records that the candidate was sent to a client contact. Added to the forward move into a Submitted to client stage by default.</app-hint>
+                      <select formControlName="effectKind">
+                        @for (kind of effectKinds; track kind) {
+                          <option [value]="kind">{{ kind }}</option>
+                        }
+                      </select>
+                    </app-form-field>
+                    <app-form-field
+                      label="Ordinal"
+                      hint="Execution order among this transition's effects, after the move commits."
+                    >
+                      <input type="number" formControlName="ordinal" />
+                    </app-form-field>
+
+                    @switch (effectForm.getRawValue().effectKind) {
+                      @case (EffectKindConstants.SendEmail) {
+                        <app-form-field label="Email template">
+                          <select formControlName="emailTemplateId">
+                            <option value="" disabled>Select a template</option>
+                            @for (template of emailTemplates(); track template.id) {
+                              <option [value]="template.id">{{ template.name }}</option>
+                            }
+                          </select>
+                        </app-form-field>
+                      }
+                      @case (EffectKindConstants.SetCustomField) {
+                        <app-form-field label="Custom field">
+                          <select formControlName="customFieldId">
+                            <option value="" disabled>Select a field</option>
+                            @for (field of customFields(); track field.id) {
+                              <option [value]="field.id">{{ field.name }}</option>
+                            }
+                          </select>
+                        </app-form-field>
+                        <app-form-field label="Value">
+                          <input type="text" formControlName="value" />
+                        </app-form-field>
+                      }
+                      @case (EffectKindConstants.AddNote) {
+                        <app-form-field label="Note text">
+                          <input type="text" formControlName="value" />
+                        </app-form-field>
+                      }
+                    }
+
+                    <div class="modal-actions">
+<app-button variant="ghost" type="button" (clicked)="cancelEffectForm()">
+                        Cancel
+                      </app-button>
+<app-button type="submit" [disabled]="savingEffect()">
+                        {{ editingEffectId() ? 'Save changes' : 'Save effect' }}
+                      </app-button>
+</div>
+                  </form>
+</app-modal>
+                }
+              </div>
+            </div>
+          }
+        </app-card>
+      } @empty {
+        <p class="pipelines-page__status">
+          No transitions configured for this pipeline yet — every move between its stages is
+          currently unconditional.
+        </p>
+      }
+    }
+  }
+</div>

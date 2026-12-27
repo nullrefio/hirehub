@@ -1,0 +1,334 @@
+<div class="job-scorecard-page">
+  <div class="job-scorecard-page__topbar">
+  <a class="job-scorecard-page__back" routerLink="/jobs">&larr; Jobs</a>
+  <app-page-help key="job-scorecard" />
+  </div>
+
+  <h1 data-tour="scorecard-kickoff">
+    Kickoff
+    <app-hint title="Kickoff" guide="b1">The brief agreed with the client: objectives (how many hires, by when) and must-have qualifications. The hiring manager, recruiter and coordinator each sign it as a written record.</app-hint>
+  </h1>
+  @if (kickoffLoading()) {
+    <app-card>
+      <div class="job-scorecard-page__skeleton" role="status" aria-busy="true" aria-label="Loading kickoff">
+        <app-skeleton width="8rem" height="0.75rem" />
+        <app-skeleton width="90%" />
+        <app-skeleton width="70%" />
+        <app-skeleton width="8rem" height="0.75rem" />
+        <app-skeleton width="80%" />
+      </div>
+    </app-card>
+  } @else if (kickoffLoadError()) {
+    <p class="job-scorecard-page__load-error">
+      Couldn't load this job's kickoff from the server.
+    </p>
+  } @else if (noKickoff()) {
+    <app-card>
+      @if (auth.hasPermission(Permission.ManageJobs)) {
+        <p>This job doesn't have a kickoff yet.</p>
+        @if (creatingKickoff()) {
+          <form [formGroup]="kickoffForm" (ngSubmit)="submitCreateKickoff()">
+            <app-form-field label="Objectives">
+              <textarea rows="4" formControlName="objectives"></textarea>
+            </app-form-field>
+            <app-form-field label="Qualifications">
+              <textarea rows="4" formControlName="qualifications"></textarea>
+            </app-form-field>
+            <div class="job-scorecard-page__form-actions">
+              <app-button type="submit" [disabled]="savingKickoff()">Create kickoff</app-button>
+              <app-button variant="ghost" type="button" (clicked)="cancelCreateKickoff()">
+                Cancel
+              </app-button>
+            </div>
+          </form>
+        } @else {
+          <app-button (clicked)="startCreateKickoff()">Create kickoff</app-button>
+        }
+      } @else {
+        <p>No kickoff has been created for this job yet.</p>
+      }
+    </app-card>
+  } @else if (kickoff(); as k) {
+    <app-card>
+      <p class="job-scorecard-page__kickoff-status">
+        {{ k.isFullySignedOff ? 'Fully signed off' : signedOffCount() + ' of 3 signed' }}
+      </p>
+
+      @if (editingKickoff()) {
+        <form [formGroup]="kickoffForm" (ngSubmit)="submitEditKickoff()">
+          <app-form-field label="Objectives">
+            <textarea rows="4" formControlName="objectives"></textarea>
+          </app-form-field>
+          <app-form-field label="Qualifications">
+            <textarea rows="4" formControlName="qualifications"></textarea>
+          </app-form-field>
+          <div class="job-scorecard-page__form-actions">
+            <app-button type="submit" [disabled]="savingKickoff()">Save changes</app-button>
+            <app-button variant="ghost" type="button" (clicked)="cancelEditKickoff()">
+              Cancel
+            </app-button>
+          </div>
+        </form>
+      } @else {
+        <div class="job-scorecard-page__kickoff-field">
+          <h3>Objectives</h3>
+          <p>{{ k.objectives }}</p>
+        </div>
+        <div class="job-scorecard-page__kickoff-field">
+          <h3>Qualifications</h3>
+          <p>{{ k.qualifications }}</p>
+        </div>
+        @if (auth.hasPermission(Permission.ManageJobs)) {
+          <app-button variant="ghost" (clicked)="startEditKickoff()">Edit</app-button>
+        }
+      }
+
+      <h3 data-tour="scorecard-signoff">
+        Sign-off
+        <app-hint title="Signing the kickoff" guide="b1">Each button works only for the person who holds that role on this job. Whoever created the job is its Recruiter. For now, HireHub support assigns the Hiring Manager and Coordinator.</app-hint>
+      </h3>
+      <ul class="job-scorecard-page__attribute-list">
+        <li class="job-scorecard-page__attribute-row">
+          <span>Hiring Manager</span>
+          @if (k.hiringManagerApprovedAt) {
+            <span class="job-scorecard-page__signoff-signed">
+              Signed by {{ signerName(k.hiringManagerApprovedByUserId) }} on
+              {{ k.hiringManagerApprovedAt | date: 'medium' }}
+            </span>
+          } @else {
+            <app-button
+              variant="secondary"
+              [disabled]="!canSign(jobRoles.HiringManager) || signingRole() !== null"
+              [title]="signTooltip(jobRoles.HiringManager)"
+              (clicked)="signAsHiringManager()"
+            >
+              Sign as Hiring Manager
+            </app-button>
+          }
+        </li>
+        <li class="job-scorecard-page__attribute-row">
+          <span>Recruiter</span>
+          @if (k.recruiterApprovedAt) {
+            <span class="job-scorecard-page__signoff-signed">
+              Signed by {{ signerName(k.recruiterApprovedByUserId) }} on
+              {{ k.recruiterApprovedAt | date: 'medium' }}
+            </span>
+          } @else {
+            <app-button
+              variant="secondary"
+              [disabled]="!canSign(jobRoles.Recruiter) || signingRole() !== null"
+              [title]="signTooltip(jobRoles.Recruiter)"
+              (clicked)="signAsRecruiter()"
+            >
+              Sign as Recruiter
+            </app-button>
+          }
+        </li>
+        <li class="job-scorecard-page__attribute-row">
+          <span>Coordinator</span>
+          @if (k.coordinatorApprovedAt) {
+            <span class="job-scorecard-page__signoff-signed">
+              Signed by {{ signerName(k.coordinatorApprovedByUserId) }} on
+              {{ k.coordinatorApprovedAt | date: 'medium' }}
+            </span>
+          } @else {
+            <app-button
+              variant="secondary"
+              [disabled]="!canSign(jobRoles.Coordinator) || signingRole() !== null"
+              [title]="signTooltip(jobRoles.Coordinator)"
+              (clicked)="signAsCoordinator()"
+            >
+              Sign as Coordinator
+            </app-button>
+          }
+        </li>
+      </ul>
+    </app-card>
+  }
+
+  @if (auth.hasPermission(Permission.ManageJobs)) {
+    <h1 data-tour="scorecard-posting">
+      Posting history
+      <app-hint title="Posting history" guide="b1">A copy of the title, location and pay range each time the job was published to your careers site, kept as a record of what was advertised. Publishing is done by HireHub support for now.</app-hint>
+    </h1>
+    @if (postingHistoryLoading()) {
+      <app-card [flush]="true">
+        <app-skeleton-table [rows]="3" [columns]="4" label="Loading posting history" />
+      </app-card>
+    } @else if (postingHistoryLoadError()) {
+      <p class="job-scorecard-page__load-error">
+        Couldn't load this job's posting history from the server.
+      </p>
+    } @else {
+      <app-card>
+        @if (sortedPostingHistory().length === 0) {
+          <p>No posting snapshots yet.</p>
+        } @else {
+          <table class="job-scorecard-page__posting-history-table">
+            <thead>
+              <tr>
+                <th>Captured</th>
+                <th>Title</th>
+                <th>Location</th>
+                <th>Compensation</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (snapshot of sortedPostingHistory(); track snapshot.id) {
+                <tr>
+                  <td>{{ snapshot.capturedAt | date: 'medium' }}</td>
+                  <td>{{ snapshot.title }}</td>
+                  <td>{{ snapshot.location || '—' }}</td>
+                  <td>{{ formatCompensation(snapshot) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </app-card>
+    }
+  }
+
+  @if (loading()) {
+    <h1>Scorecard</h1>
+    <app-card>
+      <div class="job-scorecard-page__skeleton" role="status" aria-busy="true" aria-label="Loading scorecard">
+        <app-skeleton width="30%" height="1.25rem" />
+        <app-skeleton width="85%" />
+        <app-skeleton width="65%" />
+        <app-skeleton width="75%" />
+      </div>
+    </app-card>
+  } @else if (loadError()) {
+    <p class="job-scorecard-page__load-error">
+      Couldn't load this job's scorecard from the server.
+    </p>
+  } @else if (noScorecard()) {
+    <h1 data-tour="scorecard-scorecard">
+      Scorecard
+      <app-hint title="Scorecard" guide="b1">What interviewers rate for this job: up to 4 categories with up to 6 attributes each. Interview kits pick their focus attributes from this list, so set it up before the first interview.</app-hint>
+    </h1>
+    <app-card>
+      <p>This job doesn't have a scorecard yet.</p>
+      @if (creatingScorecard()) {
+        <form [formGroup]="createForm" (ngSubmit)="submitCreateScorecard()">
+          <app-form-field label="Scorecard name">
+            <input type="text" formControlName="name" />
+          </app-form-field>
+          <div class="job-scorecard-page__form-actions">
+            <app-button type="submit" [disabled]="savingScorecard()">Create scorecard</app-button>
+            <app-button variant="ghost" type="button" (clicked)="cancelCreateScorecard()">
+              Cancel
+            </app-button>
+          </div>
+        </form>
+      } @else {
+        <app-button (clicked)="startCreateScorecard()">Create scorecard</app-button>
+      }
+    </app-card>
+  } @else if (scorecard(); as sc) {
+    <h1 data-tour="scorecard-scorecard">
+      {{ sc.name }}
+      <app-hint title="Scorecard" guide="b1">What interviewers rate for this job: up to 4 categories with up to 6 attributes each. Interview kits pick their focus attributes from this list, so set it up before the first interview.</app-hint>
+    </h1>
+
+    @for (category of sc.categories; track category.id) {
+      <app-card>
+        <div class="job-scorecard-page__category-header">
+          <h2>{{ category.name }}</h2>
+          <div class="job-scorecard-page__row-actions">
+            <app-button variant="ghost" (clicked)="startEditCategory(category)">Edit</app-button>
+            <app-button variant="danger" (clicked)="deleteCategory(category)">Delete</app-button>
+          </div>
+        </div>
+
+        @if (showCategoryForm() && editingCategoryId() === category.id) {
+          <form [formGroup]="categoryForm" (ngSubmit)="submitCategory()">
+            <app-form-field label="Category name">
+              <input type="text" formControlName="name" />
+            </app-form-field>
+            <app-form-field label="Display order">
+              <input type="number" formControlName="displayOrder" />
+            </app-form-field>
+            <div class="job-scorecard-page__form-actions">
+              <app-button type="submit" [disabled]="savingCategory()">Save changes</app-button>
+              <app-button variant="ghost" type="button" (clicked)="cancelCategoryForm()">
+                Cancel
+              </app-button>
+            </div>
+          </form>
+        }
+
+        <ul class="job-scorecard-page__attribute-list">
+          @for (attribute of category.attributes; track attribute.id) {
+            <li class="job-scorecard-page__attribute-row">
+              <span>{{ attribute.name }}</span>
+              <div class="job-scorecard-page__row-actions">
+                <app-button variant="ghost" (clicked)="startEditAttribute(category, attribute)">
+                  Edit
+                </app-button>
+                <app-button variant="danger" (clicked)="deleteAttribute(category, attribute)">
+                  Delete
+                </app-button>
+              </div>
+            </li>
+          } @empty {
+            <li class="job-scorecard-page__attribute-empty">No attributes yet.</li>
+          }
+        </ul>
+
+        @if (activeAttributeCategoryId() === category.id) {
+          <form [formGroup]="attributeForm" (ngSubmit)="submitAttribute(category)">
+            <app-form-field label="Attribute name">
+              <input type="text" formControlName="name" />
+            </app-form-field>
+            <app-form-field label="Display order">
+              <input type="number" formControlName="displayOrder" />
+            </app-form-field>
+            <div class="job-scorecard-page__form-actions">
+              <app-button type="submit" [disabled]="savingAttribute()">
+                {{ editingAttributeId() ? 'Save changes' : 'Save attribute' }}
+              </app-button>
+              <app-button variant="ghost" type="button" (clicked)="cancelAttributeForm()">
+                Cancel
+              </app-button>
+            </div>
+          </form>
+        } @else if (atAttributeLimit(category)) {
+          <p class="job-scorecard-page__limit-note">
+            This category already has the maximum of {{ maxAttributesPerCategory }} attributes.
+          </p>
+        } @else {
+          <app-button variant="secondary" (clicked)="startCreateAttribute(category)">
+            Add attribute
+          </app-button>
+        }
+      </app-card>
+    }
+
+    @if (showCategoryForm() && !editingCategoryId()) {
+      <app-card>
+        <form [formGroup]="categoryForm" (ngSubmit)="submitCategory()">
+          <app-form-field label="Category name">
+            <input type="text" formControlName="name" />
+          </app-form-field>
+          <app-form-field label="Display order">
+            <input type="number" formControlName="displayOrder" />
+          </app-form-field>
+          <div class="job-scorecard-page__form-actions">
+            <app-button type="submit" [disabled]="savingCategory()">Save category</app-button>
+            <app-button variant="ghost" type="button" (clicked)="cancelCategoryForm()">
+              Cancel
+            </app-button>
+          </div>
+        </form>
+      </app-card>
+    } @else if (atCategoryLimit()) {
+      <p class="job-scorecard-page__limit-note">
+        This scorecard already has the maximum of {{ maxCategories }} categories.
+      </p>
+    } @else {
+      <app-button (clicked)="startCreateCategory()">Add category</app-button>
+    }
+  }
+</div>

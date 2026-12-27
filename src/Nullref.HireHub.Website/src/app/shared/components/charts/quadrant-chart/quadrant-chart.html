@@ -1,0 +1,62 @@
+<div class="qc" data-testid="quadrant-chart">
+  @if (layout().isEmpty) {
+    <p class="qc__empty" data-testid="qc-empty">{{ emptyText() }}</p>
+  } @else {
+    <ul class="qc__legend" aria-label="Chart key" data-testid="qc-legend">
+      @for (c of keyItems(); track c.key) {
+        <li class="qc__legend-item">
+          <svg class="qc__key" viewBox="-10 -10 20 20" aria-hidden="true"><path [attr.d]="keyPath(c.shape)" [class]="'qc__mark qc__mark--s' + c.series" /></svg>
+          <span>{{ c.name }}: {{ c.count }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="qc__scroll">
+      <svg class="qc__svg" [attr.viewBox]="'0 0 ' + layout().width + ' ' + layout().height" role="group" [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'" data-testid="qc-svg">
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} {{ sizeText() }} {{ ruleText() }} Each bubble is a stop for the keyboard: use the arrow keys to move between them and Enter to open. The data table lists the same numbers.</desc>
+
+        @for (t of layout().yTicks; track t.value) {
+          <line class="qc__grid" [attr.x1]="layout().plotLeft" [attr.x2]="layout().plotRight" [attr.y1]="t.pos" [attr.y2]="t.pos" aria-hidden="true" />
+          <text class="qc__tick" [attr.x]="layout().plotLeft - 6" [attr.y]="t.pos + 3" text-anchor="end" aria-hidden="true">{{ t.text }}</text>
+        }
+        @for (t of layout().xTicks; track t.value) {
+          <text class="qc__tick" [attr.x]="t.pos" [attr.y]="layout().plotBottom + 16" text-anchor="middle" aria-hidden="true">{{ t.text }}</text>
+        }
+        <text class="qc__axis-title" [attr.x]="layout().plotLeft" [attr.y]="layout().plotTop - 12" aria-hidden="true">{{ layout().yTitle }}</text>
+        <text class="qc__axis-title" [attr.x]="(layout().plotLeft + layout().plotRight) / 2" [attr.y]="layout().plotBottom + 38" text-anchor="middle" aria-hidden="true">{{ layout().xTitle }}</text>
+        <rect class="qc__frame" [attr.x]="layout().plotLeft" [attr.y]="layout().plotTop" [attr.width]="layout().plotRight - layout().plotLeft" [attr.height]="layout().plotBottom - layout().plotTop" aria-hidden="true" />
+
+        @for (c of layout().corners; track c.key) {
+          <text class="qc__corner" [attr.x]="c.x" [attr.y]="c.y" [attr.text-anchor]="c.anchor" aria-hidden="true" [attr.data-testid]="'qc-corner-' + c.key">{{ c.name }}</text>
+        }
+
+        <line class="qc__divider" [attr.x1]="layout().xDividerX" [attr.x2]="layout().xDividerX" [attr.y1]="layout().plotTop" [attr.y2]="layout().plotBottom" aria-hidden="true" data-testid="qc-divider-x" />
+        <line class="qc__divider" [attr.x1]="layout().plotLeft" [attr.x2]="layout().plotRight" [attr.y1]="layout().yDividerY" [attr.y2]="layout().yDividerY" aria-hidden="true" data-testid="qc-divider-y" />
+        <text class="qc__divider-label" [attr.x]="layout().xDividerX + 4" [attr.y]="layout().plotBottom - 24" aria-hidden="true" data-testid="qc-divider-x-label">{{ layout().xDividerLabel }}</text>
+        <text class="qc__divider-label" [attr.x]="layout().plotRight - 4" [attr.y]="layout().yDividerY - 4" text-anchor="end" aria-hidden="true" data-testid="qc-divider-y-label">{{ layout().yDividerLabel }}</text>
+
+        @for (b of layout().bubbles; track b.id) {
+          <g
+            class="qc__bubble"
+            role="button"
+            [attr.tabindex]="tab(b.index)"
+            [attr.data-bubble]="b.index"
+            [attr.aria-label]="b.readout"
+            [attr.data-testid]="'qc-bubble-' + b.id"
+            (focus)="onFocus(b.index)"
+            (keydown)="onKey($event, b.index)"
+            (pointerenter)="show(b.index)"
+            (pointerleave)="show(null)"
+            (click)="open(b)"
+          >
+            <path [attr.d]="b.path" [class]="'qc__mark qc__mark--s' + b.series" />
+            <text class="qc__name" [attr.x]="b.cx" [attr.y]="b.cy - b.r - 5" text-anchor="middle" aria-hidden="true">{{ b.label }}</text>
+          </g>
+        }
+      </svg>
+    </div>
+
+    <p class="qc__readout" aria-live="polite" data-testid="qc-readout">{{ readout() }}</p>
+  }
+</div>

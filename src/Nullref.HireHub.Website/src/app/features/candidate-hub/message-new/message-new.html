@@ -1,0 +1,54 @@
+<div class="hub-new" [style.--color-primary]="me()?.companyPrimaryColorHex || null">
+  <app-candidate-hub-header [me]="me()" [tenantSlug]="tenantSlug" active="messages" />
+
+  @if (loading()) {
+    <div class="hub-new__skeleton" role="status" aria-busy="true" aria-label="Loading">
+      <app-card>
+        <div class="hub-new__skeleton-body">
+          <app-skeleton width="60%" height="1.4rem" />
+          <app-skeleton width="40%" />
+          <app-skeleton width="100%" height="8rem" variant="block" />
+        </div>
+      </app-card>
+    </div>
+  } @else if (loadError(); as message) {
+    <app-card>
+      <div class="hub-new__state" role="alert">
+        <p class="hub-new__error">{{ message }}</p>
+        <a class="hub-new__link" [routerLink]="['/careers', tenantSlug, 'my', 'applications']">Back to my applications</a>
+      </div>
+    </app-card>
+  } @else if (application(); as app) {
+    <app-card>
+      <form class="hub-new__form" (submit)="submit($event)">
+        <h1 class="hub-new__title">Message the recruiter</h1>
+        <p class="hub-new__job">{{ app.jobTitle }}</p>
+        <p class="hub-new__to">
+          To:
+          <strong>{{ app.contactName || 'The recruiting team' }}</strong>
+        </p>
+
+        <label class="hub-new__label" for="hub-new-body">Your message</label>
+        <textarea
+          id="hub-new-body"
+          class="hub-new__textarea"
+          rows="6"
+          placeholder="Introduce yourself or ask about your application..."
+          [attr.maxlength]="maxLength"
+          [value]="draft()"
+          [disabled]="saving()"
+          (input)="onInput($event)"
+        ></textarea>
+        <span class="hub-new__count">{{ draft().length }}/{{ maxLength }} characters</span>
+        @if (sendError(); as message) {
+          <p class="hub-new__error" role="alert">{{ message }}</p>
+        }
+
+        <div class="hub-new__actions">
+          <app-button variant="secondary" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving() || !canSend()">Send message</app-button>
+        </div>
+      </form>
+    </app-card>
+  }
+</div>

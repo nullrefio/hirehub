@@ -1,0 +1,67 @@
+.api-tokens-page {
+  &__load-error {
+    color: var(--color-warning);
+  }
+
+  &__no-clients {
+    margin: 0 0 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-md, 6px);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+    font-size: 0.85rem;
+
+    a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+  }
+
+  &__never {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+  }
+
+  &__name {
+    font-weight: 600;
+  }
+
+  &__description {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    margin-top: 0.15rem;
+  }
+
+  &__warning {
+    margin: 0 0 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-md, 6px);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+    font-size: 0.85rem;
+  }
+
+  &__token-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  &__token {
+    flex: 1 1 14rem;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+  }
+}
+
+.api-tokens-page__form-help {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}

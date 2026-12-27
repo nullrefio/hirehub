@@ -1,0 +1,157 @@
+@if (loading()) {
+  <section class="assignment" aria-label="Assignment" aria-busy="true">
+    <app-skeleton-list [rows]="1" [lines]="2" [cards]="false" label="Loading assignment" />
+  </section>
+} @else if (failed()) {
+  <section class="assignment" aria-labelledby="assignment-title" data-testid="assignment-failed">
+    <h3 class="assignment__title" id="assignment-title">Assignment</h3>
+    <p class="assignment__empty" role="alert">
+      Couldn't load the assignment.
+      <button type="button" class="assignment__link" (click)="load()">Try again</button>
+    </p>
+  </section>
+} @else if (!empty()) {
+  <section class="assignment" aria-labelledby="assignment-title" data-testid="assignment-panel">
+    <h3 class="assignment__title" id="assignment-title">
+      Assignment
+      <app-hint title="Assignment" guide="ins-assignments">
+        <strong>Question:</strong> where is everyone working right now? <strong>Action:</strong> check the dates, and extend, end early or cancel as things change. The record is made when a candidate is hired and the job has start and end dates.
+      </app-hint>
+    </h3>
+
+    @if (assignment(); as a) {
+      <div class="assignment__head">
+        <span class="assignment__chip" [attr.data-status]="a.status" [attr.title]="statusView(a.status).hint" data-testid="assignment-status">
+          <app-icon [name]="statusView(a.status).icon" [size]="14" />
+          {{ statusView(a.status).label }}
+        </span>
+        <span class="assignment__dates" data-testid="assignment-dates">
+          {{ a.startDate | date: 'mediumDate' }} to {{ a.endDate | date: 'mediumDate' }}
+          <span class="assignment__muted">({{ durationLabel(a.durationDays) }})</span>
+        </span>
+      </div>
+
+      <dl class="assignment__facts">
+        @if (a.facility) {
+          <dt>Facility</dt>
+          <dd>{{ a.facility }}@if (a.clientName) {<span class="assignment-panel__client"> · {{ a.clientName }}</span>}</dd>
+        }
+        @if (a.shift) {
+          <dt>Shift</dt>
+          <dd>{{ a.shift }}</dd>
+        }
+        @if (a.guaranteedHoursPerWeek) {
+          <dt>Guaranteed hours</dt>
+          <dd>{{ a.guaranteedHoursPerWeek }} per week</dd>
+        }
+        <dt>Extensions</dt>
+        <dd data-testid="assignment-extension-count">{{ extensionLabel(a.extensionCount) }}</dd>
+        @if (a.plannedEndDate) {
+          <dt>Planned end</dt>
+          <dd data-testid="assignment-planned-end">{{ a.plannedEndDate | date: 'mediumDate' }} (last day worked {{ a.endDate | date: 'mediumDate' }})</dd>
+        }
+        @if (calledOff(a); as line) {
+          <dt>{{ a.cancelledBy ? 'Called off by' : 'Called off because' }}</dt>
+          <dd data-testid="assignment-called-off">{{ line }}</dd>
+        }
+        @if (a.endReason) {
+          <dt>{{ a.status === 'Cancelled' ? 'Cancelled because' : 'Ended early because' }}</dt>
+          <dd data-testid="assignment-end-reason">{{ a.endReason }}</dd>
+        }
+      </dl>
+
+      @if (a.extensions.length > 0) {
+        <h4 class="assignment__subtitle">Extension history</h4>
+        <ol class="assignment__history" data-testid="assignment-history">
+          @for (e of a.extensions; track e.id) {
+            <li>
+              Ended {{ e.previousEndDate | date: 'mediumDate' }}, now {{ e.newEndDate | date: 'mediumDate' }}
+              <span class="assignment__muted">
+                · {{ e.createdAt | date: 'mediumDate' }}@if (e.createdByName) { by {{ e.createdByName }} }
+              </span>
+              @if (e.newPayRate !== null && e.newPayRate !== undefined || e.newBillRate !== null && e.newBillRate !== undefined) {
+                <span class="assignment__muted" data-testid="assignment-history-rates">
+                  · Rates changed:
+                  @if (e.newPayRate !== null && e.newPayRate !== undefined) { pay {{ money(e.previousPayRate) }} to {{ money(e.newPayRate) }} }
+                  @if (e.newBillRate !== null && e.newBillRate !== undefined) { bill {{ money(e.previousBillRate) }} to {{ money(e.newBillRate) }} }
+                </span>
+              }
+              @if (e.note) {
+                <span class="assignment__note">"{{ e.note }}"</span>
+              }
+            </li>
+          }
+        </ol>
+      }
+
+      @if (a.canViewRates && (a.payRate !== null || a.billRate !== null)) {
+        <h4 class="assignment__subtitle">Rates</h4>
+        <dl class="assignment__facts" data-testid="assignment-rates">
+          <dt>Pay</dt>
+          <dd>{{ money(a.payRate) }} {{ ratePeriodLabel(a.ratePeriod) }}</dd>
+          <dt>Bill</dt>
+          <dd>{{ money(a.billRate) }} {{ ratePeriodLabel(a.ratePeriod) }}</dd>
+          <dt>Margin per hour</dt>
+          <dd data-testid="assignment-margin-hour">{{ money(a.marginPerHour) }}</dd>
+          <dt>Margin for the assignment</dt>
+          <dd data-testid="assignment-margin-total">{{ money(a.marginPerAssignment) }}</dd>
+        </dl>
+        <p class="assignment__muted">Estimated from the guaranteed hours, not from hours worked.</p>
+      }
+
+      <!-- Chunk 67b: "How did it go?" (the card hides itself for a Scheduled or Cancelled assignment). The panel is already in the lazy board chunk, so this adds nothing to the first bundle. -->
+      <app-assignment-evaluation-card [ticketId]="ticketId" [assignment]="a" [canEdit]="canEdit" />
+
+      @if (canEdit && !isClosed(a)) {
+        <div class="assignment__actions">
+          <app-button type="button" variant="secondary" (clicked)="open('edit')">Edit</app-button>
+          @if (canExtend(a)) {
+            <app-button type="button" variant="secondary" (clicked)="open('extend')">Extend</app-button>
+          }
+          @if (canEndEarly(a)) {
+            <app-button type="button" variant="ghost" (clicked)="open('end-early')">End early</app-button>
+          }
+          @if (canCancel(a)) {
+            <app-button type="button" variant="ghost" (clicked)="open('cancel')">Cancel</app-button>
+          }
+        </div>
+      }
+    } @else {
+      <p class="assignment__empty" data-testid="assignment-none">
+        Hired, but no assignment is recorded yet.
+        @if (data()?.suggestion?.startDate === null || data()?.suggestion?.startDate === undefined) {
+          The job has no start date or length to take one from.
+        }
+      </p>
+      @if (canEdit) {
+        <div class="assignment__actions">
+          <app-button type="button" variant="secondary" (clicked)="open('record')" data-testid="assignment-record">Record assignment</app-button>
+        </div>
+      }
+    }
+  </section>
+}
+
+@switch (dialog()) {
+  @case ('record') {
+    <app-assignment-form-dialog [ticketId]="ticketId" [suggestion]="data()?.suggestion ?? null" (saved)="onSaved($event)" (closed)="closeDialog()" />
+  }
+  @case ('edit') {
+    <app-assignment-form-dialog [ticketId]="ticketId" [assignment]="assignment()" (saved)="onSaved($event)" (closed)="closeDialog()" />
+  }
+  @case ('extend') {
+    @if (assignment(); as a) {
+      <app-extend-assignment-dialog [assignment]="a" (extended)="onSaved($event)" (closed)="closeDialog()" />
+    }
+  }
+  @case ('end-early') {
+    @if (assignment(); as a) {
+      <app-end-assignment-dialog [assignment]="a" mode="end-early" (finished)="onSaved($event)" (closed)="closeDialog()" />
+    }
+  }
+  @case ('cancel') {
+    @if (assignment(); as a) {
+      <app-end-assignment-dialog [assignment]="a" mode="cancel" (finished)="onSaved($event)" (closed)="closeDialog()" />
+    }
+  }
+}

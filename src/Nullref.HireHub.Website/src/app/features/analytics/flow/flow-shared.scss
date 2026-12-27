@@ -1,0 +1,339 @@
+// Chunk 52f: styles shared by the "Flow" and "Stage time" tabs (controls, legend, tooltip, table view).
+:host {
+  display: block;
+}
+
+.flow-card {
+  padding: 1.25rem;
+}
+
+.flow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.flow-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.flow-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.flow-input {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  max-width: 100%;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+}
+
+.flow-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.flow-chip {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.flow-title {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.flow-subtitle,
+.flow-n {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.flow-error {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: 2rem 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.flow-frame {
+  transition: opacity 0.15s ease;
+
+  &--stale {
+    opacity: 0.55;
+  }
+}
+
+.flow-plot {
+  position: relative;
+}
+
+.flow-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.flow-grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.flow-tick {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-area {
+  // A 2px surface-coloured edge is the gap between touching bands.
+  stroke: var(--color-surface);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.flow-crosshair {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.flow-tooltip {
+  position: absolute;
+  top: 4px;
+  transform: translateX(12px);
+  min-width: 9rem;
+  max-width: 14rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  z-index: 2;
+
+  &--flip {
+    transform: translateX(calc(-100% - 12px));
+  }
+
+  &__date {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  &__total {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__value {
+    min-width: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.flow-key {
+  display: inline-block;
+  flex: none;
+  width: 0.75rem;
+  height: 0.5rem;
+  border-radius: 2px;
+}
+
+.flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  &__pos {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__count {
+    color: var(--color-text-muted);
+  }
+}
+
+.flow-table-toggle {
+  margin-top: 0.25rem;
+}
+
+.flow-table-wrap {
+  max-height: 22rem;
+  margin-top: 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+  }
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th {
+    position: sticky;
+    top: 0;
+    text-align: left;
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  tbody th {
+    position: static;
+    text-transform: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  td,
+  tbody th {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  td {
+    color: var(--color-text);
+  }
+
+  a {
+    color: var(--color-accent);
+  }
+}
+
+.text-right {
+  text-align: right;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .flow-card {
+    padding: 0.85rem;
+  }
+
+  .flow-controls {
+    gap: 0.75rem;
+  }
+
+  .flow-field {
+    flex: 1 1 100%;
+  }
+
+  .flow-input {
+    width: 100%;
+  }
+
+  .flow-tooltip {
+    min-width: 7.5rem;
+    max-width: 11rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-frame {
+    transition: none;
+  }
+}
+
+/* Chunk 59c: the Export CSV button under a report heading. */
+.flow-export {
+  margin: 0 0 0.75rem;
+  text-align: right;
+}

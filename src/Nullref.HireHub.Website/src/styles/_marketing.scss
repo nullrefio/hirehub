@@ -1,0 +1,954 @@
+/* Public marketing site (everything before login) -- shared building blocks.
+ *
+ * Every class here is prefixed `mk-` so nothing collides with the authenticated app's own
+ * global classes (.page, .badge, .data-table, ...). Page components under features/marketing/
+ * compose these classes; they keep their own .scss only for layout unique to one page.
+ *
+ * BRAND LAYER (Sept 2026 refresh, boards in documentation/brand-refresh/): the marketing site
+ * re-declares the --color-* / --radius-* / font tokens on `app-marketing-layout` below, so the
+ * authenticated app keeps its own palette. Everything else here just reads tokens, so light and
+ * dark both work. Look: ink surfaces, violet primary, mint for "good / go", amber for "stalled",
+ * Bricolage Grotesque display type, Geist body, Geist Mono for small uppercase labels.
+ * Palette: brand #6252F0 - light brand text #A89EFF - mint #3EE0A1 - amber #FFB547 - ink #0B0D12.
+ */
+
+app-marketing-layout {
+  --mk-font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --mk-font-body: 'Geist', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mk-font-mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-family: var(--mk-font-body);
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  /* light */
+  --color-primary: #6252f0;
+  --color-primary-hover: #5243de;
+  --color-primary-soft: #eeecfe;
+  --color-primary-contrast: #ffffff;
+  --color-bg: #f7f7fb;
+  --color-bg-elevated: #efeff7;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f9f9fd;
+  --color-border: #e2e3ee;
+  --color-border-strong: #cdd0e2;
+  --color-text: #0b0d12;
+  --color-text-muted: #545a6e;
+  --color-text-faint: #7f86a0;
+  --color-accent: #5040d8;
+  --color-success: #08885b;
+  --color-success-soft: #ddf6ea;
+  --color-warning: #9a5a00;
+  --color-warning-soft: #fff0d6;
+  --color-danger: #c0303c;
+  --color-danger-soft: #fde6e8;
+  --shadow-sm: 0 1px 2px rgba(20, 20, 60, 0.05);
+  --shadow-md: 0 8px 24px rgba(40, 30, 120, 0.1);
+  --shadow-lg: 0 24px 60px rgba(40, 30, 120, 0.14);
+
+  --mk-mint: #3ee0a1;
+  --mk-ink: #0b0d12;
+  --mk-dot: #d9dbe8;
+  --mk-hero-glow: rgba(98, 82, 240, 0.12);
+  --mk-band-bg: #1b1640;
+  --mk-band-text: #ffffff;
+  --mk-band-muted: rgba(255, 255, 255, 0.72);
+  --mk-band-glow: rgba(98, 82, 240, 0.55);
+  --mk-band-border: transparent;
+  --mk-band-btn-bg: var(--mk-mint);
+  --mk-band-btn-text: var(--mk-ink);
+  --mk-band-btn-bg-hover: #63ebb8;
+  --mk-band-outline: rgba(255, 255, 255, 0.35);
+  --mk-band-outline-hover: #ffffff;
+
+  font-family: var(--mk-font-body);
+}
+
+:root[data-theme='dark'] app-marketing-layout {
+  --color-primary-hover: #7466f5;
+  --color-primary-soft: #1e1a3f;
+  --color-bg: #0b0d12;
+  --color-bg-elevated: #10131a;
+  --color-surface: #12151c;
+  --color-surface-hover: #181b24;
+  --color-border: #262a36;
+  --color-border-strong: #2e3340;
+  --color-text: #f4f4f8;
+  --color-text-muted: #a3a8b8;
+  --color-text-faint: #8b90a1;
+  --color-accent: #a89eff;
+  --color-success: #3ee0a1;
+  --color-success-soft: rgba(62, 224, 161, 0.12);
+  --color-warning: #ffb547;
+  --color-warning-soft: rgba(255, 181, 71, 0.12);
+  --color-danger: #ff7a85;
+  --color-danger-soft: rgba(255, 122, 133, 0.12);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 40px 80px rgba(0, 0, 0, 0.5);
+
+  --mk-dot: #1c202b;
+  --mk-hero-glow: rgba(98, 82, 240, 0.16);
+  --mk-band-bg: #14112f;
+  --mk-band-border: #2a2560;
+}
+
+:root {
+  --mk-container: 1280px;
+  --mk-section-y: 6rem;
+}
+
+.mk-container {
+  width: 100%;
+  max-width: var(--mk-container);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+
+  @media (max-width: 600px) {
+    padding: 0 1rem;
+  }
+}
+
+/* ---- Buttons (anchor-based; never nest <app-button> inside <a>) ---- */
+
+.mk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease,
+    transform 0.12s ease, box-shadow 0.12s ease;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &--primary {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    box-shadow: 0 10px 30px rgba(98, 82, 240, 0.28);
+
+    &:hover {
+      background: var(--color-primary-hover);
+    }
+  }
+
+  /* Mint: the "go" colour. Used sparingly, once per view (header CTA, band CTA). */
+  &--accent {
+    background: var(--mk-mint);
+    color: var(--mk-ink);
+
+    &:hover {
+      background: #63ebb8;
+    }
+  }
+
+  &--secondary {
+    background: transparent;
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+
+    &:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--color-text);
+
+    &:hover {
+      background: var(--color-bg-elevated);
+    }
+  }
+
+  &--on-dark {
+    background: var(--mk-band-btn-bg);
+    color: var(--mk-band-btn-text);
+
+    &:hover {
+      background: var(--mk-band-btn-bg-hover);
+    }
+  }
+
+  &--outline-on-dark {
+    background: transparent;
+    color: var(--mk-band-text);
+    border-color: var(--mk-band-outline);
+
+    &:hover {
+      border-color: var(--mk-band-outline-hover);
+    }
+  }
+
+  &--lg {
+    padding: 1rem 1.5rem;
+    font-size: 1.05rem;
+  }
+
+  &--block {
+    width: 100%;
+  }
+}
+
+/* ---- Sections & type ---------------------------------------------- */
+
+.mk-section {
+  padding: var(--mk-section-y) 0;
+
+  &--tint {
+    background: var(--color-bg-elevated);
+  }
+
+  &--surface {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  &--tight {
+    padding: 3.5rem 0;
+  }
+
+  @media (max-width: 700px) {
+    padding: 3.75rem 0;
+  }
+}
+
+/* Small mono uppercase label: section eyebrows, mock-panel titles, stage names. */
+.mk-eyebrow {
+  display: inline-block;
+  font-family: var(--mk-font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0 0 1rem;
+}
+
+.mk-eyebrow--mint {
+  color: var(--color-success);
+}
+
+.mk-display {
+  font-family: var(--mk-font-display);
+  font-size: clamp(2.6rem, 6.4vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-weight: 750;
+  margin: 0 0 1.5rem;
+  text-wrap: balance;
+}
+
+.mk-h2 {
+  font-family: var(--mk-font-display);
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 750;
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+
+.mk-h3 {
+  font-family: var(--mk-font-display);
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.mk-lead {
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  margin: 0 0 2rem;
+  max-width: 40rem;
+  text-wrap: pretty;
+}
+
+.mk-body {
+  font-size: 0.97rem;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* The signature headline device: one phrase on a mint chip, tilted a touch. Once per page. */
+.mk-hl {
+  display: inline-block;
+  padding: 0 0.16em 0.06em;
+  margin: 0 0.02em;
+  border-radius: 0.2em;
+  background: var(--mk-mint);
+  color: var(--mk-ink);
+  transform: rotate(-2deg);
+}
+
+/* Coloured word inside a headline (e.g. "5 to 50"). */
+.mk-em {
+  color: var(--color-success);
+}
+
+.mk-section-head {
+  max-width: 46rem;
+  margin: 0 0 3.5rem;
+
+  &--center {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+
+    .mk-lead {
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
+  .mk-lead {
+    margin-bottom: 0;
+  }
+}
+
+.mk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Faint dot grid, the hero backdrop from the boards. */
+.mk-dotgrid {
+  background-image: radial-gradient(var(--mk-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* "NEW  Some announcement" capsule above a headline. Only for shipped things. */
+.mk-announce {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.85rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin: 0 0 1.75rem;
+
+  b {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-accent);
+    font-family: var(--mk-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* Round initials avatar; set the colour with an inline background. */
+.mk-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--mk-ink);
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+/* ---- Page hero (inner pages) --------------------------------------- */
+
+.mk-page-hero {
+  position: relative;
+  padding: 6rem 0 4.5rem;
+  background:
+    radial-gradient(55rem 24rem at 12% -12%, var(--mk-hero-glow), transparent 70%),
+    radial-gradient(var(--mk-dot) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+
+  .mk-display {
+    font-size: clamp(2.4rem, 5.2vw, 4.25rem);
+    max-width: 18ch;
+  }
+
+  .mk-lead {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 700px) {
+    padding: 3.75rem 0 2.75rem;
+  }
+}
+
+/* ---- Grids & cards -------------------------------------------------- */
+
+.mk-grid {
+  display: grid;
+  gap: 1.25rem;
+
+  &--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  &--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 960px) {
+    &--3,
+    &--4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    &--2,
+    &--3,
+    &--4 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.mk-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+
+  &--link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 4px var(--color-primary-soft), var(--shadow-md);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.mk-icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-primary-soft);
+  color: var(--color-accent);
+  margin-bottom: 1.1rem;
+
+  &--mint {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+  }
+}
+
+.mk-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+
+  li {
+    position: relative;
+    padding-left: 1.7rem;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    color: var(--color-text);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.28em;
+      width: 1.05rem;
+      height: 1.05rem;
+      background: var(--color-success);
+      -webkit-mask: var(--mk-check) center / contain no-repeat;
+      mask: var(--mk-check) center / contain no-repeat;
+    }
+  }
+
+  &--muted li {
+    color: var(--color-text-muted);
+  }
+}
+
+:root {
+  --mk-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+/* ---- Split (copy + visual) ----------------------------------------- */
+
+.mk-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 4rem;
+  align-items: center;
+
+  &--reverse > :first-child {
+    order: 2;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+
+    &--reverse > :first-child {
+      order: 0;
+    }
+  }
+}
+
+/* ---- Mock UI surface (hand-built product visuals) ------------------- */
+
+.mk-mock {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.mk-mock__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+
+  span {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--color-border-strong);
+  }
+
+  strong {
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-faint);
+  }
+}
+
+/* A card lifted out of a mock and tilted, as in the hero board. */
+.mk-float {
+  border: 1px solid var(--color-primary);
+  border-radius: 14px;
+  background: var(--color-surface-hover);
+  box-shadow: var(--shadow-lg), 0 0 0 4px var(--color-primary-soft);
+  transform: rotate(-4deg);
+}
+
+/* Mono stage/column label with a count: "PHONE SCREEN   4". */
+.mk-stage {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mk-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+
+  &--go {
+    color: var(--color-success);
+  }
+}
+
+.mk-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border-radius: 7px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+
+  &--blue {
+    background: var(--color-primary-soft);
+    color: var(--color-accent);
+  }
+
+  &--green {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+  }
+
+  &--amber {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+  }
+
+  &--red {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+}
+
+/* Rounded outlined chip for feature lists ("Roles and permissions"). */
+.mk-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: transparent;
+}
+
+/* ---- Closing call-to-action band ------------------------------------ */
+
+.mk-band {
+  background:
+    radial-gradient(40rem 20rem at 90% 0%, var(--mk-band-glow), transparent 70%),
+    var(--mk-band-bg);
+  color: var(--mk-band-text);
+  border: 1px solid var(--mk-band-border);
+  border-radius: 24px;
+  padding: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-family: var(--mk-font-display);
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+    font-weight: 750;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--mk-band-muted);
+    font-size: 1.05rem;
+    line-height: 1.55;
+    max-width: 34rem;
+  }
+
+  @media (max-width: 700px) {
+    padding: 2.5rem 1.5rem;
+  }
+}
+
+.mk-band__actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mk-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Feature-page building blocks ------------------------------------ */
+
+/* Small muted box for disclaimers and asides. */
+.mk-note {
+  margin: 2.5rem 0 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+/* "Coming soon" card: same shape as .mk-card, dashed so it never reads as shipped. */
+.mk-card--soon {
+  border-style: dashed;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Numbered step list (switching, apply flow). */
+.mk-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  counter-reset: mk-step;
+
+  > li {
+    position: relative;
+    padding: 1.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    counter-increment: mk-step;
+
+    &::before {
+      content: counter(mk-step);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.9rem;
+      height: 1.9rem;
+      margin-bottom: 0.8rem;
+      border-radius: 50%;
+      background: var(--color-primary-soft);
+      color: var(--color-accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+  }
+
+  @media (max-width: 960px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Long-form text for legal and company pages. */
+.mk-prose {
+  max-width: 46rem;
+
+  h2 {
+    margin: 2.4rem 0 0.6rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+
+  p,
+  li {
+    font-size: 0.97rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+
+  p {
+    margin: 0 0 1rem;
+  }
+
+  ul {
+    margin: 0 0 1rem;
+    padding-left: 1.25rem;
+  }
+
+  a {
+    color: var(--color-accent);
+  }
+}
+
+/* Owner-review banner on drafted legal text. */
+.mk-draft {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 0 0 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1.55;
+
+  strong {
+    color: var(--color-warning);
+    white-space: nowrap;
+  }
+}
+
+/* Horizontally scrollable table wrapper, so wide tables never widen the page. */
+.mk-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  th {
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+    background: var(--color-bg-elevated);
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  td:first-child {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+}
+
+/* Two-line "row" list used in mock panels. */
+.mk-mock__rows {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+
+/* ---- Header "More" menu and footer legal row (used by MarketingLayoutComponent) ---- */
+
+.mk-more {
+  position: relative;
+}
+
+.mk-more__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.mk-more__menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 14rem;
+  padding: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.mk-more__link {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+}
+
+.mk-footer__legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2.5rem;
+
+  a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+
+  + .mk-footer__legal {
+    margin-top: 1.25rem;
+  }
+}
+
+/* ---- Brand-layer tweaks to the feature-page blocks above ------------- */
+
+.mk-steps > li::before {
+  width: auto;
+  height: auto;
+  min-width: 2rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 8px;
+  font-family: var(--mk-font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  content: '0' counter(mk-step);
+}
+
+.mk-table-wrap th {
+  font-family: var(--mk-font-mono);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.mk-prose h2 {
+  font-family: var(--mk-font-display);
+  letter-spacing: -0.02em;
+}

@@ -1,0 +1,90 @@
+<div class="page email-templates-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Email Templates<app-hint title="Email templates" guide="a6">Reusable messages. Recruiters pick them when emailing from a card, outcome reasons can suggest one, and pipeline effects and automations can send them. Create templates before outcome reasons.</app-hint></h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="email-templates" />
+      <app-button (clicked)="startCreate()">New template</app-button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <app-modal [title]="editingId() ? 'Edit template' : 'New template'" size="lg" (closed)="cancel()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="email-templates-page__form-help">
+          <app-page-help key="email-templates-form" [page]="false" />
+        </div>
+        <app-form-field label="Name">
+          <input type="text" formControlName="name" />
+        </app-form-field>
+
+        <div class="email-templates-page__token-hint">
+          Allowed tokens: <code>{{ '{{' }}candidate.first_name{{ '}}' }}</code>,
+          <code>{{ '{{' }}candidate.last_name{{ '}}' }}</code>,
+          <code>{{ '{{' }}job.title{{ '}}' }}</code>,
+          <code>{{ '{{' }}company.name{{ '}}' }}</code> — any other token is rejected on save.
+        </div>
+
+        <app-form-field label="Subject">
+          <input type="text" formControlName="subject" />
+        </app-form-field>
+        <app-form-field label="Body">
+          <app-hint title="Placeholders" guide="a6">Personalise with <code>{{ '{{' }}candidate.first_name{{ '}}' }}</code>, <code>{{ '{{' }}candidate.last_name{{ '}}' }}</code>, <code>{{ '{{' }}job.title{{ '}}' }}</code> and <code>{{ '{{' }}company.name{{ '}}' }}</code>. They work in the subject too. Any other placeholder is rejected when you save.</app-hint>
+          <textarea formControlName="body" rows="8"></textarea>
+        </app-form-field>
+
+        <div class="email-templates-page__preview" aria-live="polite">
+          <div class="email-templates-page__preview-label">Preview (sample data)</div>
+          <div class="email-templates-page__preview-subject">{{ previewSubject() }}</div>
+          <div class="email-templates-page__preview-body">{{ previewBody() }}</div>
+        </div>
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editingId() ? 'Save changes' : 'Save template' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="5" [columns]="4" label="Loading email templates" />
+  } @else {
+  <div class="admin-card">
+<table class="data-table email-templates-page__table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Subject</th>
+        <th>Body</th>
+        <th class="data-table__actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (template of templates(); track template.id) {
+        <tr>
+          <td>{{ template.name }}</td>
+          <td>{{ template.subject }}</td>
+          <td>{{ bodyPreview(template.body) }}</td>
+          <td class="data-table__actions">
+            <div class="icon-btn-group">
+              <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEdit(template)">
+                <app-icon name="pencil" />
+              </button>
+              <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="remove(template)">
+                <app-icon name="trash" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">No email templates yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+  }
+</div>

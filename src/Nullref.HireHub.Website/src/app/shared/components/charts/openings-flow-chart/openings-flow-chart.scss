@@ -1,0 +1,197 @@
+// Chunk 55d: the openings opened vs filled chart. Tokens follow styles.scss; series colours are --chart-series-N. Line style and marker shape carry the identity, colour is a bonus.
+:host {
+  display: block;
+}
+
+.ofc__summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.ofc__empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.ofc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.ofc__key {
+  width: 2.1rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+.ofc__swatch-bg {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 0.75;
+}
+
+// On a phone the labels would shrink below readable text, so the chart scrolls inside its own box (the page itself never scrolls sideways).
+.ofc__scroll {
+  overflow-x: auto;
+}
+
+.ofc__svg {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  height: auto;
+}
+
+.ofc__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.ofc__axis {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.ofc__tick,
+.ofc__axis-title {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ofc__axis-title {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.ofc__line {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+
+  &--opened {
+    stroke: var(--chart-series-1);
+    stroke-width: 2.4;
+  }
+
+  &--filled {
+    stroke: var(--chart-series-3);
+    stroke-width: 2.4;
+    stroke-dasharray: 7 4;
+  }
+
+  &--backlog {
+    stroke: var(--chart-series-2);
+    stroke-width: 2.8;
+    stroke-dasharray: 1.5 4.5;
+  }
+
+  &--age {
+    stroke: var(--chart-series-4);
+    stroke-width: 2.4;
+    stroke-dasharray: 10 3 2 3;
+  }
+}
+
+.ofc__mark {
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+
+  &--opened {
+    fill: var(--chart-series-1);
+  }
+
+  &--filled {
+    fill: var(--chart-series-3);
+  }
+
+  &--backlog {
+    fill: var(--chart-series-2);
+  }
+
+  &--age {
+    fill: var(--chart-series-4);
+  }
+
+  // A week still running is drawn hollow: its counts are not final.
+  &--partial {
+    fill: var(--color-surface);
+    stroke-width: 2;
+
+    &.ofc__mark--opened {
+      stroke: var(--chart-series-1);
+    }
+
+    &.ofc__mark--filled {
+      stroke: var(--chart-series-3);
+    }
+  }
+}
+
+.ofc__hatch {
+  &--growing {
+    stroke: var(--chart-series-2);
+    opacity: 0.55;
+  }
+
+  &--shrinking {
+    stroke: var(--chart-series-3);
+    opacity: 0.55;
+  }
+}
+
+.ofc__leader {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.ofc__label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ofc__cursor {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.ofc__hit {
+  fill: transparent;
+  outline: none;
+
+  &:focus-visible {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+}
+
+.ofc__readout {
+  margin: 0.5rem 0 0;
+  min-height: 1.4em;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.ofc__label--age {
+  fill: var(--chart-series-4);
+}

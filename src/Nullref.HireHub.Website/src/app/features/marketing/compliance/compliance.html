@@ -1,0 +1,155 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">Compliance</span>
+    <h1 class="mk-display">Records you can <span class="mk-hl">stand behind</span>.</h1>
+    <p class="mk-lead">
+      When a hiring decision is questioned, the answer is in the record. HireHub keeps the record
+      complete, keeps the sensitive parts apart, and lets you decide how long each piece is held.
+    </p>
+  </div>
+</section>
+
+<!-- Audit log -->
+<section class="mk-section">
+  <div class="mk-container mk-split">
+    <div>
+      <span class="mk-eyebrow">Audit log</span>
+      <h2 class="mk-h2">Who viewed what, not only who changed it.</h2>
+      <p class="mk-lead">
+        Most audit logs answer &ldquo;who edited this?&rdquo;. HireHub also records who
+        <em>viewed</em> a candidate record, which is the question that gets asked when access to
+        personal data is challenged.
+      </p>
+      <ul class="mk-checklist">
+        <li>Reads and changes are both recorded, with who, what and when.</li>
+        <li>Entries are chained together with hashes, so the log is tamper-evident: an altered or removed entry breaks the chain.</li>
+        <li>Append-only by design; the application never edits an entry.</li>
+      </ul>
+      <p class="mk-body audit__caveat">
+        Tamper-evident means tampering can be detected. It is not a certification.
+      </p>
+    </div>
+
+    <div class="pane" aria-hidden="true">
+      <div class="mk-mock">
+        <div class="mk-mock__bar"><span></span><span></span><span></span><strong>Audit log · Priya Nair</strong></div>
+        <div class="mk-mock__rows">
+          <div class="log"><span class="mk-pill mk-pill--blue">Viewed</span><span>Riley Chen opened the candidate record</span><small>09:41</small></div>
+          <div class="log"><span class="mk-pill mk-pill--green">Changed</span><span>Sam Okafor moved the application to Interviews</span><small>09:12</small></div>
+          <div class="log"><span class="mk-pill mk-pill--blue">Viewed</span><span>Jordan Lee opened the scorecard</span><small>Yesterday</small></div>
+        </div>
+      </div>
+      <div class="mk-float chain">
+        <app-mk-icon name="lock" [size]="14" />
+        <span>Chain verified<small>each entry links to the one before</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Record keeping -->
+<section class="mk-section mk-section--surface">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">Record-keeping</span>
+      <h2 class="mk-h2">Keep what you must, clear what you should.</h2>
+      <p class="mk-lead">
+        Retention rules and legal holds are built into the data model, not a spreadsheet next to it.
+      </p>
+    </div>
+    <ol class="steps">
+      @for (c of records; track c.title; let i = $index) {
+        <li>
+          <span class="steps__n">{{ '0' + (i + 1) }}</span>
+          <h3 class="mk-h3">{{ c.title }}</h3>
+          <p class="mk-body">{{ c.body }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- EEO + separation -->
+<section class="mk-section">
+  <div class="mk-container two">
+    <div class="mk-card">
+      <span class="mk-icon-tile"><app-mk-icon name="shield" [size]="22" /></span>
+      <h3 class="mk-h3">Self-identification data kept apart</h3>
+      <p class="mk-body">
+        Voluntary demographic information is held in a separate store that the hiring team cannot
+        see, so it stays out of hiring decisions. Candidates choose whether to provide it.
+      </p>
+      <div class="stores" aria-hidden="true">
+        <div class="store">
+          <span class="mk-stage"><span>Hiring record</span><span class="mk-pill mk-pill--blue">Team can see</span></span>
+          <small>Scorecards, notes, stage history</small>
+        </div>
+        <div class="store store--apart">
+          <span class="mk-stage"><span>Separate store</span><span class="mk-pill">Hidden from hiring team</span></span>
+          <small>Voluntary demographic information</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="side__item">
+        <span class="mk-icon-tile"><app-mk-icon name="scale" [size]="22" /></span>
+        <div>
+          <h3 class="mk-h3">Separation of duties on offers</h3>
+          <p class="mk-body">Someone who scored a candidate cannot approve that candidate&rsquo;s offer, so the person judging and the person signing off are never the same.</p>
+        </div>
+      </div>
+      <div class="side__item">
+        <span class="mk-icon-tile"><app-mk-icon name="doc" [size]="22" /></span>
+        <div>
+          <h3 class="mk-h3">Pay transparency controls</h3>
+          <p class="mk-body">Store a structured pay range on every job, show it on the public posting, and require one before a job can go live.</p>
+        </div>
+      </div>
+      <div class="side__item">
+        <span class="mk-icon-tile"><app-mk-icon name="flow" [size]="22" /></span>
+        <div>
+          <h3 class="mk-h3">A permanent stage history</h3>
+          <p class="mk-body">Every stage move is appended and never overwritten, so you can reconstruct where each candidate stood on any past date.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Integrity -->
+<section class="mk-section mk-section--tint">
+  <div class="mk-container">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow">Application integrity</span>
+      <h2 class="mk-h2">Keep the applicant pool clean without a black box.</h2>
+      <p class="mk-lead">
+        These are plain rules and flags that a person reviews. Nothing scores, ranks or rejects a
+        candidate on its own.
+      </p>
+    </div>
+    <div class="mk-grid mk-grid--2">
+      @for (c of integrity; track c.title) {
+        <div class="mk-card">
+          <span class="mk-icon-tile"><app-mk-icon [name]="c.icon" [size]="22" /></span>
+          <h3 class="mk-h3">{{ c.title }}</h3>
+          <p class="mk-body">{{ c.body }}</p>
+        </div>
+      }
+      <div class="mk-card mk-card--soon">
+        <span class="mk-pill mk-pill--amber">Coming soon</span>
+        <h3 class="mk-h3 soon__title">Optional ID verification</h3>
+        <p class="mk-body">Verify an applicant&rsquo;s identity through a third party when you need to. Not available yet.</p>
+      </div>
+    </div>
+
+    <p class="mk-note">
+      HireHub provides hiring tools, not legal advice. Talk to your own counsel about the
+      requirements that apply to your organisation. Read more about
+      <a routerLink="/security" class="mk-link">how the platform is secured</a>, or
+      <a routerLink="/ai" class="mk-link">our stance on AI</a>.
+    </p>
+  </div>
+</section>
+
+<app-cta-band heading="Hire with a record you can defend." />

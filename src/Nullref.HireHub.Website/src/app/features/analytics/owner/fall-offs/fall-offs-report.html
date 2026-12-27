@@ -1,0 +1,179 @@
+<app-card class="flow-card" data-testid="owner-falloffs-card">
+  <div class="owner-heading">
+    <div>
+      <h3 class="flow-title">
+        Fall-offs
+        <app-hint title="Why this matters" guide="ins-assignments">
+          <strong>Question:</strong> how many placements fall off, and who calls them off? <strong>Action:</strong> if the clinicians are pulling out, look at how they were sold the job; if the facilities are, look at the orders you take from them; if it is your own agency, look at compliance and scheduling. A fall-off is a placement cancelled before it started or ended early; the rate is fall-offs over the placements due to start in the last 12 months. A recruiter records who called it off and why when they cancel a placement or end one early.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">
+        Placements called off before they started or ended early, as a share of those due to start{{ range() ? ' (' + range() + ')' : '' }}.
+      </p>
+      <div class="flow-export fo__exports">
+        <app-export-csv-button path="/analytics/export" fileBase="fall-offs" subject="fall-offs by group" [params]="exportParams('fall-offs')" [disabled]="!report()" />
+        <app-export-csv-button path="/analytics/export" fileBase="fall-off-reasons" subject="fall-offs by who called them off and why" label="Export reasons" [params]="exportParams('fall-off-reasons')" [disabled]="!report()" />
+      </div>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="owner-falloffs-error">{{ message }}</p>
+    <button type="button" class="flow-chip" (click)="load()" data-testid="owner-falloffs-retry">Try again</button>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading fall-offs">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="owner-summary" data-testid="owner-falloffs-summary">{{ summary() }}</p>
+
+    <div class="fo__top flow-frame" [class.flow-frame--stale]="loading()">
+      @if (tile(); as t) {
+        <app-kpi-tile
+          class="fo__tile"
+          label="Fall-off rate"
+          [value]="t.value"
+          [caption]="t.caption"
+          [note]="t.note"
+          [series]="t.hasSeries ? t.series : null"
+          [seriesLabels]="t.labels"
+          seriesPeriod="month"
+          seriesTitle="Last 12 months"
+          [seriesSummary]="t.seriesSummary"
+          noun="fall-off rates"
+        />
+      }
+      @if (partyChart(); as chart) {
+        <div class="fo__chart" data-testid="owner-falloffs-chart">
+          @if (chart.hasData) {
+            <app-stacked-bar-chart [model]="chart.model" chartTitle="Fall-offs by who called them off" [summary]="chart.summary" noun="fall-offs" [selectedKey]="selectedParty()" (barSelect)="selectParty($event)" />
+          } @else {
+            <p class="owner-suppressed" data-testid="owner-falloffs-nochart">{{ chart.summary }}</p>
+          }
+        </div>
+      }
+    </div>
+
+    @for (note of notes(); track $index) {
+      <p class="owner-note" data-testid="owner-falloffs-note">{{ note }}</p>
+    }
+
+    @if (groupTable(); as g) {
+      <div class="fo__group-head">
+        <h4 class="fo__subtitle" id="fo-group-title">By {{ g.heading.toLowerCase() }}</h4>
+        <label class="fo__select">
+          <span>Group by</span>
+          <select [value]="groupBy()" (change)="setGroup($any($event.target).value)" data-testid="owner-falloffs-group">
+            @for (c of groupChoices; track c.value) {
+              <option [value]="c.value" [selected]="c.value === groupBy()">{{ c.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="fo-group-title" [class.flow-frame--stale]="loading()">
+        <table class="report-table flow-table" data-testid="owner-falloffs-table">
+          <caption class="visually-hidden">Placements due to start and fall-offs by {{ g.heading.toLowerCase() }}, {{ range() }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ g.heading }}</th>
+              <th scope="col" class="text-right">Due to start</th>
+              <th scope="col" class="text-right">Before the start</th>
+              <th scope="col" class="text-right">During</th>
+              <th scope="col" class="text-right">Fall-offs</th>
+              <th scope="col" class="text-right">Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of g.rows; track row.key) {
+              <tr data-testid="owner-falloffs-row">
+                <th scope="row">{{ row.label }}</th>
+                <td class="text-right font-mono">{{ row.dueToStart }}</td>
+                <td class="text-right font-mono">{{ row.beforeStart }}</td>
+                <td class="text-right font-mono">{{ row.afterStart }}</td>
+                <td class="text-right font-mono">{{ row.fallOffs }}</td>
+                <td class="text-right font-mono">{{ row.rate }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">No placements were due to start in this range.</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="owner-row--client">
+              <th scope="row">{{ g.total.label }}</th>
+              <td class="text-right font-mono">{{ g.total.dueToStart }}</td>
+              <td class="text-right font-mono">{{ g.total.beforeStart }}</td>
+              <td class="text-right font-mono">{{ g.total.afterStart }}</td>
+              <td class="text-right font-mono">{{ g.total.fallOffs }}</td>
+              <td class="text-right font-mono">{{ g.total.rate }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
+
+    <details class="fo__details" data-testid="owner-falloffs-details">
+      <summary>Data tables behind the charts</summary>
+
+      <h4 class="fo__subtitle" id="fo-reasons-title">Who called it off, and why{{ selectedParty() ? ' (' + selectedParty() + ' only)' : '' }}</h4>
+      @if (selectedParty()) {
+        <button type="button" class="flow-chip" (click)="selectParty(null)" data-testid="owner-falloffs-clear">Show every party</button>
+      }
+      <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="fo-reasons-title">
+        <table class="report-table flow-table" data-testid="owner-falloffs-reasons">
+          <caption class="visually-hidden">Fall-offs by who called them off and the reason</caption>
+          <thead>
+            <tr>
+              <th scope="col">Called off by</th>
+              <th scope="col">Reason</th>
+              <th scope="col" class="text-right">Before the start</th>
+              <th scope="col" class="text-right">During</th>
+              <th scope="col" class="text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of reasonRows(); track row.key) {
+              <tr>
+                <th scope="row">{{ row.party }}</th>
+                <td>{{ row.reason }}</td>
+                <td class="text-right font-mono">{{ row.beforeStart }}</td>
+                <td class="text-right font-mono">{{ row.afterStart }}</td>
+                <td class="text-right font-mono">{{ row.total }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">{{ r.isSuppressed ? 'Withheld: fewer than ' + r.minimumSampleSize + ' placements were due to start.' : 'No placement fell off in this range.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h4 class="fo__subtitle" id="fo-months-title">By month</h4>
+      <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="fo-months-title">
+        <table class="report-table flow-table" data-testid="owner-falloffs-months">
+          <caption class="visually-hidden">The fall-off rate for each of the last 12 months</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col" class="text-right">Due to start</th>
+              <th scope="col" class="text-right">Fall-offs</th>
+              <th scope="col" class="text-right">Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of monthRows(); track row.key) {
+              <tr>
+                <th scope="row">{{ row.month }}</th>
+                <td class="text-right font-mono">{{ row.dueToStart }}</td>
+                <td class="text-right font-mono">{{ row.fallOffs }}</td>
+                <td class="text-right font-mono">{{ row.rate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+  }
+</app-card>

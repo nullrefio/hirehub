@@ -1,0 +1,159 @@
+<div class="kit-builder-page">
+  <div class="kit-builder-page__topbar">
+  <a class="kit-builder-page__back" routerLink="/board">&larr; Board</a>
+  <app-page-help key="kit-builder" />
+  </div>
+
+  @if (loading()) {
+    <div class="kit-builder-page__skeleton" role="status" aria-busy="true" aria-label="Loading interview kit">
+      <app-skeleton width="45%" height="2rem" />
+      <app-card>
+        <div class="kit-builder-page__skeleton-block">
+          <app-skeleton width="25%" height="0.8rem" />
+          <app-skeleton height="2.25rem" />
+        </div>
+      </app-card>
+      <app-card>
+        <div class="kit-builder-page__skeleton-block">
+          <app-skeleton width="35%" height="1.1rem" />
+          @for (i of [0, 1, 2, 3]; track i) {
+            <div class="kit-builder-page__skeleton-row">
+              <app-skeleton width="45%" />
+              <app-skeleton width="20%" height="0.75rem" />
+            </div>
+          }
+        </div>
+      </app-card>
+      <app-card>
+        <div class="kit-builder-page__skeleton-block">
+          <app-skeleton width="30%" height="1.1rem" />
+          <app-skeleton variant="block" height="4rem" />
+        </div>
+      </app-card>
+    </div>
+  } @else if (loadError()) {
+    <p class="kit-builder-page__load-error">
+      Couldn't load this panel's interview kit from the server.
+    </p>
+  } @else if (noScorecard()) {
+    <h1>Interview kit</h1>
+    <app-card>
+      <p>
+        This job doesn't have a scorecard yet. An interview kit picks focus attributes from the
+        job's scorecard, so one needs to exist first.
+      </p>
+      @if (jobId()) {
+        <a class="kit-builder-page__scorecard-link" [routerLink]="['/jobs', jobId(), 'scorecard']">
+          Set up this job's scorecard
+        </a>
+      }
+    </app-card>
+  } @else {
+    <h1>
+      {{ noKit() ? 'Create interview kit' : 'Interview kit' }}
+      <app-hint title="Interview kit" guide="b5">What this interview panel will cover: up to 6 focus attributes from the job's scorecard, plus your own questions. Each interviewer then fills in a scorecard based on it.</app-hint>
+    </h1>
+
+    <app-card>
+      <app-form-field label="Kit name (optional)">
+        <input type="text" [value]="name()" (input)="onNameInput($event)" />
+      </app-form-field>
+    </app-card>
+
+    <app-card data-tour="kit-focus">
+      <h2 class="kit-builder-page__section-title">
+        Focus attributes ({{ focusAttributeIds().length }}/{{ maxFocusAttributes }})
+      </h2>
+      <p class="kit-builder-page__hint">
+        Pick up to {{ maxFocusAttributes }} attributes from the job's scorecard to spotlight for
+        this panel. The badge next to each shows how many other panels on this ticket already
+        cover it, so a loop can spread coverage instead of everyone focusing on the same one or
+        two attributes.
+      </p>
+
+      @if (atFocusAttributeLimit()) {
+        <p class="kit-builder-page__limit-note">
+          Already at the maximum of {{ maxFocusAttributes }} focus attributes.
+        </p>
+      }
+
+      <ul class="kit-builder-page__attribute-list">
+        @for (row of allAttributes(); track row.attribute.id) {
+          <li class="kit-builder-page__attribute-row">
+            <label>
+              <input
+                type="checkbox"
+                [checked]="isFocusAttribute(row.attribute.id)"
+                [disabled]="!isFocusAttribute(row.attribute.id) && atFocusAttributeLimit()"
+                (change)="toggleFocusAttribute(row.attribute.id)"
+              />
+              <span class="kit-builder-page__attribute-name">{{ row.attribute.name }}</span>
+              <span class="kit-builder-page__attribute-category">{{ row.categoryName }}</span>
+            </label>
+            <span class="kit-builder-page__coverage-badge">
+              covered by {{ coverageCountFor(row.attribute.id) }} other panel(s)
+            </span>
+          </li>
+        } @empty {
+          <li class="kit-builder-page__attribute-empty">This scorecard has no attributes yet.</li>
+        }
+      </ul>
+    </app-card>
+
+    <app-card data-tour="kit-questions">
+      <h2 class="kit-builder-page__section-title">
+        Custom questions
+        <app-hint title="Custom questions" guide="b5">Questions for this panel on top of the focus attributes. Tag a question to an attribute to show which skill it tests.</app-hint>
+      </h2>
+
+      <ul class="kit-builder-page__question-list">
+        @for (question of customQuestions(); track $index) {
+          <li class="kit-builder-page__question-row">
+            <app-form-field label="Question">
+              <textarea
+                rows="2"
+                [value]="question.text"
+                (input)="updateCustomQuestionText($index, $event)"
+              ></textarea>
+            </app-form-field>
+            <app-form-field label="Tag to attribute (optional)">
+              <select [value]="question.scorecardAttributeId" (change)="updateCustomQuestionAttribute($index, $event)">
+                <option value="">No attribute</option>
+                @for (row of allAttributes(); track row.attribute.id) {
+                  <option [value]="row.attribute.id">{{ row.categoryName }} &ndash; {{ row.attribute.name }}</option>
+                }
+              </select>
+            </app-form-field>
+            <app-button variant="danger" (clicked)="removeCustomQuestion($index)">Remove</app-button>
+          </li>
+        } @empty {
+          <li class="kit-builder-page__question-empty">No custom questions yet.</li>
+        }
+      </ul>
+
+      <app-button variant="secondary" (clicked)="addCustomQuestion()">Add question</app-button>
+    </app-card>
+
+    <div class="kit-builder-page__actions" data-tour="kit-actions">
+      <app-button [disabled]="saving()" (clicked)="submit()">
+        {{ saving() ? 'Saving…' : noKit() ? 'Create kit' : 'Save changes' }}
+      </app-button>
+
+      @if (!noKit() && kit()) {
+        <a
+          class="kit-builder-page__submissions-link"
+          [routerLink]="['/tickets', ticketId, 'interview-panels', panelId, 'kit', 'submission']"
+        >
+          Fill out your scorecard
+        </a>
+        <a
+          class="kit-builder-page__submissions-link"
+          [routerLink]="['/tickets', ticketId, 'interview-panels', panelId, 'kit', 'submissions']"
+        >
+          View submissions
+        </a>
+        <app-hint title="Sharing scorecards" guide="b5" placement="top">This page isn't in the side menu, so send interviewers the <strong>Fill out your scorecard</strong> link directly. Submitting a scorecard needs the Submit Scorecard permission (Admin in the built-in roles).</app-hint>
+      }
+    </div>
+  }
+</div>

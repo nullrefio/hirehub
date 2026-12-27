@@ -1,0 +1,30 @@
+<header class="hub-header">
+  <div class="hub-header__brand">
+    @if (me(); as m) {
+      @if (m.companyLogoUrl) {
+        <img class="hub-header__logo" [src]="m.companyLogoUrl" [alt]="m.companyName + ' logo'" />
+      }
+      <p class="hub-header__company">{{ m.companyName }}</p>
+    }
+  </div>
+  <nav class="hub-header__nav" aria-label="Candidate hub">
+    <a
+      class="hub-header__link"
+      [class.hub-header__link--active]="active() === 'applications'"
+      [routerLink]="['/careers', tenantSlug(), 'my', 'applications']"
+    >
+      Applications
+    </a>
+    <a
+      class="hub-header__link"
+      [class.hub-header__link--active]="active() === 'messages'"
+      [routerLink]="['/careers', tenantSlug(), 'my', 'messages']"
+    >
+      Messages
+      @if (unread() > 0) {
+        <span class="hub-header__badge" [attr.aria-label]="unread() + ' unread'">{{ unread() }}</span>
+      }
+    </a>
+    <app-button variant="secondary" (clicked)="signOut()">Sign out</app-button>
+  </nav>
+</header>

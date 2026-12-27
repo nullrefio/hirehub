@@ -1,0 +1,58 @@
+// Chunk 53c: the US state tile-grid map. Tokens follow styles.scss. Every state fact is also carried by a pattern, a mark and text, so colour is only ever a hint.
+@use './us-map-fills';
+
+:host {
+  display: block;
+}
+
+.usm {
+  margin: 0;
+}
+
+.usm__summary {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.usm__empty {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.usm__svg {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+}
+
+.usm__tile {
+  outline: none;
+  cursor: default;
+}
+
+.usm__tile--actionable {
+  cursor: pointer;
+}
+
+// Keyboard focus: a thick ring drawn outside the tile, not only a colour change.
+.usm__tile:focus-visible .usm__rect {
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.usm__tile--actionable:hover .usm__rect {
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.usm__focus {
+  margin: 0.35rem 0 0.5rem;
+  min-height: 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}

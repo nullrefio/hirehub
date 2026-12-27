@@ -1,0 +1,26 @@
+.summary-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+  }
+
+  &__heading {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  &__link {
+    display: inline-block;
+    margin-top: 0.5rem;
+  }
+
+  &__activity {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+}

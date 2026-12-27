@@ -1,0 +1,69 @@
+<div
+  class="portal-page"
+  [style.--color-primary]="status()?.companyPrimaryColorHex || null"
+>
+  @if (loading()) {
+    <div class="portal-skeleton" role="status" aria-busy="true" aria-label="Loading application status">
+      <div class="portal-skeleton__header">
+        <app-skeleton width="10rem" height="1.25rem" />
+      </div>
+      <app-card class="portal-card">
+        <div class="portal-skeleton__body">
+          <app-skeleton width="30%" height="0.8rem" />
+          <app-skeleton width="70%" height="1.75rem" />
+          <app-skeleton variant="block" height="4.5rem" />
+          <app-skeleton width="35%" height="0.9rem" />
+          <app-skeleton width="50%" />
+        </div>
+      </app-card>
+    </div>
+  } @else if (notFound()) {
+    <app-card class="portal-error-card">
+      <div class="portal-error-card__icon">&#9888;</div>
+      <h1 class="portal-error-card__title">Status Not Found</h1>
+      <p class="portal-error-card__message">
+        This candidate portal link is invalid, expired, or may have been mistyped.
+      </p>
+      <a class="portal-btn" [routerLink]="['/careers', tenantSlug]">View Open Positions</a>
+    </app-card>
+  } @else if (status(); as s) {
+    <header class="portal-header">
+      @if (s.companyLogoUrl) {
+        <img class="portal-header__logo" [src]="s.companyLogoUrl" [alt]="s.companyName" />
+      }
+      <h2 class="portal-header__company">{{ s.companyName }}</h2>
+    </header>
+
+    <app-card class="portal-card">
+      <span class="portal-card__role-label">Your Application For</span>
+      <h1 class="portal-card__job-title">{{ s.jobTitle }}</h1>
+
+      <div class="portal-status-block">
+        <span class="portal-status-block__badge" [ngClass]="getStageBadgeClass(s.stageKind)">
+          {{ s.stageLabel }}
+        </span>
+      </div>
+
+      @if (s.outcomeReasonName) {
+        <div class="portal-outcome-reason">
+          <span class="portal-outcome-reason__label">Decision Note:</span>
+          <p class="portal-outcome-reason__value">{{ s.outcomeReasonName }}</p>
+        </div>
+      }
+
+      @if (s.contactName || s.contactEmail) {
+        <div class="portal-contact">
+          <h3 class="portal-contact__title">Recruiting Contact</h3>
+          @if (s.contactName) {
+            <p class="portal-contact__name">{{ s.contactName }}</p>
+          }
+          @if (s.contactEmail) {
+            <a class="portal-contact__email" [href]="'mailto:' + s.contactEmail">
+              {{ s.contactEmail }}
+            </a>
+          }
+        </div>
+      }
+    </app-card>
+  }
+</div>

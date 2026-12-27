@@ -1,0 +1,625 @@
+<div class="analytics-container">
+  <header class="analytics-header">
+    <div class="analytics-header__top">
+    <div class="analytics-header__title-group">
+      <h1 class="analytics-header__title">
+        Recruiting Analytics
+        <app-hint title="Analytics" guide="b9">Choose one job or All Requisitions and a date range; <strong>Default 90 Days</strong> resets the dates. Reports are grouped three ways, so only compare numbers within the same group.</app-hint>
+      </h1>
+      <p class="analytics-header__subtitle">Cohort performance, velocity, and pipeline telemetry</p>
+    </div>
+    <app-page-help key="analytics" />
+    </div>
+
+  <div class="analytics-tabs" role="tablist" aria-label="Analytics views" data-tour="analytics-tabs">
+    @for (t of tabs(); track t.id; let i = $index) {
+      <button
+        type="button"
+        role="tab"
+        class="analytics-tab"
+        [id]="'analytics-tab-' + t.id"
+        [attr.aria-selected]="tab() === t.id"
+        [attr.aria-controls]="'analytics-panel-' + t.id"
+        [attr.tabindex]="tab() === t.id ? 0 : -1"
+        [class.analytics-tab--active]="tab() === t.id"
+        (click)="selectTab(t.id)"
+        (keydown)="onTabKey($event, i)"
+      >
+        {{ t.label }}
+      </button>
+    }
+  </div>
+
+    <!-- Filter Bar (the Reports tab; the flow tabs carry their own job and date controls) -->
+    @if (tab() === 'reports') {
+    <div class="analytics-filters" data-tour="analytics-filters">
+      <div class="filter-group">
+        <label class="filter-label" for="analytics-job-filter">Job Requisition</label>
+        <select
+          id="analytics-job-filter"
+          class="filter-select"
+          [ngModel]="selectedJobId()"
+          (ngModelChange)="selectedJobId.set($event); onFilterChange()"
+        >
+          <option value="">All Requisitions</option>
+          @for (j of jobs(); track j.id) {
+            <option [value]="j.id">{{ j.title }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="analytics-from-date">From Date</label>
+        <input
+          id="analytics-from-date"
+          type="date"
+          class="filter-input"
+          [ngModel]="fromDate()"
+          (ngModelChange)="fromDate.set($event); onFilterChange()"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="analytics-to-date">To Date</label>
+        <input
+          id="analytics-to-date"
+          type="date"
+          class="filter-input"
+          [ngModel]="toDate()"
+          (ngModelChange)="toDate.set($event); onFilterChange()"
+        />
+      </div>
+
+      <div class="filter-group filter-group--actions">
+        <app-button variant="ghost" (clicked)="resetDateRange()">Default 90 Days</app-button>
+        <app-button variant="secondary" (clicked)="loadAll()">Refresh</app-button>
+      </div>
+    </div>
+    }
+  </header>
+
+  @if (tab() === 'flow') {
+    <div id="analytics-panel-flow" role="tabpanel" aria-labelledby="analytics-tab-flow">
+      <app-flow-report [jobs]="jobs()" />
+    </div>
+  }
+
+  @if (tab() === 'stage-time') {
+    <div id="analytics-panel-stage-time" role="tabpanel" aria-labelledby="analytics-tab-stage-time">
+      <app-stage-time-report [jobs]="jobs()" />
+    </div>
+  }
+
+  @if (tab() === 'source-yield') {
+    <div id="analytics-panel-source-yield" role="tabpanel" aria-labelledby="analytics-tab-source-yield">
+      <app-source-yield-report (openSourceEffectiveness)="selectTab('reports')" />
+    </div>
+  }
+
+  @if (tab() === 'team') {
+    <div id="analytics-panel-team" role="tabpanel" aria-labelledby="analytics-tab-team">
+      <app-team-report />
+    </div>
+  }
+
+  @if (tab() === 'spread' && canSeeSpread()) {
+    <div id="analytics-panel-spread" role="tabpanel" aria-labelledby="analytics-tab-spread">
+      <app-spread-report />
+    </div>
+  }
+
+  @if (tab() === 'cross-tab') {
+    <div id="analytics-panel-cross-tab" role="tabpanel" aria-labelledby="analytics-tab-cross-tab">
+      <app-cross-tab-report />
+    </div>
+  }
+  @if (tab() === 'time-to-fill') {
+    <div id="analytics-panel-time-to-fill" role="tabpanel" aria-labelledby="analytics-tab-time-to-fill">
+      <app-time-to-fill-report />
+    </div>
+  }
+
+  @if (tab() === 'owner') {
+    <div id="analytics-panel-owner" role="tabpanel" aria-labelledby="analytics-tab-owner">
+      <app-owner-tab />
+    </div>
+  }
+
+  @if (tab() === 'demand') {
+    <div id="analytics-panel-demand" role="tabpanel" aria-labelledby="analytics-tab-demand">
+      <app-demand-report />
+    </div>
+  }
+
+  @if (tab() === 'reports') {
+  <div id="analytics-panel-reports" role="tabpanel" aria-labelledby="analytics-tab-reports">
+
+  <!-- TIER0-CHUNK20-SPEC.md §6: the eight existing report widgets below are unchanged in
+       content -- only regrouped under three Cohort/Activity/Snapshot section headers, each
+       widget's section membership sourced from the new GET /analytics/report-catalog endpoint
+       (AnalyticsComponent.reportTypeOf()/isReportType()), so a recruiter never reads a Cohort
+       pass-through rate against an Activity count as though they were comparable time series. -->
+
+  <!-- Cohort section: funnel, source-effectiveness, application-drop-off, offer-acceptance -->
+  <section class="report-type-section" data-tour="analytics-cohort">
+    <div class="report-type-section__header">
+      <h2 class="report-type-section__title">
+        Cohort Reports
+        <app-hint title="Cohort reports" guide="b9">Candidates are grouped by the date they entered the pipeline and followed from there. Very recent applicants are left out until they've had time to progress ("excluded for maturity"). <em>Insufficient data</em> means fewer than 5 people, too few for a fair percentage.</app-hint>
+      </h2>
+      <p class="report-type-section__description">
+        Grouped by when a candidate entered the pipeline (or a session started), then followed through its own lifetime.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <div class="dashboard-grid" role="status" aria-busy="true" aria-label="Loading cohort reports">
+        <app-card class="widget-card">
+          <app-skeleton width="45%" height="1.1rem" />
+          <app-skeleton variant="block" height="9rem" />
+        </app-card>
+        <app-card class="widget-card">
+          <app-skeleton width="45%" height="1.1rem" />
+          <app-skeleton variant="block" height="9rem" />
+        </app-card>
+        <app-card class="widget-card widget-card--full">
+          <app-skeleton width="45%" height="1.1rem" />
+          <app-skeleton variant="block" height="12rem" />
+        </app-card>
+        <app-card class="widget-card">
+          <app-skeleton width="45%" height="1.1rem" />
+          <app-skeleton variant="block" height="9rem" />
+        </app-card>
+      </div>
+    } @else {
+    <div class="dashboard-grid">
+      <!-- 1. Funnel Report -->
+      @if (isReportType('funnel', ReportTypeConstants.Cohort)) {
+        <app-card class="widget-card">
+          <div class="widget-card__header">
+            <h3 class="widget-card__title">Funnel Pass-Through</h3>
+            <app-export-csv-button path="/analytics/export" fileBase="funnel" subject="the funnel table" [params]="exportParams('funnel')" [disabled]="!funnel()" />
+            @if (funnel(); as fn) {
+              <span class="widget-card__caption">
+                Cohort: {{ fn.cohortSize }} entered, {{ fn.excludedForMaturity }} excluded for maturity
+              </span>
+            }
+          </div>
+
+          @if (funnel(); as fn) {
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th class="text-right">Reached (N)</th>
+                  <th class="text-right">Pass-Through Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (stg of fn.stages; track stg.stageId) {
+                  <tr>
+                    <td class="font-medium">{{ stg.stageName }}</td>
+                    <td class="text-right font-mono">{{ stg.reachedCount }}</td>
+                    <td class="text-right font-mono" [class.text-muted]="stg.passThroughRate === null">
+                      {{ formatPercent(stg.passThroughRate) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="empty-state">No funnel data available for selected filters.</p>
+          }
+        </app-card>
+      }
+
+      <!-- 2. Source Effectiveness -->
+      @if (isReportType('source-effectiveness', ReportTypeConstants.Cohort)) {
+        <app-card class="widget-card">
+          <div class="widget-card__header">
+            <h3 class="widget-card__title">Source Effectiveness</h3>
+            <app-export-csv-button path="/analytics/export" fileBase="source-effectiveness" subject="the source effectiveness table" [params]="exportParams('source-effectiveness')" [disabled]="!sourceEffectiveness()?.sources?.length" />
+            <span class="widget-card__caption">Applications vs Hires by candidate origin</span>
+          </div>
+          <p class="widget-card__link">
+            <button type="button" class="widget-card__link-button" (click)="selectTab('source-yield')" data-testid="open-source-yield">
+              See which job boards send people we place (Source yield)
+            </button>
+          </p>
+
+          @if (sourceEffectiveness()?.sources?.length) {
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th class="text-right">Applicants (N)</th>
+                  <th class="text-right">Hires (N)</th>
+                  <th class="text-right">Pass-Through %</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (src of sourceEffectiveness()?.sources; track src.source) {
+                  <tr>
+                    <td class="font-medium">{{ src.source || '(unspecified)' }}</td>
+                    <td class="text-right font-mono">{{ src.applicationCount }}</td>
+                    <td class="text-right font-mono">{{ src.hireCount }}</td>
+                    <td class="text-right font-mono" [class.text-muted]="src.passThroughToHiredRate === null">
+                      {{ formatPercent(src.passThroughToHiredRate) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="empty-state">No candidate source history recorded yet.</p>
+          }
+        </app-card>
+      }
+
+      <!-- 3. Application Drop-off Widget -->
+      @if (isReportType('application-drop-off', ReportTypeConstants.Cohort)) {
+        <app-card class="widget-card widget-card--full">
+          <div class="widget-card__header">
+            <h3 class="widget-card__title">Application Question Drop-Off</h3>
+            <app-export-csv-button path="/analytics/export" fileBase="application-drop-off" subject="the application drop-off table" [params]="exportParams('application-drop-off')" [disabled]="!dropOff()?.questions?.length" />
+            @if (dropOff(); as dof) {
+              <span class="widget-card__caption">
+                Started: {{ dof.startedCount }} &bull; Submitted: {{ dof.submittedCount }} &bull; Completion Rate: {{ formatPercent(dof.submittedRate) }}
+              </span>
+            }
+          </div>
+
+          @if (dropOff()?.questions?.length) {
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Question Label</th>
+                  <th class="text-right">Views (N)</th>
+                  <th class="text-right">Answered Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (q of dropOff()?.questions; track q.customFieldId; let i = $index) {
+                  <tr>
+                    <td class="font-mono">{{ i + 1 }}</td>
+                    <td class="font-medium">{{ q.questionLabel }}</td>
+                    <td class="text-right font-mono">{{ q.viewedCount }}</td>
+                    <td class="text-right font-mono" [class.text-muted]="q.answeredRate === null">
+                      {{ formatPercent(q.answeredRate) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="empty-state">
+              No question telemetry available. Select a requisition with screener questions above to review applicant drop-off.
+            </p>
+          }
+        </app-card>
+      }
+
+      <!-- 4. Offer Acceptance -->
+      @if (isReportType('offer-acceptance', ReportTypeConstants.Cohort)) {
+        <app-card class="widget-card widget-card--full">
+          <div class="widget-card__header">
+            <h3 class="widget-card__title">Offer Acceptance</h3>
+            <app-export-csv-button path="/analytics/export" fileBase="offer-acceptance" subject="the offer acceptance table" [params]="exportParams('offer-acceptance')" [disabled]="!offerAcceptance()" />
+            @if (offerAcceptance(); as oa) {
+              <span class="widget-card__caption">
+                Extended: {{ oa.extendedCount }} &bull; Accepted: {{ oa.acceptedCount }} &bull; Declined: {{ oa.declinedCount }} &bull; Rescinded: {{ oa.rescindedCount }} &bull; Excluded (unresolved): {{ oa.excludedForMaturity }}
+              </span>
+            }
+          </div>
+
+          @if (offerAcceptance(); as oa) {
+            <p>
+              Acceptance rate: <span class="font-medium" [class.text-muted]="oa.acceptanceRate === null">{{ formatPercent(oa.acceptanceRate) }}</span>
+            </p>
+
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Decline Reason</th>
+                  <th class="text-right">Count (N)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of offerAcceptance()?.declineReasons; track r.reasonName) {
+                  <tr>
+                    <td class="font-medium">{{ r.reasonName || '(unspecified)' }}</td>
+                    <td class="text-right font-mono">{{ r.count }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="empty-state">No offer data available for selected filters.</p>
+          }
+        </app-card>
+      }
+    </div>
+    }
+  </section>
+
+  <!-- Activity section: time-to-fill-hire (KPI tiles), time-to-first-posted (KPI tile), hires-over-time, interviewer-load -->
+  <section class="report-type-section" data-tour="analytics-activity">
+    <div class="report-type-section__header">
+      <h2 class="report-type-section__title">
+        Activity Reports
+        <app-hint title="Activity reports" guide="b9">Counted by when something happened, such as a hire, a filled job or a first posting, within your date range. Clients often ask for time to fill and time to hire.</app-hint>
+      </h2>
+      <p class="report-type-section__description">
+        Grouped by when the underlying event itself happened -- a hire, a fill, a first posting -- never following a cohort forward.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <section class="kpi-strip" role="status" aria-busy="true" aria-label="Loading key metrics">
+        <app-card class="kpi-tile">
+          <app-skeleton width="60%" height="0.75rem" />
+          <app-skeleton width="40%" height="1.75rem" />
+        </app-card>
+        <app-card class="kpi-tile">
+          <app-skeleton width="60%" height="0.75rem" />
+          <app-skeleton width="40%" height="1.75rem" />
+        </app-card>
+        <app-card class="kpi-tile">
+          <app-skeleton width="60%" height="0.75rem" />
+          <app-skeleton width="40%" height="1.75rem" />
+        </app-card>
+      </section>
+    } @else if (isReportType('time-to-fill-hire', ReportTypeConstants.Activity) || isReportType('time-to-first-posted', ReportTypeConstants.Activity)) {
+      <section class="kpi-strip">
+        @if (isReportType('time-to-fill-hire', ReportTypeConstants.Activity)) {
+          <app-card class="kpi-tile">
+            <span class="kpi-tile__label">Median Time to Fill</span>
+            <div class="kpi-tile__value">
+              {{ formatDays(timeToFill()?.medianTimeToFillDays) }}
+            </div>
+            <span class="kpi-tile__sample">Based on {{ timeToFill()?.filledOpeningCount || 0 }} openings filled</span>
+          </app-card>
+
+          <app-card class="kpi-tile">
+            <span class="kpi-tile__label">Median Time to Hire</span>
+            <div class="kpi-tile__value">
+              {{ formatDays(timeToFill()?.medianTimeToHireDays) }}
+            </div>
+            <span class="kpi-tile__sample">Based on {{ timeToFill()?.hiredTicketCount || 0 }} hires</span>
+          </app-card>
+        }
+
+        @if (isReportType('time-to-first-posted', ReportTypeConstants.Activity)) {
+          <app-card class="kpi-tile">
+            <span class="kpi-tile__label">Time to First Posted</span>
+            <div class="kpi-tile__value">
+              {{ formatDays(timeToFirstPosted()?.medianDaysToFirstPosted) }}
+            </div>
+            <span class="kpi-tile__sample">Based on {{ timeToFirstPosted()?.postedJobCount || 0 }} requisitions</span>
+          </app-card>
+        }
+      </section>
+    }
+
+    @if (loading()) {
+      <div class="dashboard-grid" role="status" aria-busy="true" aria-label="Loading activity reports">
+        <app-card class="widget-card">
+          <app-skeleton width="45%" height="1.1rem" />
+          <app-skeleton variant="block" height="9rem" />
+        </app-card>
+        <app-card class="widget-card">
+          <app-skeleton width="45%" height="1.1rem" />
+          <app-skeleton variant="block" height="9rem" />
+        </app-card>
+      </div>
+    } @else {
+    <div class="dashboard-grid">
+      <!-- 4. Hires Over Time -->
+      @if (isReportType('hires-over-time', ReportTypeConstants.Activity)) {
+        <app-card class="widget-card">
+          <div class="widget-card__header">
+            <h3 class="widget-card__title">Hires Over Time</h3>
+            <app-export-csv-button path="/analytics/export" fileBase="hires-over-time" subject="the hires over time table" [params]="exportParams('hires-over-time')" [disabled]="!hiresOverTime()?.buckets?.length" />
+            <span class="widget-card__caption">Weekly hiring velocity</span>
+          </div>
+
+          @if (hiresOverTime()?.buckets?.length) {
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Week Starting</th>
+                  <th class="text-right">Hires Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (b of hiresOverTime()?.buckets; track b.bucketStart) {
+                  <tr>
+                    <td>{{ b.bucketStart | date: 'mediumDate' }}</td>
+                    <td class="text-right font-mono font-medium">{{ b.hireCount || 0 }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="empty-state">No hires recorded in the selected window.</p>
+          }
+        </app-card>
+      }
+
+      <!-- 5. Interviewer Load & Calibration -->
+      @if (isReportType('interviewer-load', ReportTypeConstants.Activity)) {
+        <app-card class="widget-card">
+          <div class="widget-card__header">
+            <h3 class="widget-card__title">Interviewer Load & Calibration</h3>
+            <app-export-csv-button path="/analytics/export" fileBase="interviewer-load" subject="the interviewer load table" [params]="exportParams('interviewer-load')" [disabled]="!interviewerLoad()?.interviewers?.length" />
+            @if (interviewerLoad(); as il) {
+              <span class="widget-card__caption">
+                Submitted: {{ il.submittedCount }} &bull; Tenant median rating: {{ formatRating(il.tenantMedianOverallRating) }}
+              </span>
+            }
+          </div>
+
+          @if (interviewerLoad()?.interviewers?.length) {
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Interviewer</th>
+                  <th class="text-right">Submitted (N)</th>
+                  <th class="text-right">Median Rating</th>
+                  <th class="text-right">Upcoming Panels</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of interviewerLoad()?.interviewers; track row.interviewerUserId) {
+                  <tr>
+                    <td class="font-medium">{{ row.interviewerDisplayName || '(unknown)' }}</td>
+                    <td class="text-right font-mono">{{ row.submittedCount }}</td>
+                    <td class="text-right font-mono" [class.text-muted]="row.medianOverallRating === null">
+                      {{ formatRating(row.medianOverallRating) }}
+                    </td>
+                    <td class="text-right font-mono">{{ row.upcomingPanelCount }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="empty-state">No scorecard submissions recorded in the selected window.</p>
+          }
+        </app-card>
+      }
+    </div>
+    }
+  </section>
+
+  <!-- Snapshot section: pipeline-counts, time-in-stage -->
+  <section class="report-type-section" data-tour="analytics-snapshot">
+    <div class="report-type-section__header">
+      <h2 class="report-type-section__title">
+        Snapshot Reports
+        <app-hint title="Snapshot reports" guide="b9">What's on the board right now, including candidates who have waited longer than their stage's target. The date range doesn't apply.</app-hint>
+      </h2>
+      <p class="report-type-section__description">
+        Pipeline state as of right now -- never date-filterable, since a past-dated filter would misrepresent the current board.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <div class="dashboard-grid" role="status" aria-busy="true" aria-label="Loading snapshot reports">
+        <app-card class="widget-card">
+          <app-skeleton width="45%" height="1.1rem" />
+          <app-skeleton variant="block" height="9rem" />
+        </app-card>
+        <app-card class="widget-card widget-card--full">
+          <app-skeleton width="45%" height="1.1rem" />
+          <app-skeleton variant="block" height="12rem" />
+        </app-card>
+      </div>
+    } @else {
+    <div class="dashboard-grid">
+      <!-- 5. Current Pipeline Counts -->
+      @if (isReportType('pipeline-counts', ReportTypeConstants.Snapshot)) {
+        <app-card class="widget-card">
+          <div class="widget-card__header">
+            <h3 class="widget-card__title">Current Pipeline Counts</h3>
+            <app-export-csv-button path="/analytics/export" fileBase="pipeline-counts" subject="the pipeline counts table" [params]="exportParams('pipeline-counts')" [disabled]="!pipelineCounts()?.stages?.length" />
+            <span class="widget-card__caption">As of now (active tickets)</span>
+          </div>
+
+          @if (pipelineCounts()?.stages?.length) {
+            <div class="pipeline-counts-list">
+              @for (stg of pipelineCounts()?.stages; track stg.stageId) {
+                <div class="pipeline-count-row">
+                  <div class="pipeline-count-row__left">
+                    <span class="font-medium">{{ stg.stageName }}</span>
+                    <span class="kind-badge" [ngClass]="getStageKindBadge(stg.kind).className">
+                      {{ getStageKindBadge(stg.kind).label }}
+                    </span>
+                  </div>
+                  <span class="pipeline-count-row__count">{{ stg.count || 0 }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="empty-state">No active pipeline stages found.</p>
+          }
+        </app-card>
+      }
+
+      <!-- 6. Time in Stage & Stalled Candidates -->
+      @if (isReportType('time-in-stage', ReportTypeConstants.Snapshot)) {
+        <app-card class="widget-card widget-card--full">
+          <div class="widget-card__header">
+            <h3 class="widget-card__title">Time in Stage & Stalled Candidates</h3>
+            <span class="widget-card__caption">SLA adherence and historical dwell times</span>
+          </div>
+
+          <div class="time-in-stage-container">
+            <div class="time-in-stage-stages">
+              <h4 class="subheading">Stages SLA & Dwell Time</h4>
+              <app-export-csv-button path="/analytics/export" fileBase="time-in-stage" subject="the stages SLA and dwell time table" [params]="exportParams('time-in-stage')" [disabled]="!timeInStage()" />
+              @if (timeInStage(); as tis) {
+                <table class="report-table">
+                  <thead>
+                    <tr>
+                      <th>Stage</th>
+                      <th class="text-right">In Stage</th>
+                      <th class="text-right">Stalled (N)</th>
+                      <th class="text-right">Historical Median</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (q of tis.stages; track q.stageId) {
+                      <tr>
+                        <td class="font-medium">{{ q.stageName }}</td>
+                        <td class="text-right font-mono">{{ q.currentCount || 0 }}</td>
+                        <td class="text-right font-mono" [class.text-danger]="(q.stalledCount || 0) > 0">
+                          {{ q.stalledCount || 0 }}
+                        </td>
+                        <td class="text-right font-mono">{{ formatDays(q.medianHistoricalDays) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </div>
+
+            <div class="time-in-stage-stalled">
+              <h4 class="subheading">Stalled Candidates (Past SLA)</h4>
+              <app-export-csv-button path="/analytics/export" fileBase="stalled-tickets" subject="the stalled candidates table" [params]="exportParams('stalled-tickets')" [disabled]="!timeInStage()?.stalledTickets?.length" />
+              @if (timeInStage()?.stalledTickets?.length) {
+                <table class="report-table">
+                  <thead>
+                    <tr>
+                      <th>Candidate</th>
+                      <th class="text-right">Days in Stage</th>
+                      <th class="text-right">SLA Target</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (st of timeInStage()?.stalledTickets; track st.ticketId) {
+                      <tr>
+                        <td class="font-medium">{{ st.candidateDisplayName || 'Candidate' }}</td>
+                        <td class="text-right font-mono text-danger">
+                          {{ st.daysInStage | number: '1.0-0' }} days
+                        </td>
+                        <td class="text-right font-mono">
+                          {{ st.targetDays }} days
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else {
+                <p class="empty-state">No stalled candidates! All candidates are within stage SLA targets.</p>
+              }
+            </div>
+          </div>
+        </app-card>
+      }
+    </div>
+    }
+  </section>
+  </div>
+  }
+</div>

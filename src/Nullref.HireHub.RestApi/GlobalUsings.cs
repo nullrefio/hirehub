@@ -1,0 +1,15 @@
+﻿global using System.ComponentModel.DataAnnotations;
+global using Asp.Versioning;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.RateLimiting;
+global using Microsoft.EntityFrameworkCore;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.ModelBases;
+global using Nullref.Common.ModelBases.Exceptions;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.HireHub.DataStorage.Domain.Types;
+global using Nullref.HireHub.Infrastructure;
+global using Nullref.HireHub.Hosting.Attributes;
+global using Nullref.HireHub.RestApi.Attributes;
+global using Swashbuckle.AspNetCore.Annotations;

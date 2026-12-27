@@ -1,0 +1,43 @@
+# Handle line endings automatically for files detected as text
+# and leave all files detected as binary untouched.
+*               text=auto text eol=crlf
+
+*.sh            text eol=lf
+.githooks/*     text eol=lf
+*.tf            text eol=lf
+*.yml            text eol=lf
+*.yaml            text eol=lf
+
+# (binary is a macro for -text -diff)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.mov binary
+*.mp4 binary
+*.mp3 binary
+*.flv binary
+*.fla binary
+*.swf binary
+*.gz binary
+*.zip binary
+*.7z binary
+*.ttf binary
+*.eot binary
+*.woff binary
+*.pyc binary
+*.pdf binary
+*.bin binary
+
+# ICON retrospective logs are append-mostly; the union merge driver keeps
+# both sides' entries instead of conflicting on concurrent appends. The
+# slash-less pattern matches the basename at any depth, covering both real
+# files — the live retrospectives/devcon.md and the pruned
+# retrospectives/archive/devcon.md — while deliberately excluding the
+# retrospectives.md symlink (a symlink must never get union-merged).
+devcon.md  merge=union
+*.webp binary
+*.wav binary
+*.tgz binary
+*.woff2 binary

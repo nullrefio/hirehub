@@ -1,0 +1,354 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Candidates
+        <app-hint title="Candidates" guide="b7">Everyone in your workspace, whether or not they're on a board. One person can apply to many jobs and keeps one record and history. Click a name to open their profile.</app-hint>
+      </h1>
+      <p class="page-header__subtitle">Everyone in your talent pool and active pipelines.</p>
+    </div>
+    <div class="page-header__actions" data-tour="candidates-csv">
+      <app-page-help key="candidates" />
+      <app-export-csv-button
+        path="/candidates/export"
+        fileBase="candidates"
+        subject="the candidates list"
+        [params]="exportParams()"
+        [disabled]="loading() || totalItems() === 0"
+      />
+      <app-button variant="secondary" (clicked)="openImportDialog()">Import CSV</app-button>
+      <app-hint title="CSV import and export" guide="b2" placement="left">Import needs FirstName and LastName columns; Email, Phone and Source are optional. Up to 500 rows per file. Imported people go into the talent pool, not onto a job's board. Export CSV downloads everyone who matches the search and filters, in the same five columns, and is recorded in the audit log. A cell starting with = + - or @ gets a ' in front so a spreadsheet shows it as text; import removes it again.</app-hint>
+    </div>
+  </div>
+
+  <div class="candidates-page__toolbar" data-tour="candidates-search">
+    <input
+      class="candidates-page__search"
+      type="search"
+      placeholder="Search name or email…"
+      (input)="onSearchInput($event)"
+    />
+
+    <label class="candidates-page__toggle" data-testid="licensed-in-filter">
+      Licensed in
+      <select class="candidates-page__select" aria-label="Licensed in" (change)="onLicensedInChange($event)">
+        <option value="" [selected]="licensedIn() === ''">Any state</option>
+        @for (s of stateOptions; track s.code) {
+          <option [value]="s.code" [selected]="licensedIn() === s.code">{{ s.name }} ({{ s.code }})</option>
+        }
+      </select>
+      <app-hint title="Licensed in" guide="b7">Only candidates with a verified, unexpired licence for that state. A compact (NLC) licence counts for every member state; a PT, OT, ASLP-IC or Counseling compact privilege counts for its own state only. An expired licence does not count.</app-hint>
+    </label>
+
+    <label class="candidates-page__toggle">
+      <input type="checkbox" (change)="onToggleTalentPool($event)" />
+      In talent pool only
+      <app-hint title="Talent pool" guide="b2">People who aren't on any job's board, such as referrals and CSV imports. Not in the app yet: a button to add them to a job. Meanwhile, send them the job's careers-site link; they're matched to their record by email.</app-hint>
+    </label>
+  </div>
+
+  <fieldset class="candidates-page__near" data-testid="near-filter">
+    <legend class="candidates-page__near-legend">
+      Near
+      <app-hint title="Near" guide="b7">Find candidates who live within a number of miles of a facility or a ZIP, nearest first. Distances are straight lines between ZIP centres, so they are always "about"; they are not driving distances. Candidates without a recognised home ZIP are not included.</app-hint>
+    </legend>
+    <label class="candidates-page__near-field">
+      <span class="candidates-page__near-label">Measure from</span>
+      <select class="candidates-page__select" data-testid="near-mode" (change)="onNearModeChange($event)">
+        <option value="off" [selected]="nearMode() === 'off'">Off</option>
+        <option value="facility" [selected]="nearMode() === 'facility'">A facility</option>
+        <option value="zip" [selected]="nearMode() === 'zip'">A ZIP</option>
+      </select>
+    </label>
+    @if (nearMode() === 'facility') {
+      <div class="candidates-page__near-field" data-testid="near-facility">
+        <app-facility-picker label="Facility" [showLabel]="true" [value]="nearFacilityId()" (facilityChange)="onNearFacility($event)" />
+      </div>
+    }
+    @if (nearMode() === 'zip') {
+      <label class="candidates-page__near-field">
+        <span class="candidates-page__near-label">ZIP</span>
+        <input class="candidates-page__near-zip" type="text" inputmode="numeric" maxlength="10" autocomplete="postal-code" placeholder="97201" data-testid="near-zip" [value]="nearZipText()" (input)="onNearZipInput($event)" (keydown.enter)="applyNearZip()" />
+      </label>
+      <app-button variant="secondary" (clicked)="applyNearZip()" data-testid="near-zip-apply">Search</app-button>
+    }
+    @if (nearMode() !== 'off') {
+      <label class="candidates-page__near-field">
+        <span class="candidates-page__near-label">Within</span>
+        <select class="candidates-page__select" aria-label="Within (miles)" data-testid="near-radius" (change)="onNearRadiusSelect($event)">
+          @for (r of nearPresets; track r) {
+            <option [value]="r" [selected]="!nearCustomRadius() && withinMiles() === r">{{ r }} miles</option>
+          }
+          <option value="other" [selected]="nearCustomRadius()">Other…</option>
+        </select>
+      </label>
+      @if (nearCustomRadius()) {
+        <label class="candidates-page__near-field">
+          <span class="candidates-page__near-label">Miles (1 to 500)</span>
+          <input class="candidates-page__near-zip" type="number" min="1" max="500" step="1" data-testid="near-radius-custom" [value]="withinMiles()" (change)="onNearRadiusInput($event)" />
+        </label>
+      }
+      <button type="button" class="candidates-page__filter-clear" (click)="clearNear()" data-testid="near-clear">Clear</button>
+      <p class="candidates-page__near-note">Candidates without a recognised home ZIP are not included.</p>
+    }
+    @if (nearError(); as err) {
+      <p class="candidates-page__load-error" role="alert" data-testid="near-error">{{ err }}</p>
+    }
+  </fieldset>
+
+  @if (bench()) {
+    <p class="candidates-page__filter" role="status" data-testid="candidates-bench-banner">
+      Showing the bench: {{ benchText() }}. The Supply vs demand grid counts people, so a person with two candidate records counts once there and twice here.
+      <button type="button" class="candidates-page__filter-clear" (click)="clearBench()" data-testid="candidates-bench-clear">Show all candidates</button>
+    </p>
+  }
+
+  @if (loadError()) {
+    <p class="candidates-page__load-error">Couldn't load the candidate list from the server.</p>
+  }
+
+  @if (selectedCount() > 0) {
+    <!-- Chunk 14 Part B bulk-tag action bar. -->
+    <div class="candidates-page__bulk-bar">
+      <span class="candidates-page__bulk-count">{{ selectedCount() }} selected</span>
+      <app-hint title="Bulk tagging" guide="b7">Adds one tag to every selected candidate, up to {{ bulkActionMaxItems }} at a time.</app-hint>
+
+      @if (overBulkCap()) {
+        <span class="candidates-page__bulk-warning">
+          Select at most {{ bulkActionMaxItems }} candidates per bulk action.
+        </span>
+      }
+
+      <input
+        class="candidates-page__bulk-tag-input"
+        type="text"
+        placeholder="Tag…"
+        [value]="tagInput()"
+        (input)="onTagInput($event)"
+      />
+
+      <app-button
+        [disabled]="!tagInput().trim() || overBulkCap() || tagging()"
+        (clicked)="submitBulkTag()"
+      >
+        {{ tagging() ? 'Tagging…' : 'Tag selected' }}
+      </app-button>
+
+      <app-button variant="ghost" [disabled]="overBulkCap()" (clicked)="hotlistDialogOpen.set(true)" data-testid="candidates-add-hotlist">Add to hotlist</app-button>
+
+      <app-button variant="ghost" (clicked)="clearSelection()">Clear selection</app-button>
+    </div>
+  }
+
+  @if (hotlistDialogOpen()) {
+    <app-add-to-hotlist-dialog [candidateIds]="selectedIdList()" (done)="hotlistDone()" (closed)="hotlistDialogOpen.set(false)"></app-add-to-hotlist-dialog>
+  }
+
+  @if (bulkTagResults(); as results) {
+    <!-- Decision 5 (TIER0-CHUNK14-SPEC.md §0): partial success is shown per item here, never
+         collapsed into a single toast. -->
+    <div class="candidates-page__bulk-results">
+      <div class="candidates-page__bulk-results-header">
+        <span>
+          {{ succeededCount(results) }} of {{ results.length }} tagged
+          @if (failedCount(results) > 0) {
+            — {{ failedCount(results) }} failed
+          }
+        </span>
+        <button type="button" class="candidates-page__bulk-results-dismiss" (click)="dismissBulkTagResults()">
+          Dismiss
+        </button>
+      </div>
+      <ul class="candidates-page__bulk-results-list">
+        @for (result of results; track result.itemId) {
+          <li [class.is-failed]="!result.succeeded">
+            {{ result.succeeded ? '✓' : '✗' }} {{ bulkTagResultName(result.itemId) }}
+            @if (result.error) {
+              — {{ result.error }}
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (loading()) {
+    <app-card [flush]="true">
+      <app-skeleton-table [rows]="8" [columns]="6" label="Loading candidates" />
+    </app-card>
+  } @else if (candidates().length === 0) {
+    <app-card>
+      <div class="empty-state">No candidates found.</div>
+    </app-card>
+  } @else {
+    <app-card [flush]="true">
+      <table class="data-table candidates-page__table" data-tour="candidates-table">
+        <thead>
+          <tr>
+            <th class="candidates-page__select-col">
+              <input
+                type="checkbox"
+                [checked]="allOnPageSelected()"
+                (change)="toggleSelectAllOnPage($event)"
+                title="Select all on this page"
+              />
+            </th>
+            <th>Name</th>
+            @if (nearFilter()) {
+              <th data-testid="near-distance-head">Distance</th>
+            }
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Source</th>
+            <th>Tags</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (candidate of candidates(); track candidate.id) {
+            <tr>
+              <td class="candidates-page__select-col">
+                <input
+                  type="checkbox"
+                  [checked]="selectedIds().has(candidate.id)"
+                  (change)="toggleSelect(candidate.id)"
+                />
+              </td>
+              <td class="candidates-page__name">
+                <a [routerLink]="['/candidates', candidate.id]">
+                  {{ candidate.firstName }} {{ candidate.lastName }}
+                </a>
+              </td>
+              @if (nearFilter()) {
+                <td data-testid="near-distance">{{ distanceOf(candidate) }}</td>
+              }
+              <td>{{ candidate.email || '—' }}</td>
+              <td>{{ candidate.phone || '—' }}</td>
+              <td>{{ candidate.source || '—' }}</td>
+              <td>
+                @if (candidate.tags.length > 0) {
+                  <div class="candidates-page__tags">
+                    @for (tag of candidate.tags; track tag) {
+                      <span class="candidates-page__tag">{{ tag }}</span>
+                    }
+                  </div>
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-card>
+
+    <app-paginator
+      [pageNumber]="page()"
+      [pageSize]="pageSize()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalItems()"
+      [disabled]="loading()"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+</div>
+
+@if (showImportDialog()) {
+  <!-- CSV import dialog (TIER0-CHUNK14-SPEC.md §0 Decisions 2/5/6, Chunk 14 Part B) — the only
+       precedent in this app for "modal-shaped" UI is
+       shared/components/outcome-reason-prompt/, whose overlay/backdrop structure and a11y
+       pattern this matches: role="button" tabindex="0" + (click)/(keydown.escape) on the
+       backdrop, (mousedown) stop-propagation on the inner panel (not (click) — see that
+       component's own doc comment for why: it's the pattern this app's a11y lint already
+       accepts). -->
+  <div
+    class="import-dialog__overlay"
+    role="button"
+    tabindex="0"
+    (click)="onImportOverlayClick($event)"
+    (keydown.escape)="closeImportDialog()"
+  >
+    <div
+      class="import-dialog"
+      role="dialog"
+      aria-modal="true"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <div class="import-dialog__head">
+        <h3 class="import-dialog__title">Import candidates from CSV</h3>
+        <app-page-help key="candidates-import" [page]="false" />
+      </div>
+      <p class="import-dialog__hint">
+        Columns: <code>{{ csvHeader }}</code> (header row required).
+        FirstName and LastName are required per row; Email, Phone and Source are optional
+        (Source defaults to "CSV Import" when left blank).
+      </p>
+      <p class="import-dialog__hint import-dialog__hint--emphasis">
+        Imported candidates land in the talent pool only — they won't appear on any job's board.
+        To put someone on a job, send them the job's careers-site link to apply.
+      </p>
+
+      <app-file-dropzone
+        accept=".csv,text/csv"
+        prompt="Drag and drop your CSV here, or"
+        hint=".csv files only"
+        ariaLabel="Choose a CSV file to import. You can also drag and drop it here."
+        invalidTypeMessage="Only .csv files can be imported."
+        [disabled]="importing()"
+        [file]="importFile()"
+        (fileChange)="onImportFileChange($event)"
+      />
+
+      @if (importRowCountWarning()) {
+        <p class="import-dialog__warning">{{ importRowCountWarning() }}</p>
+      }
+
+      @if (importResults(); as results) {
+        <!-- Decision 5: every row's own outcome, never a single pass/fail summary. -->
+        <div class="import-dialog__results">
+          <p class="import-dialog__results-summary">
+            {{ succeededCount(results) }} of {{ results.length }} rows imported
+            @if (failedCount(results) > 0) {
+              — {{ failedCount(results) }} failed
+            }
+          </p>
+          <table class="import-dialog__results-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Status</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of results; track row.rowNumber) {
+                <tr [class.is-failed]="!row.succeeded">
+                  <td>{{ row.rowNumber }}</td>
+                  <td>{{ row.succeeded ? 'Succeeded' : 'Failed' }}</td>
+                  <td>{{ row.error || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="import-dialog__actions">
+        <app-button type="button" variant="ghost" (clicked)="closeImportDialog()">
+          {{ importResults() ? 'Close' : 'Cancel' }}
+        </app-button>
+        @if (!importResults()) {
+          <app-button
+            type="button"
+            [disabled]="!importFile() || !!importRowCountWarning() || importing()"
+            (clicked)="submitImport()"
+          >
+            {{ importing() ? 'Importing…' : 'Import' }}
+          </app-button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<router-outlet />

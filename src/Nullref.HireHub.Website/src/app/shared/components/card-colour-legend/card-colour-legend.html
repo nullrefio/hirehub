@@ -1,0 +1,10 @@
+@if (items.length > 0) {
+  <div class="legend" role="list" [attr.aria-label]="'Card colour: ' + title">
+    <span class="legend__title">{{ title }}:</span>
+    @for (item of items; track item.key) {
+      <span class="legend__item" role="listitem">
+        <span class="legend__swatch" [style.background-color]="item.css" aria-hidden="true"></span>{{ item.label }}
+      </span>
+    }
+  </div>
+}

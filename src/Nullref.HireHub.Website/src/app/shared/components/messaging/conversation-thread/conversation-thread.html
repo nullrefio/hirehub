@@ -1,0 +1,110 @@
+@if (loading()) {
+  <div class="msg-pane" role="status" aria-busy="true" aria-label="Loading conversation">
+    <div class="msg-head">
+      <app-skeleton variant="circle" width="38px" height="38px" />
+      <div class="msg-head__skeleton">
+        <app-skeleton width="40%" />
+        <app-skeleton width="65%" />
+      </div>
+    </div>
+    <div class="msg-thread msg-thread--skeleton">
+      <app-skeleton width="55%" />
+      <app-skeleton width="40%" />
+      <app-skeleton width="65%" />
+    </div>
+  </div>
+} @else if (error(); as message) {
+  <div class="msg-state" role="alert">
+    <p class="msg-state__text">{{ message }}</p>
+    <a class="msg-state__link" [routerLink]="backLink()">Back to Messages</a>
+  </div>
+} @else if (conversation(); as c) {
+  <div class="msg-pane">
+    <div class="msg-head">
+      <a class="msg-back" [routerLink]="backLink()" aria-label="Back to all messages">
+        <app-icon name="arrow-left" [size]="16" />
+      </a>
+      <span class="msg-avatar" aria-hidden="true">{{ initialOf(c) }}</span>
+      <div class="msg-head__text">
+        <span class="msg-head__name">
+          <h2>{{ peerName(c) }}</h2>
+          @if (profileRoute(c); as link) {
+            <a
+              class="msg-head__icon-link"
+              [routerLink]="link"
+              target="_blank"
+              rel="noopener"
+              [attr.aria-label]="'Open ' + peerName(c) + '\'s profile in a new tab'"
+              title="View profile"
+            >
+              <app-icon name="external-link" [size]="13" />
+            </a>
+          }
+        </span>
+        @if (showJobTitle(c)) {
+          <p>{{ c.jobTitle }}</p>
+        }
+        @if (c.subject) {
+          <p class="msg-head__subject">{{ c.subject }}</p>
+        }
+      </div>
+      @if (cardRoute(c); as link) {
+        <a class="msg-head__action" [routerLink]="link">View card</a>
+      }
+      <button
+        type="button"
+        class="icon-btn"
+        [disabled]="archiving()"
+        [attr.aria-label]="isArchivedForSelf(c) ? 'Unarchive conversation' : 'Archive conversation'"
+        [title]="isArchivedForSelf(c) ? 'Unarchive conversation' : 'Archive conversation'"
+        (click)="archiveChanged.emit(!isArchivedForSelf(c))"
+      >
+        <app-icon name="archive" />
+      </button>
+    </div>
+
+    <div class="msg-thread thin-scroll" role="log" aria-label="Messages">
+      @if (c.messages.length === 0) {
+        <p class="msg-empty">No messages yet. Say hello!</p>
+      } @else {
+        @for (message of c.messages; track message.messageId) {
+          <div class="msg-row" [class.msg-row--mine]="message.isMine" [class.msg-row--theirs]="!message.isMine">
+            <div class="msg-bubble-wrap">
+              @if (!message.isMine) {
+                <span class="msg-sender">{{ message.senderDisplayName }}</span>
+              }
+              <div class="msg-bubble">
+                <p class="msg-bubble__text">{{ message.body }}</p>
+                <span class="msg-bubble__time">{{ time(message.sentTimestamp) }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      }
+      <div #bottom></div>
+    </div>
+
+    <form class="msg-composer" (submit)="submit($event)">
+      <div class="msg-composer__row">
+        <textarea
+          class="msg-composer__input"
+          rows="1"
+          aria-label="Message"
+          placeholder="Type a message..."
+          [attr.maxlength]="maxLength"
+          [value]="draft()"
+          [disabled]="sending()"
+          (input)="onInput($event)"
+          (keydown)="onKeydown($event)"
+        ></textarea>
+        <app-button type="submit" [disabled]="sending() || draft().trim().length === 0">
+          <span class="msg-composer__send"><app-icon name="send" [size]="15" /> Send</span>
+        </app-button>
+      </div>
+      <span class="msg-composer__count">{{ draft().length }}/{{ maxLength }} characters</span>
+      @if (sendError(); as message) {
+        <p class="msg-composer__error" role="alert">{{ message }}</p>
+      }
+    </form>
+  </div>
+}

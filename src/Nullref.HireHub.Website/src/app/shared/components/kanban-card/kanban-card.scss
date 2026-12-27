@@ -1,0 +1,299 @@
+.kanban-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.6rem;
+  cursor: grab;
+  position: relative;
+  overflow: hidden; // clips the colour bar to the rounded corners
+  --card-stage: transparent; // the stage-time colour, set per state below; the dots always use it
+  --card-bar: var(--card-stage); // the bar; a colour mode replaces it with an inline style
+
+  // Chunk 52b: 4px stage-time bar on the left edge. Colour is never the only signal: the footer
+  // always carries the days as text and (with a target) the dots, plus a tooltip.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background-color: var(--card-bar);
+  }
+
+  // Chunk 52d: in a colour mode other than time in stage the real bar element below replaces the pseudo-element; None shows no bar.
+  &--coloured::before,
+  &--no-bar::before { display: none; }
+
+  &__bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background-color: var(--card-bar);
+  }
+
+  &--stage-within { --card-stage: var(--color-success); }
+  &--stage-at-target { --card-stage: var(--color-warning); }
+  &--stage-over { --card-stage: var(--color-danger); }
+  &--stage-none { --card-stage: var(--color-border-strong); }
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  // Chunk 52e: the card keyboard triage has focused. A solid ring, never colour alone: it is also the only thing that moves.
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  // Blocked (Chunk 52c): a pale yellow wash over the surface. It is never the only cue: the flag pill (or the flag icon on a
+  // compact card) carries the reason as text, with a tooltip and an accessible label.
+  &--blocked {
+    background-image: linear-gradient(var(--color-flag-soft), var(--color-flag-soft));
+  }
+
+  &__blocked-icon {
+    color: var(--color-flag);
+    flex: 0 0 auto;
+  }
+
+  &__menu-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--color-surface-hover);
+      color: var(--color-text);
+    }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  &__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__role {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-top: 0.15rem;
+  }
+
+  &__select {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    cursor: pointer;
+
+    input {
+      margin: 0;
+    }
+
+    input {
+      cursor: pointer;
+    }
+  }
+
+  &__integrity-badge {
+    display: inline-block;
+    margin-top: 0.3rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--color-warning);
+    border-radius: 999px;
+    color: var(--color-warning);
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: help;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    min-width: 0;
+  }
+
+  &--compact &__footer {
+    margin-top: 0.35rem;
+  }
+
+  &__referral {
+    color: var(--color-warning);
+    flex: 0 0 auto;
+  }
+
+  &__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.4rem;
+  }
+
+  &__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.5;
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-muted);
+    cursor: help;
+
+    // Blocked (Chunk 52c): the reason is the label. A solid flag-yellow pill with a border, nothing like the outlined integrity badge.
+    &--flag { background-color: var(--color-flag-soft); color: var(--color-flag); border: 1px solid var(--color-flag); }
+    &--danger { background-color: var(--color-danger-soft); color: var(--color-danger); }
+    &--warning { background-color: var(--color-warning-soft); color: var(--color-warning); }
+    &--success { background-color: var(--color-success-soft); color: var(--color-success); }
+    &--info { background-color: var(--color-primary-soft); color: var(--color-primary); }
+    &--more { background-color: transparent; border: 1px solid var(--color-border-strong); color: var(--color-text-muted); }
+  }
+
+  &__pill-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__signals {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--color-text-muted);
+    font-size: 0.68rem;
+    cursor: help;
+
+    &--unread {
+      color: var(--color-accent);
+      font-weight: 700;
+    }
+  }
+
+  &__unread-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+  }
+
+  &__stage-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: 0.68rem;
+    cursor: help;
+  }
+
+  &__dots {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  &__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-strong);
+    background-color: transparent;
+
+    &.is-filled {
+      border-color: var(--card-stage);
+      background-color: var(--card-stage);
+    }
+  }
+
+  &__id {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    flex: 0 0 auto;
+  }
+
+  &__avatar {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: var(--color-primary); // fallback; the real per-user colour is an inline style
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    flex: 0 0 auto;
+    margin-left: auto;
+
+    &--unassigned {
+      background-color: transparent;
+      border: 1.5px dashed var(--color-text-faint);
+      color: var(--color-text-faint);
+    }
+  }
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-sm);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drop-list-dragging .kanban-card:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease;
+}
+
+/* Chunk 58a: the one line about the newest submittal, under the role. */
+.kanban-card__submittal {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #5b6472);
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

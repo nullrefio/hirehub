@@ -1,0 +1,233 @@
+// Chunk 53b: the stacked bar chart. Tokens follow styles.scss; series colours are --chart-series-N.
+:host {
+  display: block;
+}
+
+.sbc__summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.sbc__empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+// On a phone the 14 bars would shrink below readable text, so the chart scrolls inside its own box (the page itself never scrolls sideways).
+.sbc__scroll {
+  overflow-x: auto;
+}
+
+.sbc__svg {
+  display: block;
+  width: 100%;
+  min-width: 34rem;
+  height: auto;
+}
+
+.sbc__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.sbc__axis {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.sbc__divider {
+  stroke: var(--color-text-faint);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.sbc__tick,
+.sbc__label,
+.sbc__sublabel {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sbc__sublabel {
+  font-size: 10px;
+}
+
+.sbc__label--marked {
+  fill: var(--color-text);
+  font-weight: 700;
+}
+
+.sbc__now {
+  fill: var(--color-text);
+}
+
+.sbc__total {
+  fill: var(--color-text);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sbc__value {
+  fill: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+
+.sbc__pattern {
+  stroke: rgba(255, 255, 255, 0.6);
+  fill: none;
+}
+
+.sbc__pattern-fill {
+  fill: rgba(255, 255, 255, 0.7);
+}
+
+.sbc__segment {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+}
+
+.sbc__segment-pattern {
+  pointer-events: none;
+}
+
+.sbc__slot {
+  fill: transparent;
+}
+
+.sbc__bar {
+  cursor: pointer;
+  outline: none;
+
+  &:hover .sbc__slot {
+    fill: var(--color-surface-hover);
+  }
+
+  &:focus-visible .sbc__slot {
+    fill: var(--color-primary-soft);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+
+  &--selected .sbc__slot {
+    fill: var(--color-primary-soft);
+    stroke: var(--color-primary);
+    stroke-width: 1.5;
+  }
+
+  &--selected .sbc__label {
+    font-weight: 700;
+    fill: var(--color-text);
+  }
+}
+
+.sbc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &-count {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sbc__swatch {
+  width: 1rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+.sbc__toggle {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.sbc__table-wrap {
+  max-height: 22rem;
+  margin-top: 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+  }
+}
+
+.sbc__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th,
+  td {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    color: var(--color-text);
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-surface);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+}
+
+.sbc__num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.sbc__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,31 @@
+<div class="summary-cards" data-testid="summary-cards">
+  <div class="summary-cards__tiles">
+    @for (card of cards(); track card.key) {
+      <app-kpi-tile
+        [label]="card.label"
+        [value]="card.value"
+        [caption]="card.caption"
+        [note]="card.note"
+        [link]="card.link"
+        [linkParams]="card.linkParams"
+        [attr.data-testid]="'summary-card-' + card.key"
+      />
+    }
+  </div>
+
+  <section class="summary-cards__stages" aria-labelledby="summary-stages-h">
+    <h2 id="summary-stages-h" class="summary-cards__heading">Candidates by stage</h2>
+    <app-donut-chart [model]="donut()" chartTitle="Candidates by stage" [summary]="sentence()" noun="candidates" categoryHeading="Stage" />
+    @if (boardParams(); as params) {
+      <a class="summary-cards__link" routerLink="/board" [queryParams]="params" data-testid="summary-board-link">Open these candidates on the board</a>
+    }
+  </section>
+
+  <p class="summary-cards__activity" data-testid="summary-last-activity">
+    @if (summary().lastActivityAt; as at) {
+      Last activity {{ at | date: 'mediumDate' }}.
+    } @else {
+      No activity yet.
+    }
+  </p>
+</div>

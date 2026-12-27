@@ -1,0 +1,123 @@
+<section class="lr" [attr.aria-labelledby]="uid + '-title'" data-testid="licence-reach">
+  <h3 class="lr__title" [id]="uid + '-title'">
+    Licence reach
+    <app-hint title="Licence reach" guide="ins-licence">
+      <strong>Question:</strong> who could we send to this job by licence? <strong>Action:</strong> start with the people licensed now, then those with a compact privilege, then ask the ones with an expired licence to renew. An NLC licence covers its member states; a PT, OT, ASLP-IC or Counseling privilege counts for its own state only. Only verified licences count, and only candidates whose specialty matches the job's.
+    </app-hint>
+  </h3>
+
+  @if (loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading licence reach">
+      <app-skeleton variant="block" height="4rem" />
+    </div>
+  } @else if (failed()) {
+    <p class="lr__note" role="alert" data-testid="lr-error">
+      Couldn't load licence reach for this job.
+      <button type="button" class="lr__link" (click)="load()" data-testid="lr-retry">Try again</button>
+    </p>
+  } @else if (view(); as v) {
+    @if (!v.hasState) {
+      <p class="lr__note" data-testid="lr-no-state">{{ v.message }}</p>
+    } @else {
+      <p class="lr__sentence" aria-live="polite" data-testid="lr-sentence">{{ v.sentence }}</p>
+
+      @if (!v.isEmpty) {
+        <div class="lr__bar" aria-hidden="true" data-testid="lr-bar">
+          @for (s of barSegments(); track s.key) {
+            <div class="lr__seg" [class]="'lr__seg lr__seg--' + s.pattern + ' lr__seg--slot' + s.slot" [style.flex-grow]="s.widthPercent" [attr.data-segment]="s.key">
+              <span class="lr__seg-label">{{ s.mark }} {{ s.count }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      <ul class="lr__keys" data-testid="lr-segments">
+        @for (s of v.segments; track s.key) {
+          <li class="lr__key">
+            <button
+              type="button"
+              class="lr__toggle"
+              [attr.aria-expanded]="isOpen(s)"
+              [attr.aria-controls]="panelId(s)"
+              [disabled]="s.count === 0"
+              [attr.data-testid]="'lr-toggle-' + s.key"
+              (click)="toggle(s)"
+            >
+              <span [class]="'lr__swatch lr__seg--' + s.pattern + ' lr__seg--slot' + s.slot" aria-hidden="true">{{ s.mark }}</span>
+              <span class="lr__key-text">
+                <span class="lr__key-label">{{ s.label }}</span>
+                <span class="lr__key-count">{{ s.count }} ({{ s.percent }})</span>
+              </span>
+              <span class="lr__chev" aria-hidden="true">{{ isOpen(s) ? '▾' : '▸' }}</span>
+            </button>
+            <span class="lr__meaning">{{ s.meaning }}</span>
+          </li>
+        }
+      </ul>
+
+      @for (s of v.segments; track s.key) {
+        @if (isOpen(s)) {
+          <div class="lr__panel" [id]="panelId(s)" role="region" [attr.aria-label]="s.label + ' candidates'" [attr.data-testid]="'lr-panel-' + s.key">
+            <ul class="lr__people">
+              @for (c of s.candidates; track c.candidateId) {
+                <li class="lr__person">
+                  <a class="lr__name" [routerLink]="['/candidates', c.candidateId]">{{ c.name }}</a>
+                  <span class="lr__reason">{{ c.reason }}</span>
+                  @if (c.alreadyOnJob) {
+                    <span class="lr__chip" data-testid="lr-on-job">In this job's pipeline</span>
+                  }
+                </li>
+              }
+            </ul>
+            @if (s.truncated) {
+              <p class="lr__note" data-testid="lr-truncated">{{ s.truncatedText }}.</p>
+            }
+          </div>
+        }
+      }
+
+      @if (!v.isEmpty) {
+        <details class="lr__details">
+          <summary>Licence reach as a table</summary>
+          <table class="lr__table" data-testid="lr-table">
+            <caption class="lr__sr">Candidates by licence reach for {{ v.state }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Segment</th>
+                <th scope="col" class="lr__num">Candidates</th>
+                <th scope="col" class="lr__num">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of v.table; track row.label) {
+                <tr>
+                  <th scope="row">{{ row.label }}</th>
+                  <td class="lr__num">{{ row.count }}</td>
+                  <td class="lr__num">{{ row.percent }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">All</th>
+                <td class="lr__num">{{ v.total }}</td>
+                <td class="lr__num">100%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </details>
+      }
+
+      @if (compactNotes().length > 0) {
+        <div class="lr__note" data-testid="lr-provenance">
+          <p class="lr__note-title">Where the compact lists come from</p>
+          <ul class="lr__notes">
+            @for (n of compactNotes(); track n.key) {
+              <li data-testid="lr-provenance-item">{{ n.text }}@if (!n.verified) { Confirm the state with its board before placing.}</li>
+            }
+          </ul>
+        </div>
+      }
+    }
+  }
+</section>

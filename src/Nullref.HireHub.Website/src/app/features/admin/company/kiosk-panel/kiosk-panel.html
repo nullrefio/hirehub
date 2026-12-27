@@ -1,0 +1,38 @@
+<h2 class="page-section__heading kiosk-panel__heading">Wallboard kiosk link</h2>
+<app-card>
+  <p class="kiosk-panel__note">
+    Show the TV wallboard on a screen that nobody signs in to. Anyone with the link can see the wallboard: this week's counts, recruiter names and job titles,
+    the work queue counts, and candidate names only if "Show candidate names on the TV wallboard" is on. Never a rate or a confidential job. Treat the link like a password.
+  </p>
+
+  @if (!slug) {
+    <p class="kiosk-panel__note" data-testid="kiosk-no-slug">Your career site address is not available, so a link cannot be made.</p>
+  } @else if (loadFailed()) {
+    <p class="kiosk-panel__note" role="alert" data-testid="kiosk-load-error">Couldn't load the kiosk link status.</p>
+  } @else if (status(); as s) {
+    <p class="kiosk-panel__status" data-testid="kiosk-status">
+      @if (s.isActive) {
+        A kiosk link is active{{ s.createdAt ? ' (made ' + (s.createdAt | date: 'medium') + ')' : '' }}. It cannot be shown again; regenerate it to get a new one.
+      } @else {
+        There is no kiosk link, so the wallboard needs a signed-in staff user.
+      }
+    </p>
+
+    @if (link(); as shown) {
+      <div class="kiosk-panel__link" data-testid="kiosk-link-box">
+        <label for="kiosk-link-input" class="kiosk-panel__link-label">Your new link (shown only now)</label>
+        <input id="kiosk-link-input" class="kiosk-panel__link-input" type="text" readonly [value]="shown" data-testid="kiosk-link" (focus)="$any($event.target).select()" />
+        <app-button variant="secondary" (clicked)="copy()">Copy link</app-button>
+      </div>
+    }
+
+    <div class="kiosk-panel__actions">
+      <app-button [disabled]="busy()" (clicked)="generate()" data-testid="kiosk-generate">{{ s.isActive ? 'Regenerate link' : 'Generate link' }}</app-button>
+      @if (s.isActive) {
+        <app-button variant="ghost" [disabled]="busy()" (clicked)="revoke()" data-testid="kiosk-revoke">Revoke link</app-button>
+      }
+    </div>
+  } @else {
+    <p class="kiosk-panel__note" aria-busy="true">Loading</p>
+  }
+</app-card>

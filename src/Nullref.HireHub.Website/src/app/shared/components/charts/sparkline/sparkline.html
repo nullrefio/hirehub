@@ -1,0 +1,30 @@
+<svg
+  class="spark"
+  [attr.viewBox]="'0 0 ' + width + ' ' + height"
+  role="img"
+  [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'"
+  data-testid="sparkline"
+>
+  <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+  <desc [attr.id]="uid + '-desc'">{{ description() }}</desc>
+  <line class="spark__baseline" x1="0" [attr.x2]="width" [attr.y1]="model().baselineY" [attr.y2]="model().baselineY" />
+  <g appGoalLine [goal]="model().goal" [compact]="true" testId="sparkline-goal" />
+  @if (model().points.length > 0) {
+    @if (!model().isEmpty) {
+      <path class="spark__area" [attr.d]="model().area" />
+    }
+    <path class="spark__line" [attr.d]="model().line" data-testid="sparkline-line" />
+    @for (p of model().lone; track p.index) {
+      <circle class="spark__lone" [attr.cx]="p.x" [attr.cy]="p.y" r="2" data-testid="sparkline-lone" />
+    }
+    @if (showPeak() && model().peak; as peak) {
+      <rect class="spark__peak" [attr.x]="peak.x - 2.5" [attr.y]="peak.y - 2.5" width="5" height="5" data-testid="sparkline-peak" />
+    }
+    @if (model().last; as last) {
+      <circle class="spark__now" [attr.cx]="last.x" [attr.cy]="last.y" r="3.2" data-testid="sparkline-now" />
+    }
+  }
+</svg>
+@if (model().goalText) {
+  <p class="spark__goal" data-testid="sparkline-goal-text"><span class="spark__goal-key" aria-hidden="true"></span>{{ model().goalText }}</p>
+}

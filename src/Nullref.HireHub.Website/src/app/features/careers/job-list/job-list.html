@@ -1,0 +1,62 @@
+<div
+  class="careers-page"
+  [style.--color-primary]="company()?.primaryColorHex || null"
+>
+  <nav class="careers-page__nav">
+    <a class="careers-page__my-link" [routerLink]="['/careers', tenantSlug, 'my']">Check my applications</a>
+  </nav>
+
+  @if (!company() && !notFound()) {
+    <header class="careers-page__header" role="status" aria-busy="true" aria-label="Loading company details">
+      <div class="careers-page__header-skeleton">
+        <app-skeleton width="14rem" height="1.75rem" />
+        <app-skeleton width="60%" />
+      </div>
+    </header>
+  } @else if (company(); as co) {
+    <header class="careers-page__header">
+      @if (co.logoUrl) {
+        <img class="careers-page__logo" [src]="co.logoUrl" [alt]="co.name + ' logo'" />
+      }
+      <h1 class="careers-page__title">{{ co.name }}</h1>
+      @if (co.headline) {
+        <p class="careers-page__headline">{{ co.headline }}</p>
+      }
+      @if (co.careerSiteDescription) {
+        <p class="careers-page__description">{{ co.careerSiteDescription }}</p>
+      }
+    </header>
+  }
+
+  @if (loading()) {
+    <app-skeleton-list [rows]="4" [lines]="2" label="Loading open positions" />
+  } @else if (notFound()) {
+    <p class="careers-page__status">This career site could not be found.</p>
+  } @else if (jobs().length === 0) {
+    <p class="careers-page__status">There are no open positions right now.</p>
+  } @else {
+    <div class="careers-page__jobs">
+      @for (job of jobs(); track job.id) {
+        <a class="careers-page__job-link" [routerLink]="['jobs', job.id]">
+          <app-card>
+            <h2 class="careers-page__job-title">{{ job.title }}</h2>
+            <p class="careers-page__job-meta">
+              @if (job.location) {
+                <span>{{ job.location }}</span>
+              }
+              @if (job.postedAt) {
+                <span>Posted {{ job.postedAt | date: 'mediumDate' }}</span>
+              }
+              @if (formatCompensation(job); as compensation) {
+                <span>{{ compensation }}</span>
+              }
+              @if (job.externalUrl) {
+                <span class="careers-page__job-source">Apply on {{ job.externalSourceLabel || 'the source site' }}</span>
+              }
+            </p>
+          </app-card>
+        </a>
+      }
+    </div>
+  }
+</div>

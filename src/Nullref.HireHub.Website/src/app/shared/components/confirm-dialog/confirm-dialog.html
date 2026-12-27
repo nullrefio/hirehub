@@ -1,0 +1,25 @@
+@if (confirmService.pending(); as request) {
+  <app-modal [title]="request.options.title" size="sm" (closed)="confirmService.resolve(false)">
+    <div class="confirm-dialog">
+      <p class="confirm-dialog__message">{{ request.options.message }}</p>
+      <div class="modal-actions">
+        <app-button
+          variant="ghost"
+          type="button"
+          [autofocus]="request.options.destructive"
+          (clicked)="confirmService.resolve(false)"
+        >
+          {{ request.options.cancelLabel }}
+        </app-button>
+        <app-button
+          type="button"
+          [variant]="request.options.destructive ? 'danger' : 'primary'"
+          [autofocus]="!request.options.destructive"
+          (clicked)="confirmService.resolve(true)"
+        >
+          {{ request.options.confirmLabel }}
+        </app-button>
+      </div>
+    </div>
+  </app-modal>
+}

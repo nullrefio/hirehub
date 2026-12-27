@@ -1,0 +1,203 @@
+<div class="demand" data-testid="demand-report">
+  <!-- Where is demand? -->
+  <app-card class="flow-card" data-testid="demand-grid-card">
+    <div class="demand-heading">
+      <div>
+        <h3 class="flow-title">
+          Where is demand?
+          <app-hint title="Why this matters" guide="ins-demand">
+            <strong>Question:</strong> where is demand, and are we keeping up? <strong>Action:</strong> decide which specialties and states to source for, and spot a growing backlog early. Counts open openings. A job with no US state in its location sits in the Unknown state column.
+          </app-hint>
+        </h3>
+        <p class="flow-subtitle">
+          Open openings of open jobs, by specialty and by the US state at the end of the job's location. A darker cell has more open openings, and the number is printed in every cell. Click a cell to see those jobs.
+        </p>
+        <div class="flow-export">
+          <app-export-csv-button path="/analytics/export" fileBase="demand" subject="the demand grid table" [params]="demandExportParams()" [disabled]="!demand()" />
+        </div>
+      </div>
+      <div class="demand-controls">
+        <div class="demand-toggle" role="group" aria-label="Show as">
+          <button type="button" class="flow-chip" [class.flow-chip--on]="demandView() === 'grid'" [attr.aria-pressed]="demandView() === 'grid'" (click)="setDemandView('grid')" data-testid="demand-view-grid">Grid</button>
+          <button type="button" class="flow-chip" [class.flow-chip--on]="demandView() === 'table'" [attr.aria-pressed]="demandView() === 'table'" (click)="setDemandView('table')" data-testid="demand-view-table">Table</button>
+          @if (mapToggleAvailable) {
+            <button type="button" class="flow-chip" [class.flow-chip--on]="demandView() === 'map'" [attr.aria-pressed]="demandView() === 'map'" (click)="setDemandView('map')" data-testid="demand-view-map">US map</button>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (demandError(); as message) {
+      <p class="flow-error" role="alert" data-testid="demand-error">{{ message }}</p>
+    } @else if (!demand() && demandLoading()) {
+      <div role="status" aria-busy="true" aria-label="Loading demand">
+        <app-skeleton variant="block" height="12rem" />
+      </div>
+    } @else if (demand(); as r) {
+      <p class="demand-summary" data-testid="demand-summary">{{ demandSummary() }}</p>
+      @if (r.openOpeningCount === 0) {
+        <p class="empty-state" data-testid="demand-empty">Nothing to show: no job has an open opening.</p>
+      } @else {
+        <div class="flow-frame" [class.flow-frame--stale]="demandLoading()">
+          @if (demandView() === 'grid') {
+            @if (heatInput(); as input) {
+              <app-heat-grid [grid]="input" rowHeading="Specialty" gridLabel="Open openings by specialty and state" totalHeading="Total" (cellSelected)="onCellSelected($event)" />
+            }
+            <p class="demand-hint">Use the arrow keys to move between cells and Enter to open the jobs in a cell.</p>
+          } @else if (demandView() === 'map') {
+            @if (demandMap(); as stateMap) {
+              <app-us-map [map]="stateMap" mapLabel="Open openings by state" emptyText="No open opening has a recognisable US state." detailsLabel="Open openings by state, as text" (stateSelected)="onStateSelected($event)" />
+            }
+            <p class="demand-hint" data-testid="demand-map-hint">A tile map: every state is the same size, placed roughly where it is. Use the arrow keys to move between states and Enter to open the jobs in a state. Jobs whose location has no US state are not on the map; they are counted under Unknown state in the grid and table.</p>
+          } @else {
+            <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Demand data table">
+              <table class="report-table flow-table" data-testid="demand-table">
+                <caption class="visually-hidden">Open openings by specialty and state, biggest first</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Specialty</th>
+                    <th scope="col">State</th>
+                    <th scope="col" class="text-right">Open openings</th>
+                    <th scope="col" class="text-right">Open jobs</th>
+                    <th scope="col"><span class="visually-hidden">Jobs</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of demandRows(); track row.key) {
+                    <tr>
+                      <th scope="row">{{ row.specialty }}</th>
+                      <td>{{ row.state }}</td>
+                      <td class="text-right font-mono">{{ row.openings }}</td>
+                      <td class="text-right font-mono">{{ row.jobs }}</td>
+                      <td><button type="button" class="demand-link" (click)="openJobs(row.rowKey, row.columnKey)" [attr.aria-label]="'Open the jobs: ' + row.specialty + ', ' + row.state">View jobs</button></td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row" colspan="2">Total</th>
+                    <td class="text-right font-mono">{{ r.openOpeningCount }}</td>
+                    <td class="text-right font-mono">{{ r.openJobCount }}</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          }
+        </div>
+      }
+
+      <details class="demand-how">
+        <summary>How demand is counted</summary>
+        <p>
+          An opening counts when it has been approved and not yet closed, on a job that is open. A job with no openings adds nothing. Specialty is the job's specialty text (spellings that differ only by capital letters are one row).
+          The state is read from the end of the job's location ("Portland, OR", "Portland, OR 97201", "Washington, DC"); a location without a US state at the end, such as "Remote - US" or a spelled-out state, is counted under
+          <strong>Unknown state</strong> and never guessed. The jobs list narrows to open jobs of the specialty and state you click; it cannot tell which of a job's openings are still open, so a job with several openings appears once.
+        </p>
+      </details>
+    }
+  </app-card>
+
+  <!-- Are we keeping up? -->
+  <app-card class="flow-card demand-flow-card" data-testid="demand-flow-card">
+    <div class="demand-heading">
+      <div>
+        <h3 class="flow-title">
+          Are we keeping up?
+          <app-hint title="Why this matters" guide="ins-openings">
+            <strong>Question:</strong> are we opening jobs faster than we fill them, and are the open ones getting stale? <strong>Action:</strong> when the gap stays above zero or the mean age climbs, add sourcing effort or talk to the client about the oldest orders. The lower panel is the mean age, in days, of the openings still open at the end of each week.
+          </app-hint>
+        </h3>
+        <p class="flow-subtitle">
+          Openings opened and openings filled each week (left axis), with the shaded space between them, and the openings still open at the end of each week (the backlog, right axis). Weeks run Monday to Sunday.
+        </p>
+        <div class="flow-export">
+          <app-export-csv-button path="/analytics/export" fileBase="openings-flow" subject="the openings flow table" [params]="flowExportParams()" [disabled]="!flow()" />
+        </div>
+      </div>
+      <div class="demand-controls">
+        <div class="demand-toggle" role="group" aria-label="Weeks to show" data-testid="demand-weeks">
+          @for (n of weekPresets; track n) {
+            <button type="button" class="flow-chip" [class.flow-chip--on]="weeks() === n" [attr.aria-pressed]="weeks() === n" (click)="setWeeks(n)" [attr.data-testid]="'demand-weeks-' + n">{{ n }} weeks</button>
+          }
+        </div>
+        <div class="demand-toggle" role="group" aria-label="Show as">
+          <button type="button" class="flow-chip" [class.flow-chip--on]="flowView() === 'chart'" [attr.aria-pressed]="flowView() === 'chart'" (click)="setFlowView('chart')" data-testid="flow-view-chart">Chart</button>
+          <button type="button" class="flow-chip" [class.flow-chip--on]="flowView() === 'table'" [attr.aria-pressed]="flowView() === 'table'" (click)="setFlowView('table')" data-testid="flow-view-table">Table</button>
+        </div>
+      </div>
+    </div>
+
+    @if (flowError(); as message) {
+      <p class="flow-error" role="alert" data-testid="flow-error">{{ message }}</p>
+    } @else if (!flow() && flowLoading()) {
+      <div role="status" aria-busy="true" aria-label="Loading openings">
+        <app-skeleton variant="block" height="14rem" />
+      </div>
+    } @else if (flow(); as r) {
+      <div class="flow-frame" [class.flow-frame--stale]="flowLoading()">
+        @if (flowView() === 'chart') {
+          <app-openings-flow-chart [points]="flowPoints()" chartTitle="Openings opened, filled and open backlog per week" [summary]="flowSummary()" emptyText="No weeks in this range." />
+        } @else {
+          <p class="demand-summary" data-testid="flow-summary">{{ flowSummary() }}</p>
+          <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Openings flow data table">
+            <table class="report-table flow-table" data-testid="flow-table">
+              <caption class="visually-hidden">Openings opened, filled, closed without a hire, the gap between opened and filled, open at the end of each week, and the mean age of the open openings</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Week starting</th>
+                  <th scope="col" class="text-right">Opened</th>
+                  <th scope="col" class="text-right">Filled</th>
+                  <th scope="col" class="text-right">Closed without a hire</th>
+                  <th scope="col" class="text-right">Opened minus filled</th>
+                  <th scope="col" class="text-right">Open at week end</th>
+                  <th scope="col" class="text-right">Mean age of open openings (days)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of flowRows(); track row.weekStart) {
+                  <tr>
+                    <th scope="row">{{ row.weekStart }}@if (row.partial) { <span class="demand-partial"> (week not over)</span> }</th>
+                    <td class="text-right font-mono">{{ row.opened }}</td>
+                    <td class="text-right font-mono">{{ row.filled }}</td>
+                    <td class="text-right font-mono">{{ row.closedUnfilled }}</td>
+                    <td class="text-right font-mono" data-testid="flow-gap">{{ row.gap > 0 ? '+' + row.gap : row.gap }}</td>
+                    <td class="text-right font-mono">{{ row.backlog }}</td>
+                    <td class="text-right font-mono" data-testid="flow-age">{{ row.meanAge === null ? 'None open' : row.meanAge }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">Whole range</th>
+                  <td class="text-right font-mono">{{ r.totalOpened }}</td>
+                  <td class="text-right font-mono">{{ r.totalFilled }}</td>
+                  <td class="text-right font-mono">{{ r.totalClosedUnfilled }}</td>
+                  <td class="text-right font-mono">{{ r.totalOpened - r.totalFilled > 0 ? '+' + (r.totalOpened - r.totalFilled) : r.totalOpened - r.totalFilled }}</td>
+                  <td class="text-right font-mono">{{ r.startingBacklog }} at the start</td>
+                  <td class="text-right font-mono"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        }
+      </div>
+
+      @for (note of flowNotes(); track note) {
+        <p class="demand-note" data-testid="flow-note">{{ note }}</p>
+      }
+
+      <details class="demand-how">
+        <summary>How the weeks are counted</summary>
+        <p>
+          An opening is <strong>opened</strong> the week it was approved, <strong>filled</strong> the week a hire was recorded against it, and <strong>closed without a hire</strong> the week it was closed with no hire (a cancelled requisition, for example).
+          The backlog is every opening that has been opened and not yet closed at the end of the week, including those already open before the range began ({{ r.startingBacklog }} here). A growing backlog with more opened than filled means demand
+          is outrunning hiring. Counts here are of job openings, not of people, so nothing is withheld for small numbers. This chart includes every opening of every job the signed-in person may see, also those on jobs that have since closed.
+        </p>
+      </details>
+    }
+  </app-card>
+
+  <!-- Chunk 66a: Supply vs demand -->
+  <app-supply-demand-report data-testid="supply-demand-report" />
+</div>

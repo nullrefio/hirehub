@@ -1,0 +1,173 @@
+<div class="data-grid">
+  <div class="data-grid__toolbar">
+    <button
+      type="button"
+      class="chip data-grid__columns-button"
+      [attr.aria-expanded]="chooserOpen()"
+      aria-controls="data-grid-chooser"
+      (click)="toggleChooser()"
+    >
+      Columns
+    </button>
+    <span class="data-grid__hint">Arrow keys move, Enter edits, Esc cancels.</span>
+  </div>
+
+  @if (chooserOpen()) {
+    <div class="data-grid__chooser" id="data-grid-chooser" role="group" aria-label="Choose columns">
+      <ul class="data-grid__chooser-list">
+        @for (column of shown(); track column.key) {
+          <li class="data-grid__chooser-item">
+            <label>
+              <input type="checkbox" checked [disabled]="column.required" (change)="onToggleColumn(column)" />
+              {{ column.label }}
+            </label>
+            <button type="button" class="data-grid__move" [disabled]="shownIndex(column.key) === 0" [attr.aria-label]="'Move ' + column.label + ' left'" (click)="onMoveColumn(column, -1)">&#9664;</button>
+            <button type="button" class="data-grid__move" [disabled]="shownIndex(column.key) === shown().length - 1" [attr.aria-label]="'Move ' + column.label + ' right'" (click)="onMoveColumn(column, 1)">&#9654;</button>
+          </li>
+        }
+        @for (column of hiddenColumns(); track column.key) {
+          <li class="data-grid__chooser-item is-hidden">
+            <label>
+              <input type="checkbox" (change)="onToggleColumn(column)" />
+              {{ column.label }}
+            </label>
+          </li>
+        }
+      </ul>
+      @if (defaultKeys()) {
+        <button type="button" class="chip" (click)="resetColumns()">Reset to default columns</button>
+      }
+    </div>
+  }
+
+  <div class="data-grid__scroll thin-scroll" [attr.aria-busy]="loading()">
+    <table
+      cdk-table
+      role="grid"
+      class="data-grid__table"
+      [attr.aria-label]="caption()"
+      [attr.aria-rowcount]="rows().length + 1"
+      [dataSource]="rows()"
+      [trackBy]="trackRow"
+    >
+      @if (selectable()) {
+        <ng-container [cdkColumnDef]="selectColumn" sticky>
+          <th cdk-header-cell *cdkHeaderCellDef class="data-grid__th data-grid__th--select">
+            <input
+              type="checkbox"
+              aria-label="Select every row on this page"
+              [checked]="allSelected()"
+              [indeterminate]="someSelected()"
+              (change)="selectAllChange.emit(!allSelected())"
+            />
+          </th>
+          <td
+            cdk-cell
+            *cdkCellDef="let row; let i = index"
+            class="data-grid__td data-grid__td--select"
+            [attr.data-r]="i"
+            data-c="0"
+            [attr.tabindex]="tabIndexFor(i, 0)"
+            (focus)="onCellFocus(i, 0)"
+            (keydown)="onCellKeydown($event, row, i, 0)"
+          >
+            <input type="checkbox" tabindex="-1" aria-label="Select this row" [checked]="isSelected(row)" (change)="selectionChange.emit(rowId()(row))" />
+          </td>
+        </ng-container>
+      }
+
+      @for (column of shown(); track column.key; let c = $index) {
+        <ng-container [cdkColumnDef]="column.key">
+          <th
+            cdk-header-cell
+            *cdkHeaderCellDef
+            class="data-grid__th"
+            [attr.aria-sort]="column.sortable ? ariaSort(column.key) : null"
+            [style.min-width]="column.width ?? null"
+          >
+            @if (column.sortable) {
+              <button type="button" class="data-grid__sort" (click)="onSort(column)">
+                {{ column.label }}
+                <span class="data-grid__sort-glyph" aria-hidden="true">{{ sortGlyph(column.key) }}</span>
+              </button>
+            } @else {
+              {{ column.label }}
+            }
+          </th>
+          <td
+            cdk-cell
+            *cdkCellDef="let row; let i = index"
+            class="data-grid__td"
+            [class.is-editable]="canEdit(row, column)"
+            [attr.data-r]="i"
+            [attr.data-c]="c + (selectable() ? 1 : 0)"
+            [attr.tabindex]="tabIndexFor(i, c + (selectable() ? 1 : 0))"
+            (focus)="onCellFocus(i, c + (selectable() ? 1 : 0))"
+            (dblclick)="startEdit(row, column)"
+            (keydown)="onCellKeydown($event, row, i, c + (selectable() ? 1 : 0))"
+          >
+            @if (isEditing(row, column)) {
+              @if (column.editor === 'select') {
+                <select
+                  class="data-grid__editor"
+                  [attr.aria-label]="'Edit ' + column.label"
+                  (change)="onSelectChange(row, column, i, c + (selectable() ? 1 : 0), $event)"
+                  (keydown)="onEditorKeydown($event, row, column, i, c + (selectable() ? 1 : 0))"
+                  (blur)="onEditorBlur(row, column, i, c + (selectable() ? 1 : 0), $event)"
+                >
+                  @for (option of column.options?.(row) ?? []; track option.value) {
+                    <option [value]="option.value" [selected]="option.label === draft()">{{ option.label }}</option>
+                  }
+                </select>
+              } @else {
+                <input
+                  class="data-grid__editor"
+                  [type]="inputType(column)"
+                  [attr.maxlength]="column.maxLength ?? null"
+                  [attr.aria-label]="'Edit ' + column.label"
+                  [value]="draft()"
+                  (input)="onDraft($any($event.target).value)"
+                  (keydown)="onEditorKeydown($event, row, column, i, c + (selectable() ? 1 : 0))"
+                  (blur)="onEditorBlur(row, column, i, c + (selectable() ? 1 : 0), $event)"
+                />
+              }
+            } @else {
+              @if (templateFor(column.key); as tpl) {
+                <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="cellContext(row, column)"></ng-container>
+              } @else {
+                {{ column.value(row) }}
+              }
+              @if (c === 0) {
+                @if (accentFor(row); as accent) {
+                  <span class="data-grid__accent" [style.--accent]="accent.css">
+                    <span class="data-grid__accent-swatch" aria-hidden="true"></span>{{ accent.label }}
+                  </span>
+                }
+              }
+            }
+          </td>
+        </ng-container>
+      }
+
+      <tr cdk-header-row *cdkHeaderRowDef="tableKeys(); sticky: true" class="data-grid__header-row"></tr>
+      <tr
+        cdk-row
+        *cdkRowDef="let row; columns: tableKeys()"
+        class="data-grid__row"
+        [class.is-selected]="isSelected(row)"
+        [class.has-accent]="!!accentFor(row)?.css"
+        [style.--row-accent]="accentFor(row)?.css ?? null"
+        [attr.aria-selected]="selectable() ? isSelected(row) : null"
+      ></tr>
+    </table>
+
+    @if (rows().length === 0 && !loading()) {
+      <p class="data-grid__empty" role="status">{{ emptyText() }}</p>
+    }
+    @if (loading()) {
+      <p class="data-grid__loading" role="status">Loading&hellip;</p>
+    }
+  </div>
+
+  <div class="data-grid__sr-only" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+</div>

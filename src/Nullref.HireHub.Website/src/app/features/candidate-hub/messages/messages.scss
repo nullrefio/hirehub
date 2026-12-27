@@ -1,0 +1,13 @@
+.hub-msgs {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  // Room for the page padding, the header and the title above the split view.
+  --msg-split-offset: 260px;
+
+  &__title {
+    margin: 0 0 var(--space-4);
+    font-size: 1.4rem;
+    color: var(--color-primary);
+  }
+}

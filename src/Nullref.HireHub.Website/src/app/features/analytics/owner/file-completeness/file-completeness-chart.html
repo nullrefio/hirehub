@@ -1,0 +1,73 @@
+<div class="fcc" data-testid="fcc">
+  @if (chart().isEmpty) {
+    <p class="fcc__empty" data-testid="fcc-empty">{{ chart().emptyText }}</p>
+  } @else {
+    <ul class="fcc__legend" aria-label="Chart key" data-testid="fcc-legend">
+      @for (s of chart().series; track s.key) {
+        <li class="fcc__legend-item">
+          <svg class="fcc__key" viewBox="0 0 34 12" aria-hidden="true">
+            <line x1="0" y1="6" x2="34" y2="6" class="fcc__line" [class.fcc__line--dashed]="s.pattern === 'dashed'" [class.fcc__line--2]="s.slot === 2" />
+            @if (s.marker === 'circle') {
+              <circle cx="17" cy="6" r="3.5" class="fcc__mark" [class.fcc__mark--2]="s.slot === 2" />
+            } @else {
+              <rect x="13.5" y="2.5" width="7" height="7" class="fcc__mark" [class.fcc__mark--2]="s.slot === 2" />
+            }
+          </svg>
+          <span>{{ s.title }}: {{ s.pattern === 'solid' ? 'solid line, round markers' : 'dashed line, square markers' }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="fcc__scroll">
+      <svg class="fcc__svg" [attr.viewBox]="'0 0 ' + chart().width + ' ' + chart().height" role="group" [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'" data-testid="fcc-svg">
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} The plot is one stop for the keyboard: use the left and right arrow keys to read each month. The data table lists the same numbers.</desc>
+
+        @for (t of chart().yTicks; track t.value) {
+          <line class="fcc__grid" [attr.x1]="chart().plotLeft" [attr.x2]="chart().plotRight" [attr.y1]="t.y" [attr.y2]="t.y" aria-hidden="true" />
+          <text class="fcc__tick" [attr.x]="chart().plotLeft - 6" [attr.y]="t.y + 3" text-anchor="end" aria-hidden="true">{{ t.text }}</text>
+        }
+        <text class="fcc__axis-title" [attr.x]="chart().plotLeft" [attr.y]="chart().plotTop - 10" aria-hidden="true">Share of placements with a complete file</text>
+        @for (t of chart().xTicks; track t.index) {
+          <text class="fcc__tick" [attr.x]="t.x" [attr.y]="chart().plotBottom + 16" text-anchor="middle" aria-hidden="true">{{ t.text }}</text>
+        }
+        <line class="fcc__axis" [attr.x1]="chart().plotLeft" [attr.x2]="chart().plotRight" [attr.y1]="chart().plotBottom" [attr.y2]="chart().plotBottom" aria-hidden="true" />
+
+        @for (s of chart().series; track s.key; let si = $index) {
+          @if (s.path) {
+            <path class="fcc__line" [class.fcc__line--dashed]="s.pattern === 'dashed'" [class.fcc__line--2]="s.slot === 2" [attr.d]="s.path" fill="none" [attr.data-testid]="'fcc-line-' + s.key" aria-hidden="true" />
+          }
+          @for (p of chart().points; track p.index) {
+            @if (p.ys[si] !== null) {
+              @if (s.marker === 'circle') {
+                <circle class="fcc__mark" [class.fcc__mark--2]="s.slot === 2" [attr.cx]="p.x" [attr.cy]="p.ys[si]" r="3.5" aria-hidden="true" />
+              } @else {
+                <rect class="fcc__mark" [class.fcc__mark--2]="s.slot === 2" [attr.x]="p.x - 3.5" [attr.y]="(p.ys[si] ?? 0) - 3.5" width="7" height="7" aria-hidden="true" />
+              }
+            }
+          }
+        }
+
+        @if (active(); as a) {
+          <line class="fcc__cursor" [attr.x1]="a.x" [attr.x2]="a.x" [attr.y1]="chart().plotTop" [attr.y2]="chart().plotBottom" aria-hidden="true" />
+        }
+
+        <rect
+          class="fcc__hit"
+          [attr.x]="chart().plotLeft"
+          [attr.y]="chart().plotTop"
+          [attr.width]="chart().plotRight - chart().plotLeft"
+          [attr.height]="chart().plotBottom - chart().plotTop"
+          tabindex="0"
+          role="img"
+          [attr.aria-label]="chartTitle() + '. ' + readout()"
+          data-testid="fcc-hit"
+          (keydown)="onKey($event)"
+          (pointermove)="onPointer($event)"
+        />
+      </svg>
+    </div>
+
+    <p class="fcc__readout" aria-live="polite" data-testid="fcc-readout">{{ readout() }}</p>
+  }
+</div>

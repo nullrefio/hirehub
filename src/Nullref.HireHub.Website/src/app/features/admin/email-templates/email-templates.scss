@@ -1,0 +1,47 @@
+.email-templates-page {
+  &__token-hint {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    background-color: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.65rem;
+    margin: 0 0 1rem;
+
+    code {
+      background-color: var(--color-surface);
+      border-radius: 3px;
+      padding: 0.05rem 0.3rem;
+    }
+  }
+
+}
+
+.email-templates-page__form-help {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}
+
+.email-templates-page__preview {
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  margin: 0 0 1rem;
+}
+
+.email-templates-page__preview-label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.email-templates-page__preview-subject {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.email-templates-page__preview-body {
+  white-space: pre-wrap;
+}

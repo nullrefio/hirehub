@@ -1,0 +1,174 @@
+<div class="page es">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Ending soon
+        <app-hint title="Why this matters" guide="ins-ending">
+          <strong>Question:</strong> who is coming off contract, and what can I offer them? <strong>Action:</strong> add the clinician to a matching job in one click, or log what they said. Matches are rule-based (specialty, licence, shift and start date) and show their reasons. Extending opens the extend dialog; nothing is extended until you confirm there.
+        </app-hint>
+      </h1>
+      <p class="page-header__subtitle">Ending in the next {{ days() }} days. Start the redeployment conversation before the last day.</p>
+    </div>
+  </div>
+
+  @if (scopeActive()) {
+    <app-scope-banner [label]="scopeLabel()" (cleared)="clearScope()" />
+  }
+
+  <div class="es__controls" role="group" aria-label="Ending soon options">
+    <label class="es__field">
+      <span class="es__label">Look ahead</span>
+      <select class="es__input" [ngModel]="days()" (ngModelChange)="onDaysChange($event)" data-testid="es-days">
+        @for (d of lookAheads; track d.days) {
+          <option [ngValue]="d.days">{{ d.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="es__check">
+      <input type="checkbox" [ngModel]="hideHandled()" (ngModelChange)="hideHandled.set($event)" data-testid="es-hide-handled" />
+      <span>Hide ones I have already logged an outcome for</span>
+    </label>
+    <a routerLink="/assignments/timeline" class="es__link" data-testid="es-timeline-link">See them on the assignment timeline</a>
+  </div>
+
+  @if (error(); as message) {
+    <p class="es__error" role="alert" data-testid="es-error">
+      {{ message }}
+      <button type="button" class="es__link-button" (click)="load()">Try again</button>
+    </p>
+  } @else if (!model() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading the ending-soon list">
+      <app-skeleton variant="block" height="12rem" />
+    </div>
+  } @else if (model(); as m) {
+    <p class="es__summary" data-testid="es-summary" aria-live="polite">{{ summary() }}</p>
+    @if (m.truncated) {
+      <p class="es__note" data-testid="es-truncated">More assignments end in this window than are listed. Shorten the look-ahead to see the soonest ones first.</p>
+    }
+
+    @if (items().length === 0) {
+      <app-card class="es__card">
+        <p class="es__empty" data-testid="es-empty">
+          @if (m.items.length === 0) {
+            Nobody finishes in the next {{ m.days }} days. When an Active assignment is within that window it appears here with the jobs that fit.
+          } @else {
+            Everyone ending in the next {{ m.days }} days already has an outcome logged. Untick "Hide" to see them.
+          }
+        </p>
+      </app-card>
+    }
+
+    <ul class="es__list" aria-label="Assignments ending soon">
+      @for (item of items(); track item.assignmentId) {
+        <li class="es__item" [attr.data-testid]="'es-item-' + item.assignmentId">
+          <app-card class="es__card">
+            <div class="es__head">
+              <div class="es__who">
+                <h2 class="es__name"><a [routerLink]="['/candidates', item.candidateId]">{{ item.candidateName }}</a></h2>
+                <p class="es__job">
+                  {{ item.jobTitle }}@if (item.facility) { <span> at {{ item.facility }}</span> }@if (item.shift) { <span> · {{ item.shift }}</span> }
+                  · <a [routerLink]="['/tickets', item.ticketId]">Open ticket</a>
+                </p>
+              </div>
+              <div class="es__when">
+                <span class="es__days es__days--{{ urgencyOf(item.daysLeft) }}" data-testid="es-days-left">
+                  <span class="es__days-count">{{ daysLeftText(item.daysLeft) }}</span>
+                  <span class="es__days-tag">{{ urgencyLabel(item.daysLeft) }}</span>
+                </span>
+                <span class="es__end">Ends {{ item.endDate }}@if (item.extensionCount > 0) { · extended {{ item.extensionCount }}x }</span>
+              </div>
+            </div>
+
+            @if (lastOutcomeText(item.lastOutcome); as last) {
+              <p class="es__last" data-testid="es-last-outcome"><strong>Last outcome:</strong> {{ last }}</p>
+            }
+
+            <h3 class="es__subhead">Best open jobs for {{ item.candidateName }}</h3>
+            @if (!item.usedAvailability) {
+              <p class="es__note" data-testid="es-no-availability">No availability on file, so these rest on the current job's specialty and the credentials in the wallet.</p>
+            }
+            @if (item.matches.length === 0) {
+              <p class="es__none" data-testid="es-no-matches">No open job fits yet.</p>
+            } @else {
+              <ol class="es__matches">
+                @for (match of item.matches; track match.jobId) {
+                  <li class="es__match" [attr.data-testid]="'es-match-' + match.jobId">
+                    <div class="es__match-main">
+                      <p class="es__match-title">
+                        {{ match.title }}@if (match.facility) { <span> at {{ match.facility }}</span> }@if (match.location) { <span> · {{ match.location }}</span> }
+                      </p>
+                      <p class="es__reasons" data-testid="es-reasons">{{ reasonLine(match) }}</p>
+                    </div>
+                    <div class="es__match-action">
+                      @if (match.inPipeline) {
+                        <span class="es__in" data-testid="es-in-pipeline">In pipeline@if (match.ticketId) { · <a [routerLink]="['/tickets', match.ticketId]" [attr.aria-label]="'Open the ticket for ' + match.title">open</a> }</span>
+                      } @else if (canEdit()) {
+                        <button
+                          type="button"
+                          class="es__add"
+                          [disabled]="isAdding(item, match)"
+                          [attr.aria-label]="addLabel(item, match)"
+                          [attr.data-testid]="'es-add-' + match.jobId"
+                          (click)="addToPipeline(item, match)"
+                        >
+                          {{ isAdding(item, match) ? 'Adding…' : 'Add to pipeline' }}
+                        </button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ol>
+            }
+            @for (note of item.doNotReturnNotes; track $index) {
+              <p class="es__dnr" data-testid="es-dnr-note">{{ note }}</p>
+            }
+
+            @if (canEdit()) {
+              <div class="es__outcome">
+                <button
+                  type="button"
+                  class="es__toggle"
+                  [attr.aria-expanded]="isOutcomeOpen(item)"
+                  [attr.aria-controls]="'es-outcome-' + item.assignmentId"
+                  [attr.aria-label]="'Log an outcome for ' + item.candidateName"
+                  [attr.data-testid]="'es-outcome-toggle-' + item.assignmentId"
+                  (click)="toggleOutcome(item)"
+                >
+                  What came of it?
+                </button>
+                @if (isOutcomeOpen(item)) {
+                  <form class="es__form" [id]="'es-outcome-' + item.assignmentId" (ngSubmit)="saveOutcome(item)" [attr.data-testid]="'es-outcome-form-' + item.assignmentId">
+                    <fieldset class="es__choices">
+                      <legend class="es__label">Outcome for {{ item.candidateName }}</legend>
+                      @for (c of choices; track c.value) {
+                        <label class="es__choice">
+                          <input type="radio" [name]="'es-choice-' + item.assignmentId" [value]="c.value" [checked]="outcomeChoice() === c.value" (change)="outcomeChoice.set(c.value)" [attr.data-testid]="'es-choice-' + c.value" />
+                          <span><strong>{{ c.label }}</strong> <span class="es__choice-hint">{{ c.hint }}</span></span>
+                        </label>
+                      }
+                    </fieldset>
+                    <label class="es__field">
+                      <span class="es__label">Note (optional)</span>
+                      <textarea class="es__input es__note-input" rows="2" [maxlength]="noteMax" [ngModel]="outcomeNote()" (ngModelChange)="outcomeNote.set($event)" name="note" aria-label="Outcome note" data-testid="es-note"></textarea>
+                    </label>
+                    @if (noteProblem() || outcomeError(); as problem) {
+                      <p class="es__error" role="alert" data-testid="es-outcome-error">{{ problem }}</p>
+                    }
+                    <div class="es__form-actions">
+                      <app-button type="button" variant="ghost" (clicked)="closeOutcome()">Cancel</app-button>
+                      <app-button type="submit" [disabled]="outcomeSaving()">{{ outcomeSaving() ? 'Saving…' : 'Save outcome' }}</app-button>
+                    </div>
+                  </form>
+                }
+              </div>
+            }
+          </app-card>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+@if (extendTarget(); as target) {
+  <app-extend-assignment-dialog [assignment]="target" (extended)="onExtended()" (closed)="closeExtend()" />
+}

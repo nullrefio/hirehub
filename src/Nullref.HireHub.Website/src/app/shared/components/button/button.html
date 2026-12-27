@@ -1,0 +1,10 @@
+<button
+  class="btn"
+  [class]="'btn--' + variant"
+  [type]="type"
+  [disabled]="disabled"
+  [attr.data-autofocus]="autofocus ? '' : null"
+  (click)="clicked.emit($event)"
+>
+  <ng-content></ng-content>
+</button>

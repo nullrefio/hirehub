@@ -1,0 +1,87 @@
+<div class="page outcome-reasons-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Outcome Reasons<app-hint title="Outcome reasons" guide="a7"><strong>Must do.</strong> Moving a candidate to Rejected needs a reason, and a new workspace has none. Until you add at least one Rejected reason, nobody can reject anyone.</app-hint></h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="outcome-reasons" />
+      <app-button (clicked)="startCreate()">New reason</app-button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <app-modal [title]="editingId() ? 'Edit reason' : 'New reason'" size="md" (closed)="cancel()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="outcome-reasons-page__form-help">
+          <app-page-help key="outcome-reasons-form" [page]="false" />
+        </div>
+        <app-form-field label="Name">
+          <app-hint title="Reason name" guide="a7">Keep the list short, around 5 to 8 reasons, with consistent wording: Analytics groups by them. A reason that has been used can't be deleted; rename it instead.</app-hint>
+          <input type="text" formControlName="name" />
+        </app-form-field>
+        <app-form-field label="Stage kind" hint="Only Rejected and Withdrawn are valid outcome categories.">
+          <app-hint title="Stage kind" guide="a7"><strong>Rejected</strong>: you turned the candidate down. <strong>Withdrawn</strong>: the candidate pulled out. Add at least one Rejected reason, plus a couple of Withdrawn ones.</app-hint>
+          <select formControlName="stageKind">
+            @for (kind of stageKinds; track kind) {
+              <option [value]="kind">{{ kind }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field label="Default email template" hint="Optional — pre-selects this template when the reason is picked.">
+          <app-hint title="Default email template" guide="a7">The template that is pre-selected when someone uses this reason, so the candidate gets the right message. Create it first in Admin › Email Templates.</app-hint>
+          <select formControlName="defaultEmailTemplateId">
+            <option value="">None</option>
+            @for (template of emailTemplates(); track template.id) {
+              <option [value]="template.id">{{ template.name }}</option>
+            }
+          </select>
+        </app-form-field>
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editingId() ? 'Save changes' : 'Save reason' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="5" [columns]="4" label="Loading outcome reasons" />
+  } @else {
+  <div class="admin-card">
+<table class="data-table outcome-reasons-page__table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Stage kind</th>
+        <th>Default template</th>
+        <th class="data-table__actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (reason of reasons(); track reason.id) {
+        <tr>
+          <td>{{ reason.name }}</td>
+          <td>{{ reason.stageKind }}</td>
+          <td>{{ templateName(reason.defaultEmailTemplateId) }}</td>
+          <td class="data-table__actions">
+            <div class="icon-btn-group">
+              <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEdit(reason)">
+                <app-icon name="pencil" />
+              </button>
+              <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="remove(reason)">
+                <app-icon name="trash" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">No outcome reasons yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+  }
+</div>

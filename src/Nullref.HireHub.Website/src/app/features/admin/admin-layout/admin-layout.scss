@@ -1,0 +1,23 @@
+/* The admin menu lives in the app shell sidebar (core/layout/app-shell); this layout only hosts the routed page. */
+:host {
+  display: block;
+}
+
+/*
+ * Page help: an <app-hint> projected into an <app-form-field> (whose label is a flex column) sits
+ * beside the label text instead of on a row of its own; every other child spans the full width.
+ */
+:host ::ng-deep .form-field:has(> app-hint) {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  row-gap: 0.3rem;
+
+  > app-hint {
+    justify-self: start;
+  }
+
+  > :not(.form-field__label, app-hint) {
+    grid-column: 1 / -1;
+  }
+}

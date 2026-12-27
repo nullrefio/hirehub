@@ -1,0 +1,110 @@
+:host {
+  display: block;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0.5rem 0 0.75rem;
+  padding: var(--space-5) var(--space-4);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover:not(.dropzone--disabled),
+  &--active {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &--compact {
+    padding: var(--space-3) var(--space-4);
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  &--disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &__icon {
+    color: var(--color-primary);
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-text);
+  }
+
+  &__browse {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-text-faint);
+  }
+}
+
+.dropzone-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0.5rem 0 0.75rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+
+  &--compact {
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  &__icon {
+    color: var(--color-primary);
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__size {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+}
+
+.dropzone-error {
+  font-size: 0.82rem;
+  color: var(--color-danger);
+  margin: 0 0 0.75rem;
+}

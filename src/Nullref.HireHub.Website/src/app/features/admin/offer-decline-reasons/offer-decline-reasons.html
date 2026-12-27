@@ -1,0 +1,63 @@
+<div class="page offer-decline-reasons-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Offer Decline Reasons<app-hint title="Offer decline reasons" guide="a8">When a candidate declines an offer online, they can pick one of these ("Prefer not to say" is always available). Optional, but it powers the "why do we lose offers?" report.</app-hint></h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="offer-decline-reasons" />
+      <app-button (clicked)="startCreate()">New reason</app-button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <app-modal [title]="editingId() ? 'Edit reason' : 'New reason'" size="sm" (closed)="cancel()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <app-form-field label="Name">
+          <app-hint title="Reason name" guide="a8">Candidates see this wording in a drop-down, so write it the way they would say it.</app-hint>
+          <input type="text" formControlName="name" />
+        </app-form-field>
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editingId() ? 'Save changes' : 'Save reason' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="5" [columns]="2" label="Loading offer decline reasons" />
+  } @else {
+  <div class="admin-card">
+<table class="data-table offer-decline-reasons-page__table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th class="data-table__actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (reason of reasons(); track reason.id) {
+        <tr>
+          <td>{{ reason.name }}</td>
+          <td class="data-table__actions">
+            <div class="icon-btn-group">
+              <button type="button" class="icon-btn" aria-label="Edit" title="Edit" (click)="startEdit(reason)">
+                <app-icon name="pencil" />
+              </button>
+              <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete" (click)="remove(reason)">
+                <app-icon name="trash" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="2">No offer decline reasons yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+  }
+</div>

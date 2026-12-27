@@ -1,0 +1,134 @@
+.integrations-page {
+  &__load-error {
+    color: var(--color-warning);
+  }
+
+  &__name {
+    font-weight: 600;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+
+  &__option-hint {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    margin: 0.15rem 0 0.5rem;
+  }
+
+  &__description {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    margin-top: 0.15rem;
+    max-width: 22rem;
+  }
+
+  &__slug {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+
+  &__last-seen {
+    white-space: nowrap;
+  }
+
+  &__none {
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+  }
+
+  &__tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__token {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  &__table {
+    min-width: 46rem;
+  }
+}
+
+.integrations-page__form-help {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}
+
+.integrations-page__users {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+
+  legend {
+    padding: 0 0.4rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+}
+
+.integrations-page__mapping-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.integrations-page__mapping-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.integrations-page__tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.integrations-page__tab {
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &--active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+  }
+}
+
+/* Fixed minimum height so switching tabs doesn't make the dialog jump. */
+.integrations-page__panel {
+  min-height: 20rem;
+}

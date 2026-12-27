@@ -1,0 +1,104 @@
+.ttf-dot {
+  fill: var(--chart-series-1);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+  cursor: pointer;
+
+  // An outlier is a hollow, heavier ring, so it is told apart by shape and weight and not by colour.
+  &--outlier {
+    fill: var(--color-surface);
+    stroke: var(--chart-series-1);
+    stroke-width: 3;
+  }
+
+  &--selected {
+    stroke: var(--color-text);
+  }
+}
+
+.ttf-line {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ttf-band {
+  stroke: none;
+  pointer-events: none;
+}
+
+.ttf-hatch {
+  stroke: var(--chart-series-2);
+  opacity: 0.6;
+}
+
+.ttf-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.9rem;
+
+  &__count {
+    color: var(--color-text-muted);
+  }
+}
+
+.ttf-summary {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.ttf-selected {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--color-text);
+
+  a {
+    color: var(--color-accent);
+    margin-left: 0.5rem;
+  }
+}
+
+.flow-key--line {
+  height: 0;
+  border-top: 2px solid var(--color-text);
+  border-radius: 0;
+
+  &.flow-key--rolling {
+    border-top: 3px solid var(--color-text);
+  }
+}
+
+.legend-shape {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--chart-series-1);
+
+  &--circle {
+    border-radius: 50%;
+  }
+
+  &--square {
+    border-radius: 0;
+  }
+
+  &--ring {
+    border-radius: 50%;
+    background: transparent;
+    border: 3px solid var(--chart-series-1);
+  }
+
+  &--band {
+    width: 1.1rem;
+    background: repeating-linear-gradient(45deg, var(--chart-series-2) 0 2px, transparent 2px 5px);
+    border: 1px solid var(--chart-series-2);
+  }
+}

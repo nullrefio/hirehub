@@ -1,0 +1,11 @@
+﻿global using System.ComponentModel.DataAnnotations;
+global using Microsoft.EntityFrameworkCore;
+global using Nullref.Analyzers.CommandQueryGenerator;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.ModelBases;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.HireHub.DataStorage.Domain.Types;
+global using Nullref.HireHub.DataStorage.TenantDataContext;
+global using Nullref.HireHub.Infrastructure;
+global using Nullref.HireHub.Services.Models;
+global using TenantDataContext = Nullref.HireHub.DataStorage.TenantDataContext;

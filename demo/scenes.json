@@ -1,0 +1,14 @@
+{
+  "baseUrl": "https://hirehub.cc",
+  "publicUrl": "hirehub.cc",
+  "viewport": { "width": 1440, "height": 810, "deviceScaleFactor": 1.3333333 },
+  "fps": 30,
+  "tailHoldSeconds": 3,
+  "personas": {
+    "R": { "name": "Luis Ferreira", "role": "Recruiter" },
+    "A": { "name": "Helen Brooks", "role": "Admin" }
+  },
+  "guards": {
+    "forbiddenText": ["test123456", "localhost"]
+  }
+}

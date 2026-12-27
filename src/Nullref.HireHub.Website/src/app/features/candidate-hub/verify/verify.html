@@ -1,0 +1,15 @@
+<div class="hub-verify">
+  <app-card>
+    @if (hasToken()) {
+      <h1 class="hub-verify__title">Continue to your applications</h1>
+      <p class="hub-verify__text">Press Continue to finish signing in.</p>
+      <app-button [disabled]="verifying()" (clicked)="onContinue()">
+        {{ verifying() ? 'Signing in…' : 'Continue' }}
+      </app-button>
+    } @else {
+      <h1 class="hub-verify__title">This link is invalid or has expired</h1>
+      <p class="hub-verify__text">Sign-in links work once and expire after 15 minutes.</p>
+      <a class="hub-verify__btn" [routerLink]="['/careers', tenantSlug, 'my']">Request a new link</a>
+    }
+  </app-card>
+</div>

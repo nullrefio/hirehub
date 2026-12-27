@@ -1,0 +1,228 @@
+.hub-apps {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+
+  &__skeleton,
+  &__skeleton-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  &__logo {
+    max-height: 48px;
+    max-width: 140px;
+    object-fit: contain;
+  }
+
+  &__company {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  &__greeting {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  &__messages {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  &__state {
+    text-align: center;
+    padding: var(--space-4) 0;
+  }
+
+  &__state-title {
+    margin: 0 0 var(--space-3);
+    font-size: 1.15rem;
+  }
+
+  &__state-text {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+  }
+
+  &__link {
+    color: var(--color-accent);
+  }
+}
+
+.hub-app {
+  display: block;
+
+  &__title {
+    margin: 0 0 var(--space-2);
+    font-size: 1.2rem;
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__status {
+    margin: 0 0 var(--space-3);
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 20px;
+  }
+
+  &__meta {
+    margin: 0 0 var(--space-1);
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  &__action {
+    display: block;
+    padding: 0.7rem 1.25rem;
+    text-align: center;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 6px;
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+
+    &:hover {
+      background: var(--color-primary-hover);
+    }
+  }
+
+  &__message {
+    display: block;
+    margin-top: var(--space-4);
+    padding: 0.6rem 1.25rem;
+    text-align: center;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--color-primary);
+    border-radius: 6px;
+    color: var(--color-primary);
+
+    &:hover {
+      background: var(--color-primary-soft);
+    }
+  }
+
+  &__label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-1);
+  }
+
+  &__outcome,
+  &__contact {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__outcome-text,
+  &__contact-name {
+    margin: 0;
+    color: var(--color-text);
+  }
+
+  &__contact-email {
+    color: var(--color-accent);
+    overflow-wrap: anywhere;
+  }
+}
+
+.hub-badge--active {
+  background: var(--color-primary-soft);
+  color: var(--color-accent);
+}
+
+.hub-badge--hired {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.hub-badge--rejected {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.hub-badge--withdrawn {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-muted);
+}
+
+.hub-badge--on-hold {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}

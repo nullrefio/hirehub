@@ -1,0 +1,159 @@
+<app-modal [title]="'Workflow: ' + title()" subtitle="How candidates can move between stages. Read-only." size="xl" [closeOnBackdrop]="true" (closed)="closed.emit()">
+  <div class="wf__help"><app-page-help key="board-workflow" [page]="false" /></div>
+  @if (loading()) {
+    <div class="wf__state" role="status" aria-busy="true" aria-label="Loading workflow">
+      <app-skeleton variant="block" width="100%" height="16rem" />
+    </div>
+  } @else if (failed()) {
+    <div class="wf__state" role="alert">
+      <p>We couldn't load this workflow.</p>
+      <app-button variant="secondary" (clicked)="load()">Try again</app-button>
+    </div>
+  } @else if (layout(); as l) {
+    @if (!hasTransitions()) {
+      <p class="wf__empty">This workflow has no transitions defined.</p>
+    } @else {
+      <div class="wf__canvas thin-scroll" [class.wf--focus]="focusId() !== null" data-testid="workflow-canvas">
+        <svg
+          class="wf__svg"
+          role="group"
+          [attr.aria-label]="ariaSummary()"
+          [attr.viewBox]="'0 0 ' + l.width + ' ' + l.height"
+          [style.--wf-w]="l.width + 'px'"
+          preserveAspectRatio="xMidYMin meet"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <marker id="wf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" class="wf__arrowhead" />
+            </marker>
+            <marker id="wf-arrow-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" class="wf__arrowhead wf__arrowhead--hi" />
+            </marker>
+          </defs>
+
+          @for (e of l.edges; track trackEdge($index, e)) {
+            <g class="wf__edge" [class.is-hi]="isEdgeHighlighted(e)" [class.is-any]="e.anyActive" [attr.data-lane]="e.lane">
+              <title>{{ edgeTitle(e) }}</title>
+              <path class="wf__edge-hit" [attr.d]="e.path" />
+              <path
+                class="wf__edge-line"
+                [attr.d]="e.path"
+                [attr.marker-end]="isEdgeHighlighted(e) ? 'url(#wf-arrow-hi)' : 'url(#wf-arrow)'"
+              />
+            </g>
+          }
+
+          @for (n of l.nodes; track trackNode($index, n)) {
+            @if (n.role === 'start') {
+              <g
+                class="wf__node start"
+                [class.is-dim]="isNodeDimmed(n)"
+                role="button"
+                tabindex="0"
+                [attr.aria-pressed]="pinnedId() === n.id"
+                [attr.aria-label]="nodeAria(n)"
+                (click)="togglePin(n.id)"
+                (keydown.enter)="togglePin(n.id)"
+                (keydown.space)="togglePin(n.id); $event.preventDefault()"
+                (mouseenter)="setFocus(n.id)"
+                (mouseleave)="setFocus(null)"
+                (focus)="setFocus(n.id)"
+                (blur)="setFocus(null)"
+              >
+                <circle [attr.cx]="n.x + n.width / 2" [attr.cy]="n.y + n.height / 2" [attr.r]="n.width / 2" class="wf__start-dot" />
+                <text [attr.x]="n.x + n.width / 2 + n.width / 2 + 8" [attr.y]="n.y + n.height / 2 + 4" class="wf__start-label">START</text>
+              </g>
+            } @else {
+              <g
+                [class]="'wf__node ' + nodeClass(n)"
+                [class.is-dim]="isNodeDimmed(n)"
+                [class.is-focus]="focusId() === n.id"
+                role="button"
+                tabindex="0"
+                [attr.aria-pressed]="pinnedId() === n.id"
+                [attr.aria-label]="nodeAria(n)"
+                (click)="togglePin(n.id)"
+                (keydown.enter)="togglePin(n.id)"
+                (keydown.space)="togglePin(n.id); $event.preventDefault()"
+                (mouseenter)="setFocus(n.id)"
+                (mouseleave)="setFocus(null)"
+                (focus)="setFocus(n.id)"
+                (blur)="setFocus(null)"
+              >
+                <rect
+                  class="wf__box"
+                  [attr.x]="n.x"
+                  [attr.y]="n.y"
+                  [attr.width]="n.width"
+                  [attr.height]="n.height"
+                  [attr.rx]="n.terminal ? n.height / 2 : 8"
+                />
+                @if (n.role === 'any') {
+                  <text class="wf__name" [attr.x]="n.x + n.width / 2" [attr.y]="n.y + n.height / 2 + 4" text-anchor="middle">{{ n.label }}</text>
+                } @else {
+                  <text class="wf__name" [attr.x]="n.x + n.width / 2" [attr.y]="labelY(n)" text-anchor="middle">{{ n.label.toUpperCase() }}</text>
+                  <text class="wf__tag" [attr.x]="n.x + n.width / 2" [attr.y]="labelY(n) + 15" text-anchor="middle">{{ n.tag }}</text>
+                }
+              </g>
+            }
+          }
+
+          @for (e of l.edges; track trackEdge($index, e)) {
+            @if (e.label; as lb) {
+              <g class="wf__label" [class.is-hi]="isEdgeHighlighted(e)" [class.is-dim]="focusId() !== null && !isEdgeHighlighted(e)" pointer-events="none">
+                <rect [attr.x]="lb.x - lb.width / 2" [attr.y]="lb.y - lb.height / 2" [attr.width]="lb.width" [attr.height]="lb.height" rx="4" />
+                <text [attr.x]="lb.x" [attr.y]="lb.y + 3.5" text-anchor="middle">{{ lb.text }}</text>
+              </g>
+            }
+          }
+        </svg>
+      </div>
+
+      <p class="wf__legend">
+        @if (l.hasAny) {
+          The dashed <strong>ALL ACTIVE STAGES</strong> box means the arrows leaving it can be taken from any Active stage.
+        }
+        Lines on the left go back to an earlier stage; lines on the right skip ahead. Hover, focus or click a stage to trace its arrows.
+        Stage kind is shown by the tag under each name as well as by colour.
+      </p>
+      @if (l.ignoredCount > 0) {
+        <p class="wf__legend">{{ l.ignoredCount }} transition(s) refer to stages that are no longer in this pipeline and are not shown.</p>
+      }
+
+      <div class="wf__table-wrap">
+        <button
+          type="button"
+          class="wf__table-toggle"
+          [attr.aria-expanded]="tableOpen()"
+          aria-controls="wf-table"
+          (click)="toggleTable()"
+        >
+          {{ tableOpen() ? 'Hide' : 'Show' }} all transitions ({{ rows().length }})
+        </button>
+        @if (tableOpen()) {
+          <div class="wf__table-scroll thin-scroll">
+            <table id="wf-table" class="wf__table">
+              <caption class="wf__sr-only">All transitions</caption>
+              <thead>
+                <tr><th scope="col">Name</th><th scope="col">From</th><th scope="col">To</th></tr>
+              </thead>
+              <tbody>
+                @for (r of rows(); track r.id) {
+                  <tr>
+                    <th scope="row">{{ r.name }}</th>
+                    <td>{{ r.from }}</td>
+                    <td>{{ r.to }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  }
+  <div class="modal-actions">
+    <app-button variant="secondary" [autofocus]="true" (clicked)="closed.emit()">Close</app-button>
+  </div>
+</app-modal>

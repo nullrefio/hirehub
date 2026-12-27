@@ -1,0 +1,85 @@
+// Chunk 68c: nearby candidates in the job Summary dialog. Words carry the meaning (Local, Already applied); tokens follow styles.scss.
+.nc {
+  margin-top: 1.25rem;
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+
+  &__chip {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &.is-on {
+      border-width: 2px;
+      font-weight: 600;
+      background: var(--color-primary-soft, var(--color-surface));
+    }
+  }
+
+  &__sentence {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  &__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+
+    th,
+    td {
+      padding: 0.3rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+      font-weight: normal;
+    }
+
+    thead th {
+      font-weight: 600;
+    }
+  }
+
+  &__badge {
+    display: inline-block;
+    margin-right: 0.3rem;
+    padding: 0 0.45rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+    font-size: 0.75rem;
+  }
+
+  &__map {
+    margin-top: 0.75rem;
+    max-width: 28rem;
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

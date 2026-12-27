@@ -1,0 +1,207 @@
+<div class="page client-page">
+  @if (loading()) {
+    <app-skeleton width="40%" />
+    <app-skeleton variant="block" height="6rem" />
+  } @else if (notFound()) {
+    <p class="client-detail__error" role="alert" data-testid="client-not-found">Client not found. <a routerLink="/clients">Back to clients</a></p>
+  } @else if (loadError() || !client()) {
+    <p class="client-detail__error" role="alert" data-testid="client-load-error">Couldn't load this client.</p>
+  } @else if (client(); as c) {
+    <div class="page-header">
+      <div class="page-header__title">
+        <p class="client-page__crumb"><a routerLink="/clients">Clients</a></p>
+        <h1>
+          {{ c.name }}
+          @if (!c.isActive) {<span class="client-detail__retired">Retired</span>}
+        </h1>
+        <p class="page-header__subtitle">{{ kindLabel(c.kind) }}</p>
+      </div>
+    </div>
+
+    <div class="client-page__tabs" role="tablist" aria-label="Client sections" tabindex="-1" (keydown)="onTabKeydown($event)">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="client-page__tab"
+          [class.client-page__tab--active]="activeTab() === tab.id"
+          [id]="'client-tab-' + tab.id"
+          [attr.aria-selected]="activeTab() === tab.id"
+          [attr.aria-controls]="'client-panel-' + tab.id"
+          [attr.tabindex]="activeTab() === tab.id ? 0 : -1"
+          (click)="selectTab(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    <div class="client-page__panel" role="tabpanel" [id]="'client-panel-' + activeTab()" [attr.aria-labelledby]="'client-tab-' + activeTab()">
+      @switch (activeTab()) {
+        @case ('summary') {
+          @if (canViewAnalytics) {
+            <app-client-scorecard [clientId]="c.id" />
+          }
+          @if (summary(); as s) {
+            <app-summary-cards [summary]="s" />
+          }
+        }
+        @case ('facilities') {
+          <section class="client-detail__section" aria-labelledby="client-facilities-h">
+            <div class="client-detail__head">
+              <h2 id="client-facilities-h">Facilities</h2>
+              @if (canManage && c.isActive) {
+                <app-button variant="secondary" (clicked)="editingFacility.set(null)">Add facility</app-button>
+              }
+            </div>
+            @if (facilities().length === 0) {
+              <p class="client-detail__empty">No facilities yet. A job is placed at a facility, so add at least one.</p>
+            } @else {
+              <table class="data-table" data-testid="facility-table">
+                <thead>
+                  <tr><th>Name</th><th>Place</th><th>Phone</th><th>Jobs</th>@if (canManage) {<th class="data-table__actions">Actions</th>}</tr>
+                </thead>
+                <tbody>
+                  @for (f of facilities(); track f.id) {
+                    <tr>
+                      <td>{{ f.name }} @if (!f.isActive) {<span class="client-detail__retired">Retired</span>}</td>
+                      <td>{{ facilityPlace(f) || '—' }}</td>
+                      <td>{{ f.phone || '—' }}</td>
+                      <td><a routerLink="/jobs" [queryParams]="facilityJobParams(f)" [attr.aria-label]="'Jobs at ' + f.name">Jobs</a></td>
+                      @if (canManage) {
+                        <td class="data-table__actions">
+                          <button type="button" class="icon-btn" [attr.aria-label]="'Edit ' + f.name" title="Edit" (click)="editingFacility.set(f)">
+                            <app-icon name="pencil" />
+                          </button>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </section>
+        }
+        @case ('contacts') {
+          <section class="client-detail__section" aria-labelledby="client-contacts-h">
+            <div class="client-detail__head">
+              <h2 id="client-contacts-h">Contacts</h2>
+              @if (canManage && c.isActive) {
+                <app-button variant="secondary" (clicked)="editingContact.set(null)">Add contact</app-button>
+              }
+            </div>
+            @if (contacts().length === 0) {
+              <p class="client-detail__empty">No contacts yet. Add the hiring manager and whoever handles credentialing.</p>
+            } @else {
+              <table class="data-table" data-testid="contact-table">
+                <thead>
+                  <tr><th>Name</th><th>Role</th><th>Works at</th><th>E-mail</th><th>Phone</th><th class="data-table__actions">Actions</th></tr>
+                </thead>
+                <tbody>
+                  @for (k of contacts(); track k.id) {
+                    <tr>
+                      <td>
+                        {{ contactName(k) }}
+                        @if (k.isPrimary) {<span class="client-detail__primary">Primary</span>}
+                        @if (!k.isActive) {<span class="client-detail__retired">Left</span>}
+                      </td>
+                      <td>{{ roleLabel(k.role) }}@if (k.title) {<span class="client-detail__sub"> · {{ k.title }}</span>}</td>
+                      <td>{{ k.facilityName || 'Whole client' }}</td>
+                      <td>@if (k.email) {<a [href]="'mailto:' + k.email">{{ k.email }}</a>} @else {—}</td>
+                      <td>{{ k.phone || '—' }}</td>
+                      <td class="data-table__actions">
+                        <button type="button" class="icon-btn" [attr.aria-label]="'Add ' + contactName(k) + ' to a hotlist'" title="Add to hotlist" (click)="hotlistContactId.set(k.id)" data-testid="contact-hotlist">
+                          <app-icon name="star" />
+                        </button>
+                        @if (canManage) {
+                          <button type="button" class="icon-btn" [attr.aria-label]="'Edit ' + contactName(k)" title="Edit" (click)="editingContact.set(k)">
+                            <app-icon name="pencil" />
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </section>
+        }
+        @case ('credentials') {
+          <app-client-credentials [clientId]="c.id" [canManage]="canManage && c.isActive" (saved)="refreshSummary()" />
+        }
+        @case ('jobs') {
+          <section class="client-detail__section" aria-labelledby="client-jobs-h">
+            <h2 id="client-jobs-h">Open jobs</h2>
+            @if (summary(); as s) {
+              @if (s.jobs.length === 0) {
+                <p class="client-detail__empty" data-testid="client-jobs-empty">No open jobs for this client.</p>
+              } @else {
+                <table class="data-table" data-testid="client-jobs-table">
+                  <thead><tr><th>Job</th><th>Facility</th><th>Open positions</th><th>Candidates in progress</th></tr></thead>
+                  <tbody>
+                    @for (j of s.jobs; track j.jobId) {
+                      <tr>
+                        <td><a [routerLink]="['/jobs', j.jobId, 'scorecard']">{{ j.title }}</a></td>
+                        <td>{{ j.facilityName || '—' }}</td>
+                        <td>{{ j.openOpeningCount }}</td>
+                        <td>{{ j.activeCandidateCount }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                @if (s.jobsTruncated) {
+                  <p class="client-detail__sub" data-testid="client-jobs-truncated">Showing the first {{ s.jobs.length }}. <a routerLink="/jobs" [queryParams]="{ clientId: c.id, clientName: c.name, open: '1' }">See all jobs</a></p>
+                }
+              }
+            }
+          </section>
+        }
+        @case ('placements') {
+          <section class="client-detail__section" aria-labelledby="client-placements-h">
+            <h2 id="client-placements-h">Active placements</h2>
+            @if (summary(); as s) {
+              @if (s.placements.length === 0) {
+                <p class="client-detail__empty" data-testid="client-placements-empty">Nobody is placed with this client right now.</p>
+              } @else {
+                <table class="data-table" data-testid="client-placements-table">
+                  <thead><tr><th>Person</th><th>Job</th><th>Facility</th><th>Ends</th><th>Days left</th></tr></thead>
+                  <tbody>
+                    @for (p of s.placements; track p.assignmentId) {
+                      <tr>
+                        <td><a [routerLink]="['/candidates', p.candidateId]">{{ p.candidateName }}</a></td>
+                        <td>{{ p.jobTitle }}</td>
+                        <td>{{ p.facilityName || '—' }}</td>
+                        <td>{{ p.endDate | date: 'mediumDate' }}</td>
+                        <td>{{ p.daysLeft }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                @if (s.placementsTruncated) {
+                  <p class="client-detail__sub" data-testid="client-placements-truncated">Showing the first {{ s.placements.length }}. <a routerLink="/assignments/timeline" [queryParams]="{ clientId: c.id }">See them all on the timeline</a></p>
+                }
+              }
+            }
+          </section>
+        }
+        @case ('submittals') {
+          <section class="client-detail__section" aria-labelledby="client-submittals-h">
+            <h2 id="client-submittals-h">Submittals</h2>
+            <p class="client-detail__sub">Everyone sent to {{ c.name }}, how long each has waited and what the client said.</p>
+            <app-submittal-list [clientId]="c.id" />
+          </section>
+        }
+      }
+    </div>
+
+    @if (editingFacility() !== undefined) {
+      <app-facility-form-dialog [clientId]="c.id" [facility]="editingFacility() ?? null" (saved)="facilitySaved()" (closed)="editingFacility.set(undefined)" />
+    }
+    @if (hotlistContactId(); as contactId) {
+      <app-add-to-hotlist-dialog [clientContactIds]="[contactId]" (done)="hotlistContactId.set(null)" (closed)="hotlistContactId.set(null)" />
+    }
+    @if (editingContact() !== undefined) {
+      <app-contact-form-dialog [clientId]="c.id" [facilities]="activeFacilities()" [contact]="editingContact() ?? null" (saved)="contactSaved()" (closed)="editingContact.set(undefined)" />
+    }
+  }
+</div>

@@ -1,0 +1,56 @@
+// Chunk 68b: legend and text table shared by the tile grid and the outline map.
+@use './us-map-fills';
+
+:host {
+  display: block;
+}
+
+.usm__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.usm__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.usm__swatch {
+  flex: none;
+}
+
+.usm__details {
+  font-size: 0.85rem;
+}
+
+.usm__details summary {
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+
+.usm__table {
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.usm__table th,
+.usm__table td {
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 400;
+}
+
+.usm__table thead th,
+.usm__table tbody th {
+  font-weight: 600;
+}

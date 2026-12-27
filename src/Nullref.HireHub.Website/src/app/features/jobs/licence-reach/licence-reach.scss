@@ -1,0 +1,278 @@
+// Chunk 66b: licence reach bar. Each segment has its own fill pattern, a letter and words; colour is only a hint. Tokens follow styles.scss.
+.lr {
+  margin-top: 1.25rem;
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  &__sentence {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  &__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  &__note-title {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+  }
+
+  &__notes {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  &__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.lr__bar {
+  display: flex;
+  height: 2rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.lr__seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  flex-basis: 0;
+  border-right: 2px solid var(--color-surface);
+  --seg: var(--chart-series-1);
+
+  &:last-child {
+    border-right: 0;
+  }
+}
+
+.lr__seg-label {
+  padding: 0 0.3rem;
+  border-radius: 3px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+// Colour slots (the --chart-series-N tokens).
+.lr__seg--slot1 { --seg: var(--chart-series-1); }
+.lr__seg--slot2 { --seg: var(--chart-series-2); }
+.lr__seg--slot3 { --seg: var(--chart-series-3); }
+.lr__seg--slot4 { --seg: var(--chart-series-4); }
+
+// Patterns: solid, grid, diagonal stripes, dots.
+.lr__seg--solid {
+  background: var(--seg);
+}
+.lr__seg--grid {
+  background-color: color-mix(in srgb, var(--seg) 14%, var(--color-surface));
+  background-image:
+    repeating-linear-gradient(0deg, var(--seg) 0 1.5px, transparent 1.5px 7px),
+    repeating-linear-gradient(90deg, var(--seg) 0 1.5px, transparent 1.5px 7px);
+}
+.lr__seg--stripes {
+  background-color: color-mix(in srgb, var(--seg) 14%, var(--color-surface));
+  background-image: repeating-linear-gradient(45deg, var(--seg) 0 2px, transparent 2px 7px);
+}
+.lr__seg--dots {
+  background-color: color-mix(in srgb, var(--seg) 14%, var(--color-surface));
+  background-image: radial-gradient(circle, var(--seg) 1.6px, transparent 1.8px);
+  background-size: 8px 8px;
+}
+
+.lr__keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lr__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.65;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--color-primary);
+  }
+}
+
+.lr__swatch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--seg);
+  border-radius: 4px;
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  // The letter sits on a surface halo so it reads over any pattern.
+  text-shadow: 0 0 3px var(--color-surface), 0 0 3px var(--color-surface), 0 0 3px var(--color-surface);
+}
+
+.lr__key-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lr__key-label {
+  font-weight: 600;
+}
+
+.lr__key-count {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.lr__chev {
+  color: var(--color-text-muted);
+}
+
+.lr__meaning {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.lr__panel {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.lr__people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lr__person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--color-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.lr__name {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.lr__reason {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.lr__chip {
+  padding: 0 0.4rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.lr__details {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+
+  summary {
+    cursor: pointer;
+    color: var(--color-text-muted);
+  }
+}
+
+.lr__table {
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 30rem;
+
+  th,
+  td {
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+    font-weight: 400;
+  }
+
+  thead th,
+  tbody th,
+  tfoot th {
+    font-weight: 600;
+  }
+}
+
+.lr__num {
+  text-align: right;
+}
+
+@media (forced-colors: active) {
+  .lr__seg,
+  .lr__swatch {
+    border: 1px solid CanvasText;
+  }
+}

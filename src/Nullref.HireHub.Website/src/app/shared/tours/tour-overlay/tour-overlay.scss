@@ -1,0 +1,123 @@
+// Above app-modal / toasts (1000).
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+}
+
+.tour__blocker {
+  position: absolute;
+  inset: 0;
+
+  &--dim {
+    background: var(--backdrop-bg);
+  }
+}
+
+.tour__spot {
+  position: fixed;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 200vmax var(--backdrop-bg);
+  outline: 2px solid var(--color-primary);
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+
+.tour__card {
+  position: fixed;
+  width: min(340px, calc(100vw - 16px));
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+
+  &--center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.tour__close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+.tour__count {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-faint);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tour__title {
+  margin: 0 var(--space-5) var(--space-2) 0;
+  font-size: 1rem;
+}
+
+.tour__body {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.tour__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tour__skip {
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tour__btn {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  &--primary {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+}
+
+.tour__close,
+.tour__skip,
+.tour__btn {
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}

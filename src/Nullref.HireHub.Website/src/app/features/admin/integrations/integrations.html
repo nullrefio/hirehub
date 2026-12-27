@@ -1,0 +1,243 @@
+<div class="page integrations-page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>Integrations<app-hint title="Integrations" guide="a15">An integration client is one external system, such as a job board. Each API token belongs to a client, and candidates it sends are labelled with the client's source. Deactivating a client cuts off all of its tokens.</app-hint></h1>
+      <p class="page-header__subtitle">External systems that send candidates to HireHub. Create a client first, then create its API tokens.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="integrations" />
+      @if (canManage()) {
+        <app-button (clicked)="startCreate()">New client</app-button>
+      }
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <app-modal [title]="isEdit() ? 'Edit integration client' : 'New integration client'" size="md" (closed)="cancelForm()">
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="integrations-page__form-help">
+          <app-page-help key="integrations-new-client" [page]="false" />
+        </div>
+        <div class="integrations-page__tabs" role="tablist" aria-label="Integration client sections">
+          @for (tab of formTabs; track tab.id) {
+            <button
+              type="button"
+              role="tab"
+              class="integrations-page__tab"
+              [class.integrations-page__tab--active]="formTab() === tab.id"
+              [id]="'integration-tab-' + tab.id"
+              [attr.aria-selected]="formTab() === tab.id"
+              [attr.aria-controls]="'integration-panel-' + tab.id"
+              (click)="formTab.set(tab.id)"
+            >
+              {{ tab.label }}
+            </button>
+          }
+        </div>
+        @if (formTab() === 'general') {
+          <div class="integrations-page__panel" role="tabpanel" id="integration-panel-general" aria-labelledby="integration-tab-general">
+          <app-form-field label="Name" [error]="fieldError('name')">
+            <input type="text" formControlName="name" placeholder="e.g. Acme Job Board" autocomplete="off" data-autofocus />
+          </app-form-field>
+          <app-form-field
+            label="Slug"
+            [error]="fieldError('slug')"
+            [hint]="isEdit() ? 'The slug can\'t be changed after the client is created.' : 'Lowercase letters, digits and hyphens. Suggested from the name; it can\'t be changed later.'"
+          >
+            <input type="text" formControlName="slug" placeholder="e.g. acme-jobs" autocomplete="off" [readOnly]="isEdit()" (input)="onSlugInput()" />
+          </app-form-field>
+          <app-form-field label="Source label" [error]="fieldError('sourceLabel')" hint="Shown on candidates that arrive through this client.">
+            <input type="text" formControlName="sourceLabel" placeholder="e.g. Acme Jobs" autocomplete="off" />
+          </app-form-field>
+          <app-form-field label="Default pipeline" hint="Used for jobs that do not name a pipeline.">
+            <select formControlName="defaultPipelineId">
+              <option value="">Tenant default</option>
+              @for (pipeline of pipelineOptions(); track pipeline.id) {
+                <option [value]="pipeline.id">{{ pipeline.name }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field label="Default recruiter" hint="Assigned to new candidates from this client.">
+            <select formControlName="defaultRecruiterUserId">
+              <option value="">None</option>
+              @for (user of recruiterOptions(); track user.userId) {
+                <option [value]="user.userId">{{ user.firstName }} {{ user.lastName }}</option>
+              }
+            </select>
+          </app-form-field>
+          <app-form-field label="Description" [error]="fieldError('description')" hint="Optional.">
+            <textarea formControlName="description" rows="2"></textarea>
+          </app-form-field>
+          </div>
+        } @else {
+          <div class="integrations-page__panel" role="tabpanel" id="integration-panel-permissions" aria-labelledby="integration-tab-permissions">
+          <label class="integrations-page__option">
+            <input type="checkbox" formControlName="canReadPostings" />
+            Can read HireHub postings
+          </label>
+          <p class="integrations-page__option-hint">Lets this client list every public job (including other clients' and your own) through the postings endpoints. On by default for new clients.</p>
+          <label class="integrations-page__option">
+            <input type="checkbox" formControlName="canManageUsers" />
+            Can manage its own users (user sync)
+          </label>
+          <p class="integrations-page__option-hint">Lets this client create, update and deactivate its site's users in HireHub through the users endpoints, so its staff can work the hiring pipeline here. On by default for new clients; without it those calls fail with "not enabled for this integration client".</p>
+          @if (form.controls.canManageUsers.value) {
+            <fieldset class="integrations-page__users">
+              <legend>User sync settings</legend>
+              <label class="integrations-page__option">
+                <input type="checkbox" formControlName="sendUserInvites" />
+                Email an invitation to new users
+              </label>
+              <p class="integrations-page__option-hint">New users without a password get a link to set one. Turn off if the board's users should not receive HireHub email.</p>
+              <label class="integrations-page__option">
+                <input type="checkbox" formControlName="linkExistingUsers" />
+                Link existing HireHub accounts with the same email
+              </label>
+              <p class="integrations-page__option-hint">Off: pushing an email that already belongs to a regular HireHub user is refused. On: that account is adopted by this client. Administrators are never linked.</p>
+              <app-form-field label="Default role" hint="Given to a pushed user who names no role. Roles with administrative permissions are refused.">
+                <select formControlName="defaultUserRoleId">
+                  <option value="">Built-in fallback (Manager)</option>
+                  @for (role of roleOptions(); track role.id) {
+                    <option [value]="role.id">{{ role.name }}</option>
+                  }
+                </select>
+              </app-form-field>
+              <div class="integrations-page__mapping">
+                <div class="integrations-page__mapping-title">Role mapping</div>
+                <p class="integrations-page__option-hint">Maps the role keys the board sends (e.g. "editor") to HireHub roles. A user pushed with an unmapped key is rejected.</p>
+                <div formArrayName="userRoleMapping">
+                  @for (row of mappingRows.controls; track row; let i = $index) {
+                    <div class="integrations-page__mapping-row" [formGroupName]="i">
+                      <input class="search-input" type="text" formControlName="externalRole" placeholder="External role key" autocomplete="off" [attr.aria-label]="'External role key ' + (i + 1)" />
+                      <select class="select-input" formControlName="roleId" [attr.aria-label]="'HireHub role for key ' + (i + 1)">
+                        <option value="">Choose a role</option>
+                        @for (role of roleOptions(); track role.id) {
+                          <option [value]="role.id">{{ role.name }}</option>
+                        }
+                      </select>
+                      <button type="button" class="icon-btn icon-btn--danger" title="Remove mapping" [attr.aria-label]="'Remove mapping ' + (i + 1)" (click)="removeMappingRow(i)">
+                        <app-icon name="trash" />
+                      </button>
+                    </div>
+                  }
+                </div>
+                <app-button variant="ghost" type="button" (clicked)="addMappingRow()">Add mapping</app-button>
+              </div>
+            </fieldset>
+          }
+          </div>
+        }
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancelForm()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ isEdit() ? 'Save changes' : 'Create client' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @if (loading()) {
+    <app-skeleton-table [rows]="4" [columns]="6" label="Loading integration clients" />
+  } @else if (loadError()) {
+    <p class="integrations-page__load-error">Couldn't load integration clients.</p>
+  } @else {
+    <div class="admin-card">
+      <table class="data-table integrations-page__table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Slug</th>
+            <th>Source label</th>
+            <th>Status</th>
+            <th>Last seen</th>
+            <th>Tokens</th>
+            <th class="data-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of clients(); track c.id) {
+            <tr>
+              <td>
+                <div class="integrations-page__name">{{ c.name }}</div>
+                @if (c.description) {
+                  <div class="integrations-page__description">{{ c.description }}</div>
+                }
+              </td>
+              <td><code class="integrations-page__slug">{{ c.slug }}</code></td>
+              <td>
+                {{ c.sourceLabel }}
+                @if (c.canReadPostings) {
+                  <div class="integrations-page__description">Can read postings</div>
+                }
+                @if (c.canManageUsers) {
+                  <div class="integrations-page__description">Manages its own users</div>
+                }
+              </td>
+              <td>
+                @if (c.isActive) {
+                  <span class="badge badge--success">Active</span>
+                } @else {
+                  <span class="badge badge--warning">Inactive</span>
+                }
+              </td>
+              <td>
+                <span class="integrations-page__last-seen" [attr.title]="c.lastSeenAt ? (c.lastSeenAt | date: 'medium') : null">{{ lastSeenLabel(c) }}</span>
+              </td>
+              <td>
+                @if (c.tokens.length > 0) {
+                  <ul class="integrations-page__tokens" [attr.aria-label]="'Tokens of ' + c.name">
+                    @for (t of c.tokens; track t.id) {
+                      <li class="integrations-page__token">
+                        {{ t.name }}
+                        @if (t.isExpired) {
+                          <span class="badge badge--danger">Expired</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <span class="integrations-page__none">No tokens</span>
+                }
+              </td>
+              <td class="data-table__actions">
+                @if (canManage()) {
+                  <div class="icon-btn-group">
+                    <button type="button" class="icon-btn" [attr.aria-label]="'Edit ' + c.name" title="Edit" (click)="startEdit(c)">
+                      <app-icon name="pencil" />
+                    </button>
+                    @if (c.isActive) {
+                      <button
+                        type="button"
+                        class="icon-btn icon-btn--danger"
+                        [attr.aria-label]="'Deactivate ' + c.name"
+                        title="Deactivate"
+                        [disabled]="busyId() !== null"
+                        (click)="deactivate(c)"
+                      >
+                        <app-icon name="power" />
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        [attr.aria-label]="'Activate ' + c.name"
+                        title="Activate"
+                        [disabled]="busyId() !== null"
+                        (click)="activate(c)"
+                      >
+                        <app-icon name="power" />
+                      </button>
+                    }
+                  </div>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">No integration clients yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

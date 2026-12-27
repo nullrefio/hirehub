@@ -1,0 +1,91 @@
+<div class="fbc" data-testid="funnel-bars-chart">
+  <p class="fbc__summary" data-testid="fbc-summary">{{ summary() }}</p>
+
+  @if (layout().isEmpty) {
+    <p class="fbc__empty" data-testid="fbc-empty">{{ emptyText() }}</p>
+  } @else {
+    <ul class="fbc__legend" aria-label="Chart key" data-testid="fbc-legend">
+      @for (s of steps(); track s.key) {
+        <li class="fbc__legend-item">
+          <svg class="fbc__swatch" viewBox="0 0 16 12" aria-hidden="true">
+            <rect width="16" height="12" rx="2" [style.fill]="'var(--chart-series-' + s.slot + ')'" />
+            @if (patternUrl(s.pattern); as url) {
+              <rect width="16" height="12" rx="2" [attr.fill]="url" />
+            }
+          </svg>
+          <span>{{ s.label }}</span>
+        </li>
+      }
+      @if (layout().hasGoals) {
+        <li class="fbc__legend-item" data-testid="fbc-goal-key">
+          <svg class="fbc__swatch fbc__swatch--goal" viewBox="0 0 16 12" aria-hidden="true">
+            <line x1="8" x2="8" y1="0" y2="12" class="fbc__goal-key" />
+          </svg>
+          <span>{{ goalKey() }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="fbc__scroll">
+      <svg
+        class="fbc__svg"
+        [attr.viewBox]="'0 0 ' + layout().width + ' ' + layout().height"
+        role="group"
+        [attr.aria-labelledby]="uid + '-title ' + uid + '-desc'"
+        data-testid="fbc-svg"
+      >
+        <title [attr.id]="uid + '-title'">{{ chartTitle() }}</title>
+        <desc [attr.id]="uid + '-desc'">{{ summary() }} Each row is a stop for the keyboard: use the arrow keys to move between rows. The data table lists the same numbers.</desc>
+
+        <defs>
+          <pattern [attr.id]="uid + '-stripes'" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" class="fbc__pattern" stroke-width="2.2" />
+          </pattern>
+          <pattern [attr.id]="uid + '-dots'" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="3.5" cy="3.5" r="1.4" class="fbc__pattern-fill" />
+          </pattern>
+          <pattern [attr.id]="uid + '-cross'" width="7" height="7" patternUnits="userSpaceOnUse">
+            <path d="M0 0L7 7M7 0L0 7" class="fbc__pattern" stroke-width="1.4" />
+          </pattern>
+        </defs>
+
+        @for (t of layout().ticks; track t.v) {
+          <line class="fbc__grid" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="margin.top - 6" [attr.y2]="layout().height - margin.bottom" aria-hidden="true" />
+          <text class="fbc__tick" [attr.x]="t.x" [attr.y]="margin.top - 12" text-anchor="middle" aria-hidden="true">{{ t.v }}</text>
+        }
+
+        @for (row of layout().rows; track row.key) {
+          <g
+            class="fbc__row"
+            role="img"
+            [attr.tabindex]="tabStopKey() === row.key ? 0 : -1"
+            [attr.data-row-index]="row.index"
+            [attr.data-testid]="'fbc-row-' + row.key"
+            [attr.aria-label]="row.ariaLabel"
+            (focus)="onFocus(row.key)"
+            (keydown)="onKey($event, row.index)"
+          >
+            <title>{{ row.ariaLabel }}</title>
+            <rect class="fbc__row-bg" [attr.x]="0" [attr.y]="row.y - 6" [attr.width]="layout().width" [attr.height]="row.height + 12" />
+            <text class="fbc__name" [attr.x]="layout().nameX" [attr.y]="row.centerY + 4" text-anchor="end" aria-hidden="true">{{ short(row.label) }}</text>
+            @for (bar of row.bars; track bar.stepIndex) {
+              @if (bar.width > 0) {
+                <rect class="fbc__bar" [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.width" [attr.height]="bar.height" [style.fill]="'var(--chart-series-' + steps()[bar.stepIndex].slot + ')'" />
+                @if (patternUrl(steps()[bar.stepIndex].pattern); as url) {
+                  <rect class="fbc__bar-pattern" [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.width" [attr.height]="bar.height" [attr.fill]="url" />
+                }
+              }
+              <g appGoalLine [goal]="bar.goal" [compact]="true" testId="fbc-goal" />
+              <text class="fbc__count" [attr.x]="bar.labelX" [attr.y]="bar.labelY" aria-hidden="true">{{ bar.labelText }}</text>
+            }
+            @if (row.note; as note) {
+              <text class="fbc__note" [attr.x]="layout().plotLeft + 8" [attr.y]="row.centerY + 4" aria-hidden="true">{{ note }}</text>
+            }
+            <text class="fbc__end" [attr.x]="layout().endX" [attr.y]="row.centerY + 4" aria-hidden="true">{{ row.endText }}</text>
+          </g>
+        }
+        <line class="fbc__axis" [attr.x1]="layout().plotLeft" [attr.x2]="layout().plotLeft" [attr.y1]="margin.top - 6" [attr.y2]="layout().height - margin.bottom" aria-hidden="true" />
+      </svg>
+    </div>
+  }
+</div>

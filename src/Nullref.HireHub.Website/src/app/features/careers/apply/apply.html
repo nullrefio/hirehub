@@ -1,0 +1,271 @@
+<div
+  class="careers-page"
+  [style.--color-primary]="company()?.primaryColorHex || null"
+>
+  <a class="careers-page__back" [routerLink]="['/careers', tenantSlug, 'jobs', jobId]">&larr; Back to position</a>
+
+  @if (loading()) {
+    <app-card>
+      <div class="apply-skeleton" role="status" aria-busy="true" aria-label="Loading application">
+        <div class="apply-skeleton__header">
+          <app-skeleton width="30%" height="0.8rem" />
+          <app-skeleton width="70%" height="1.75rem" />
+          <app-skeleton width="40%" />
+        </div>
+        <app-skeleton variant="block" height="7rem" />
+        <div class="apply-skeleton__fields">
+          @for (i of [0, 1, 2, 3]; track i) {
+            <div class="apply-skeleton__field">
+              <app-skeleton width="30%" height="0.8rem" />
+              <app-skeleton height="2.5rem" />
+            </div>
+          }
+        </div>
+        <app-skeleton width="9rem" height="2.75rem" />
+      </div>
+    </app-card>
+  } @else if (notFound()) {
+    <p class="careers-page__status">This position is no longer accepting applications.</p>
+  } @else if (step() === 'confirmed') {
+    <app-card class="apply-status-card">
+      <div class="apply-status-card__icon apply-status-card__icon--success">&#10003;</div>
+      <h1 class="apply-status-card__title">Application Submitted!</h1>
+      <p class="apply-status-card__message">
+        Thank you, <strong>{{ firstName() }} {{ lastName() }}</strong>. Your application for
+        <strong>{{ job()?.title }}</strong> has been received by {{ company()?.name || 'our team' }}.
+      </p>
+      <div class="apply-status-card__actions">
+        <a class="careers-page__button-link" [routerLink]="['/careers', tenantSlug]">View All Positions</a>
+      </div>
+    </app-card>
+  } @else if (step() === 'already-applied') {
+    <app-card class="apply-status-card">
+      <div class="apply-status-card__icon apply-status-card__icon--info">&#8505;</div>
+      <h1 class="apply-status-card__title">Application Already on File</h1>
+      <p class="apply-status-card__message">
+        An application with the email <strong>{{ email() }}</strong> has already been submitted for
+        <strong>{{ job()?.title }}</strong>. Our hiring team will review your qualifications and reach out.
+      </p>
+      <div class="apply-status-card__actions">
+        <a class="careers-page__button-link" [routerLink]="['/careers', tenantSlug]">Return to Careers</a>
+      </div>
+    </app-card>
+  } @else if (step() === 'error') {
+    <app-card class="apply-status-card">
+      <h1 class="apply-status-card__title">Unable to Apply</h1>
+      <p class="apply-status-card__message">{{ errorMessage() || 'This position is currently closed.' }}</p>
+      <div class="apply-status-card__actions">
+        <a class="careers-page__button-link" [routerLink]="['/careers', tenantSlug]">Return to Careers</a>
+      </div>
+    </app-card>
+  } @else if (job()?.externalUrl; as externalUrl) {
+    <app-card class="apply-status-card">
+      <h1 class="apply-status-card__title">Apply on {{ job()?.externalSourceLabel || 'the source site' }}</h1>
+      <p class="apply-status-card__message">
+        Applications for <strong>{{ job()?.title }}</strong> are taken on {{ job()?.externalSourceLabel || 'the source site' }}, not here.
+      </p>
+      <div class="apply-status-card__actions">
+        <a class="careers-page__button-link" [href]="externalUrl" target="_blank" rel="noopener noreferrer">
+          Continue to {{ job()?.externalSourceLabel || 'the source site' }}
+        </a>
+      </div>
+    </app-card>
+  } @else {
+    <app-card>
+      <header class="apply-header">
+        <span class="apply-header__subtitle">{{ company()?.name }}</span>
+        <h1 class="apply-header__title">Apply for {{ job()?.title }}</h1>
+        @if (job()?.location) {
+          <span class="apply-header__location">&#128205; {{ job()?.location }}</span>
+        }
+        @if (formatCompensation(); as compensation) {
+          <span class="apply-header__compensation">{{ compensation }}</span>
+        }
+      </header>
+
+      <form class="apply-form" (ngSubmit)="onSubmit()">
+        <!-- Step 1: Resume Upload -->
+        <section class="apply-section">
+          <h2 class="apply-section__title">1. Resume / CV</h2>
+          <app-file-dropzone
+            accept=".pdf,.doc,.docx,.txt"
+            prompt="Drag and drop your resume here, or"
+            hint="PDF, DOC, DOCX or TXT (Max 10MB)"
+            ariaLabel="Upload your resume or CV (PDF, DOC, DOCX or TXT, max 10MB). You can also drag and drop it here."
+            [maxSizeBytes]="resumeMaxBytes"
+            invalidTypeMessage="Please choose a valid PDF, Word or Text document."
+            invalidSizeMessage="Please choose a document under 10MB."
+            [disabled]="resumeUploading()"
+            [file]="resumeFile()"
+            (fileChange)="onResumeFileSelected($event)"
+          />
+
+          @if (resumeUploading()) {
+            <p class="resume-status" role="status">Parsing and uploading resume…</p>
+          }
+
+          @if (resumeUploadError(); as err) {
+            <p class="apply-error">{{ err }}</p>
+          }
+
+          @if (autofillDetected()) {
+            <div class="autofill-banner">
+              &#10004; Contact information parsed and filled from your resume!
+            </div>
+          }
+        </section>
+
+        <!-- Step 2: Contact Information -->
+        <section class="apply-section">
+          <h2 class="apply-section__title">2. Contact Details</h2>
+          <div class="apply-form__grid">
+            <app-form-field label="First Name" [error]="!firstName() && errorMessage() ? 'Required' : null">
+              <input
+                type="text"
+                class="apply-input"
+                name="firstName"
+                [ngModel]="firstName()"
+                (ngModelChange)="firstName.set($event)"
+                required
+              />
+            </app-form-field>
+
+            <app-form-field label="Last Name" [error]="!lastName() && errorMessage() ? 'Required' : null">
+              <input
+                type="text"
+                class="apply-input"
+                name="lastName"
+                [ngModel]="lastName()"
+                (ngModelChange)="lastName.set($event)"
+                required
+              />
+            </app-form-field>
+          </div>
+
+          <div class="apply-form__grid">
+            <app-form-field label="Email Address" [error]="!email() && errorMessage() ? 'Required' : null">
+              <input
+                type="email"
+                class="apply-input"
+                name="email"
+                [ngModel]="email()"
+                (ngModelChange)="email.set($event)"
+                required
+              />
+            </app-form-field>
+
+            <app-form-field label="Phone Number (Optional)">
+              <input
+                type="tel"
+                class="apply-input"
+                name="phone"
+                [ngModel]="phone()"
+                (ngModelChange)="phone.set($event)"
+              />
+            </app-form-field>
+          </div>
+        </section>
+
+        <!-- Step 3: Screener Questions -->
+        @if (questions().length > 0) {
+          <section class="apply-section">
+            <h2 class="apply-section__title">3. Additional Questions</h2>
+            @for (q of questions(); track q.id) {
+              <div class="question-row">
+                <label class="question-label" [attr.for]="'question-' + q.customFieldId">
+                  {{ q.name }}
+                  @if (q.isRequired) {
+                    <span class="required-badge">*</span>
+                  }
+                </label>
+
+                @if (q.type === CustomFieldTypeConstants.Multiline) {
+                  <!-- Multiline text -->
+                  <textarea
+                    [id]="'question-' + q.customFieldId"
+                    class="apply-input apply-textarea"
+                    rows="3"
+                    [attr.placeholder]="q.ghostText || null"
+                    [value]="answers()[q.customFieldId] || ''"
+                    (focus)="onQuestionFocus(q.customFieldId)"
+                    (input)="onQuestionChange(q.customFieldId, $any($event.target).value)"
+                  ></textarea>
+                } @else if (q.type === CustomFieldTypeConstants.Date) {
+                  <!-- Date -->
+                  <input
+                    [id]="'question-' + q.customFieldId"
+                    type="date"
+                    class="apply-input"
+                    [value]="answers()[q.customFieldId] || ''"
+                    (focus)="onQuestionFocus(q.customFieldId)"
+                    (change)="onQuestionChange(q.customFieldId, $any($event.target).value)"
+                  />
+                } @else if (q.type === CustomFieldTypeConstants.DateTime) {
+                  <!-- DateTime -->
+                  <input
+                    [id]="'question-' + q.customFieldId"
+                    type="datetime-local"
+                    class="apply-input"
+                    [value]="answers()[q.customFieldId] || ''"
+                    (focus)="onQuestionFocus(q.customFieldId)"
+                    (change)="onQuestionChange(q.customFieldId, $any($event.target).value)"
+                  />
+                } @else if (q.type === CustomFieldTypeConstants.Numeric) {
+                  <!-- Number -->
+                  <input
+                    [id]="'question-' + q.customFieldId"
+                    type="number"
+                    class="apply-input"
+                    [attr.placeholder]="q.ghostText || null"
+                    [value]="answers()[q.customFieldId] || ''"
+                    (focus)="onQuestionFocus(q.customFieldId)"
+                    (input)="onQuestionChange(q.customFieldId, $any($event.target).value)"
+                  />
+                } @else {
+                  <!-- Default Single Line Text (CustomFieldTypeConstants.Text) -->
+                  <input
+                    [id]="'question-' + q.customFieldId"
+                    type="text"
+                    class="apply-input"
+                    [attr.placeholder]="q.ghostText || null"
+                    [value]="answers()[q.customFieldId] || ''"
+                    (focus)="onQuestionFocus(q.customFieldId)"
+                    (input)="onQuestionChange(q.customFieldId, $any($event.target).value)"
+                  />
+                }
+              </div>
+            }
+          </section>
+        }
+
+        @if (errorMessage(); as err) {
+          <div class="apply-error apply-error--banner">{{ err }}</div>
+        }
+
+        <!-- Chunk 22: SubmitApplicationModel.optOutOfIntegrityChecks. Copy is deliberately
+             framed around a real, non-alarming reason a candidate might check this -- never
+             mentions fraud, spam, suspicion, or flagging (AGENTS.md Chunk 22 design notes). -->
+        <label class="integrity-optout">
+          <input
+            type="checkbox"
+            name="optOutOfIntegrityChecks"
+            [ngModel]="optOutOfIntegrityChecks()"
+            (ngModelChange)="optOutOfIntegrityChecks.set($event)"
+          />
+          I'm applying from a shared or public network (e.g. a library, campus computer lab, or
+          shared office)
+        </label>
+
+        <footer class="apply-footer">
+          <app-button
+            type="submit"
+            variant="primary"
+            [disabled]="step() === 'submitting' || resumeUploading()"
+          >
+            {{ step() === 'submitting' ? 'Submitting Application…' : 'Submit Application' }}
+          </app-button>
+        </footer>
+      </form>
+    </app-card>
+  }
+</div>

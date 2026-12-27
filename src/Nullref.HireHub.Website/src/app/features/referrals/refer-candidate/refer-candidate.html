@@ -1,0 +1,60 @@
+<div class="refer-page">
+  <div class="page-header">
+    <div class="page-header__title">
+    <h1>
+      Refer a candidate
+      <app-hint title="Referrals" guide="b2">The person goes into the talent pool, not onto a job's board. A recruiter follows up and can send them a job's careers-site link to apply.</app-hint>
+    </h1>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="refer-candidate" />
+    </div>
+  </div>
+  <p class="refer-page__intro">
+    Know someone who'd be great here? Tell us about them below — this is open to everyone, no
+    recruiting permissions needed.
+  </p>
+
+  <app-card>
+    @if (referred(); as candidate) {
+      <div class="refer-page__success">
+        <p>
+          Thanks for referring
+          <strong>{{ candidate.firstName }} {{ candidate.lastName }}</strong>
+          — we'll take it from here.
+        </p>
+        <p class="refer-page__success-note">
+          They've been added to our talent pool. There's no application or pipeline for you to
+          track from here — a recruiter will follow up with them directly if there's a fit.
+        </p>
+        <app-button (clicked)="referAnother()">Refer someone else</app-button>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <app-form-field label="First name">
+          <input type="text" formControlName="firstName" />
+        </app-form-field>
+        <app-form-field label="Last name">
+          <input type="text" formControlName="lastName" />
+        </app-form-field>
+        <app-form-field label="Email (optional)">
+          <input type="email" formControlName="email" />
+        </app-form-field>
+        <app-form-field label="Phone (optional)">
+          <input type="tel" formControlName="phone" />
+        </app-form-field>
+        <app-form-field label="Why are you referring them? (optional)">
+          <textarea rows="3" formControlName="note"></textarea>
+        </app-form-field>
+
+        @if (errorMessage()) {
+          <p class="refer-page__error">{{ errorMessage() }}</p>
+        }
+
+        <app-button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Submitting…' : 'Submit referral' }}
+        </app-button>
+      </form>
+    }
+  </app-card>
+</div>

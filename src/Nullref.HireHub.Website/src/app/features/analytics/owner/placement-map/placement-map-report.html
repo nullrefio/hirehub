@@ -1,0 +1,158 @@
+<app-card class="flow-card" data-testid="owner-placement-card">
+  <div class="owner-heading">
+    <div>
+      <h3 class="flow-title">
+        Where our people are working today
+        <app-hint title="Why this matters" guide="ins-assignments">
+          <strong>Question:</strong> where are our clinicians working right now, which facilities have assignments ending soon, and where are open orders with nobody placed yet? <strong>Action:</strong> a facility with an assignment ending within 14 days is where to line up extensions or the next clinician; a hollow ring is an order to fill. Each dot is a facility, sized by the clinicians on assignment there; its shape says when the soonest assignment ends. Facilities without a ZIP cannot be placed and are listed under the map. With the View Rates permission the table shows gross profit per week; a facility with fewer than 5 assignments shows it as withheld.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">Clinicians on assignment today by facility, when assignments end and where you have open orders.</p>
+    </div>
+  </div>
+
+  @if (error() && !report()) {
+    <p class="flow-error" role="alert" data-testid="owner-placement-error">{{ error() }}</p>
+    <button type="button" class="flow-chip" (click)="load()" data-testid="owner-placement-retry">Try again</button>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading the placement map">
+      <app-skeleton variant="block" height="16rem" />
+    </div>
+  } @else if (report(); as r) {
+    <div [class.flow-frame--stale]="loading()">
+      <div class="pm__head">
+        <h4 class="pm__subtitle" id="pm-title">Facilities on the map</h4>
+        <app-export-csv-button path="/analytics/export" fileBase="placement-map" subject="placement map" [params]="exportParams()" [disabled]="!report()" />
+      </div>
+      <p class="owner-summary" data-testid="owner-placement-summary">{{ summary() }}</p>
+
+      <div class="pm__controls">
+        <label class="pm__check">
+          <input type="checkbox" [checked]="flowsOn()" [disabled]="loading() || !!flowReason()" (change)="toggleFlows($any($event.target).checked)" data-testid="owner-placement-flows-toggle" />
+          Show where clinicians live
+        </label>
+      </div>
+      @if (flowReason(); as reason) {
+        <p class="owner-note" data-testid="owner-placement-flows-reason">Where clinicians live is not shown: {{ reason }}</p>
+      }
+      @if (error()) {
+        <p class="flow-error" role="alert" data-testid="owner-placement-flows-error">{{ error() }}</p>
+      }
+
+      <app-us-map
+        [map]="stateMap()"
+        [dots]="dots()"
+        [arcs]="arcs()"
+        mapLabel="Clinicians on assignment by facility"
+        emptyText="Nobody is on assignment at a facility with a state."
+        detailsLabel="Clinicians on assignment by state, as text"
+        (dotSelected)="onDot($event)"
+      />
+      <app-placement-legend />
+      @if (arcs().length > 0) {
+        <p class="owner-note" data-testid="owner-placement-arc-note">Curved lines run from the state clinicians live in to the state they work in; a thicker line means more clinicians.</p>
+      }
+
+      @if (unmapped().length > 0) {
+        <p class="owner-note__lead" data-testid="owner-placement-unmapped-lead">Not on the map (no ZIP or point):</p>
+        <ul class="pm__unmapped" data-testid="owner-placement-unmapped">
+          @for (f of unmapped(); track $index) {
+            <li>{{ f.name }}: {{ f.headsNow }} on assignment, {{ f.openOpenings }} open</li>
+          }
+        </ul>
+      }
+
+      <div class="pm__head">
+        <h4 class="pm__subtitle">Facilities as a table</h4>
+        <label>
+          Sort by
+          <select class="pm__select" [value]="sortKey()" (change)="setSort($any($event.target).value)" data-testid="owner-placement-sort">
+            @for (s of sorts; track s.key) {
+              <option [value]="s.key" [selected]="s.key === sortKey()">{{ s.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="pm-title">
+        <table class="report-table flow-table" data-testid="owner-placement-table">
+          <caption class="visually-hidden">Facilities with clinicians on assignment today or open orders</caption>
+          <thead>
+            <tr>
+              <th scope="col">Facility</th>
+              <th scope="col">Client</th>
+              <th scope="col">State</th>
+              <th scope="col" class="text-right">On assignment</th>
+              <th scope="col">Soonest end</th>
+              <th scope="col">Ending</th>
+              <th scope="col" class="text-right">Open orders</th>
+              <th scope="col">GP per week</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.key) {
+              <tr data-testid="owner-placement-row">
+                <th scope="row">
+                  @if (row.clientId) {
+                    <a [routerLink]="['/clients', row.clientId]">{{ row.facility }}</a>
+                  } @else {
+                    {{ row.facility }}
+                  }
+                </th>
+                <td>{{ row.client }}</td>
+                <td>{{ row.state }}</td>
+                <td class="text-right font-mono">{{ row.heads }}</td>
+                <td>{{ row.soonestEnd }}</td>
+                <td>{{ row.band }}</td>
+                <td class="text-right font-mono">{{ row.open }}</td>
+                <td data-testid="owner-placement-gp">{{ row.gp }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8">Nobody is on assignment and no order is open.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @for (note of notes(); track $index) {
+        <p class="owner-note" data-testid="owner-placement-note">{{ note }}</p>
+      }
+
+      @if (flows(); as f) {
+        @if (f.available && flowsOn()) {
+          <div class="pm__head">
+            <h4 class="pm__subtitle" id="pm-flows-title">Where clinicians live, and where they work</h4>
+          </div>
+          <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="pm-flows-title">
+            <table class="report-table flow-table" data-testid="owner-placement-flows">
+              <caption class="visually-hidden">Clinicians on assignment by the state they live in and the state they work in</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Lives in</th>
+                  <th scope="col">Works in</th>
+                  <th scope="col" class="text-right">Clinicians</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of flowTable(); track row.key) {
+                  <tr data-testid="owner-placement-flow-row">
+                    <td>{{ row.from }}</td>
+                    <td>{{ row.to }}</td>
+                    <td class="text-right font-mono">{{ row.count }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3">No flow has 5 or more clinicians.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @for (note of flowText(); track $index) {
+            <p class="owner-note" data-testid="owner-placement-flow-note">{{ note }}</p>
+          }
+        }
+      }
+    </div>
+  }
+</app-card>

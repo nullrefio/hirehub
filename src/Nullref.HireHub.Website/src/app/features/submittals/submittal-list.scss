@@ -1,0 +1,148 @@
+.submittal-list {
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  &__search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: min(100%, 18rem);
+    flex: 1 1 18rem;
+  }
+
+  &__status {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__label {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  /* A pressed chip is filled AND carries aria-pressed; the check mark makes it readable without colour. */
+  &__chip {
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--color-primary-soft);
+      border-color: var(--color-primary);
+      font-weight: 600;
+
+      &::before {
+        content: '\2713\00a0';
+      }
+    }
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__summary {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    min-height: 1.25rem;
+  }
+
+  &__error {
+    color: var(--color-warning);
+    margin-bottom: 0.75rem;
+  }
+
+  &__link {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--color-primary);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  &__caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  &__name {
+    font-weight: 600;
+  }
+
+  &__sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  &__status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    background: var(--color-surface-muted, var(--color-surface));
+    white-space: nowrap;
+
+    &[data-status='Declined'],
+    &[data-status='Withdrawn'] {
+      border-style: dashed;
+    }
+  }
+
+  /* "No reply 3d": an icon and words, with a heavier border, so it never depends on colour. */
+  &__no-reply {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.55rem;
+    border: 2px solid var(--color-warning);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+}

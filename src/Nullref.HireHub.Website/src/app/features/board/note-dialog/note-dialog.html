@@ -1,0 +1,18 @@
+<app-modal title="Add a note" [subtitle]="candidateName" size="sm" (closed)="cancelled.emit()">
+  <form (submit)="submit($event)" novalidate>
+    <app-form-field label="Note" hint="Notes belong to the candidate and show on all of their cards." [error]="error()">
+      <textarea
+        class="note-dialog__body"
+        rows="4"
+        [value]="body()"
+        (input)="onInput($event)"
+        (blur)="touched.set(true)"
+        aria-label="Note about the candidate"
+      ></textarea>
+    </app-form-field>
+    <div class="modal-actions">
+      <app-button variant="ghost" type="button" (clicked)="cancelled.emit()">Cancel</app-button>
+      <app-button type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Add note' }}</app-button>
+    </div>
+  </form>
+</app-modal>

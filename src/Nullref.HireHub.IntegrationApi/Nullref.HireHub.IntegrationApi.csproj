@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>nullref-hirehub-integrationapi</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Machine-to-machine host (Chunk 46a, INTEGRATION-API-SPEC.md). Deliberately NOT referenced:
+         JwtBearer (no JWT scheme exists here). Docuparse IS referenced: the host registers the same
+         services as the RestApi so every Services.Core service can be constructed. -->
+    <PackageReference Include="Asp.Versioning.Mvc" />
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
+    <PackageReference Include="Nullref.Common.DependencyInjection" />
+    <PackageReference Include="Nullref.Common.SwaggerConfiguration" />
+    <PackageReference Include="Nullref.Docuparse.Parsing" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nullref.HireHub.Hosting\Nullref.HireHub.Hosting.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.Services.Core\Nullref.HireHub.Services.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Lets Nullref.HireHub.IntegrationApi.Tests reference this project's internal controller-route consts. -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>$(AssemblyName).Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

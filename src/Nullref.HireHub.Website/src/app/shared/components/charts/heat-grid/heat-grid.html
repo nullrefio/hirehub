@@ -1,0 +1,110 @@
+<div class="hg" data-testid="heat-grid">
+  @if (layout().isEmpty) {
+    <p class="hg__empty" data-testid="hg-empty">Nothing to show.</p>
+  } @else {
+    <div class="hg__scroll">
+      <table class="hg__table" role="grid" [attr.aria-label]="gridLabel()">
+        <thead>
+          <tr>
+            <th scope="col" class="hg__corner">{{ rowHeading() }}</th>
+            @for (column of layout().columns; track column.key) {
+              <th scope="col" class="hg__colhead" [class.hg__colhead--catchall]="column.catchAll" [attr.data-testid]="'hg-col-' + column.key">{{ column.label }}</th>
+            }
+            @if (layout().showTotals) {
+              <th scope="col" class="hg__total-head">{{ totalHeading() }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of layout().rows; track row.key; let r = $index) {
+            <tr>
+              <th scope="row" class="hg__rowhead" [class.hg__rowhead--catchall]="row.catchAll" [attr.data-testid]="'hg-row-' + row.key">{{ row.label }}</th>
+              @for (cell of layout().cells[r]; track cell.col) {
+                <td role="gridcell" class="hg__td" [class.hg__td--catchall]="layout().columns[cell.col].catchAll">
+                  @if (interactive()) {
+                    <button
+                      type="button"
+                      class="hg__cell"
+                      [class]="cell.cssClass"
+                      [class.hg__cell--withheld]="cell.withheld"
+                      [attr.tabindex]="isTabStop(cell) ? 0 : -1"
+                      [attr.data-row]="cell.row"
+                      [attr.data-col]="cell.col"
+                      [attr.data-testid]="'hg-cell-' + cell.row + '-' + cell.col"
+                      [attr.aria-label]="cell.ariaLabel"
+                      [attr.aria-disabled]="cell.selectable ? null : 'true'"
+                      [attr.title]="cell.ariaLabel"
+                      (focus)="onFocus(cell)"
+                      (click)="onClick(cell)"
+                      (keydown)="onKey($event, cell)"
+                    >{{ cell.text }}</button>
+                  } @else {
+                    <!-- Chunk 63a: a grid that only shows counts (nothing opens), so the cell is a stop for the arrow keys and a screen reader, not a button. -->
+                    <span
+                      class="hg__cell hg__cell--static"
+                      [class]="cell.cssClass"
+                      [class.hg__cell--withheld]="cell.withheld"
+                      role="img"
+                      [attr.tabindex]="isTabStop(cell) ? 0 : -1"
+                      [attr.data-row]="cell.row"
+                      [attr.data-col]="cell.col"
+                      [attr.data-testid]="'hg-cell-' + cell.row + '-' + cell.col"
+                      [attr.aria-label]="cell.ariaLabel"
+                      [attr.title]="cell.ariaLabel"
+                      (focus)="onFocus(cell)"
+                      (keydown)="onKey($event, cell)"
+                    >{{ cell.text }}</span>
+                  }
+                </td>
+              }
+              @if (layout().showTotals) {
+                <td class="hg__total" [attr.data-testid]="'hg-rowtotal-' + row.key">{{ layout().rowTotals[r] }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+        @if (layout().showTotals) {
+          <tfoot>
+            <tr>
+              <th scope="row" class="hg__rowhead">{{ totalHeading() }}</th>
+              @for (column of layout().columns; track column.key; let c = $index) {
+                <td class="hg__total" [class.hg__td--catchall]="column.catchAll" [attr.data-testid]="'hg-coltotal-' + column.key">{{ layout().columnTotals[c] }}</td>
+              }
+              <td class="hg__total hg__total--grand" data-testid="hg-grand-total">{{ layout().grandTotalText }}</td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+
+    @if (layout().scale === 'diverging') {
+      <ul class="hg__legend" aria-label="Key to the cells" data-testid="hg-legend">
+        @for (item of layout().legendItems; track item.text) {
+          <li class="hg__legend-item">
+            <span class="hg__swatch" [class]="'hg__cell--' + item.tone" [class.hg__cell--withheld]="item.withheld" aria-hidden="true">{{ item.mark }}</span>
+            <span>{{ item.text }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+    <ul class="hg__legend" aria-label="Key to the shades" data-testid="hg-legend">
+      <li class="hg__legend-item">
+        <span class="hg__swatch hg__cell--l0" aria-hidden="true">0</span>
+        <span>none</span>
+      </li>
+      @for (step of layout().legend; track step.level) {
+        <li class="hg__legend-item">
+          <span class="hg__swatch" [class]="'hg__cell--l' + step.level" aria-hidden="true">{{ step.from }}</span>
+          <span>{{ step.text }}</span>
+        </li>
+      }
+      @if (layout().hasWithheld) {
+        <li class="hg__legend-item" data-testid="hg-legend-withheld">
+          <span class="hg__swatch hg__cell--withheld" aria-hidden="true">{{ layout().withheldText }}</span>
+          <span>count withheld (small number)</span>
+        </li>
+      }
+    </ul>
+    }
+  }
+</div>

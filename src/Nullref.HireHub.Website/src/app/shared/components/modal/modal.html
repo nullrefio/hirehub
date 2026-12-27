@@ -1,0 +1,27 @@
+<div class="modal__backdrop" (mousedown)="onBackdropMouseDown($event)">
+  <div
+    #panel
+    class="modal"
+    [class]="'modal modal--' + size"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-labelledby]="titleId"
+  >
+    <header class="modal__header">
+      <div>
+        <h2 class="modal__title" [id]="titleId">{{ title }}</h2>
+        @if (subtitle) {
+          <p class="modal__subtitle">{{ subtitle }}</p>
+        }
+      </div>
+      <div class="modal__header-end">
+        <span class="modal__header-actions" #headerActions></span>
+        <button type="button" class="modal__close" aria-label="Close" (click)="close()">&times;</button>
+      </div>
+    </header>
+    <div class="modal__body">
+      <ng-content />
+    </div>
+  </div>
+</div>

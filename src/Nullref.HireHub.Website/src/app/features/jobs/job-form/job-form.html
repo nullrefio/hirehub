@@ -1,0 +1,142 @@
+<app-modal [title]="heading()" size="md" (closed)="close()">
+  <div class="job-form-page__help"><app-page-help key="job-form" [page]="false" /></div>
+  @if (isEditMode && loading()) {
+    <div class="job-form-page__skeleton" role="status" aria-busy="true" aria-label="Loading job">
+        <app-skeleton width="4rem" height="0.75rem" />
+        <app-skeleton height="2.25rem" />
+        <app-skeleton width="6rem" height="0.75rem" />
+        <app-skeleton variant="block" height="6rem" />
+        <app-skeleton width="5rem" height="0.75rem" />
+        <app-skeleton height="2.25rem" />
+        <div class="job-form-page__skeleton-row">
+          <app-skeleton height="2.25rem" />
+          <app-skeleton height="2.25rem" />
+          <app-skeleton height="2.25rem" />
+        </div>
+        <app-skeleton variant="block" width="6rem" height="2.25rem" />
+      </div>
+  } @else if (isEditMode && loadError()) {
+    <p class="job-form-page__load-error">Couldn't load this job from the server.</p>
+  } @else {
+      <form [formGroup]="form" (ngSubmit)="save()">
+        @if (managedBy(); as source) {
+          <p class="job-form-page__managed" role="status">
+            <span class="badge">Managed by {{ source }}</span>
+            This job is kept up to date by {{ source }}, so it can't be edited here. Its content, status and career-site posting change when {{ source }} sends an update.
+          </p>
+        }
+
+        <app-form-field label="Title">
+          <input type="text" formControlName="title" />
+        </app-form-field>
+
+        @if (!isEditMode) {
+          <app-form-field
+            label="Pipeline"
+            hint="Leave blank to use the default pipeline. It can't be changed after the job is created."
+          >
+            <select formControlName="pipelineId">
+              <option value="">Default pipeline</option>
+              @for (pipeline of pipelines(); track pipeline.id) {
+                <option [value]="pipeline.id">{{ pipeline.name }}</option>
+              }
+            </select>
+          </app-form-field>
+
+          <app-toggle formControlName="isConfidential">
+            Mark this job confidential
+            <app-hint title="Confidential jobs" guide="b1">For retained or confidential searches. The job never appears on your careers site and only people with confidential access can see it. This can't be changed later.</app-hint>
+          </app-toggle>
+        }
+
+        <app-form-field label="Description">
+          <textarea rows="4" formControlName="description"></textarea>
+        </app-form-field>
+
+        <app-form-field label="Location">
+          <input
+            type="text"
+            formControlName="location"
+            placeholder="Austin, TX / Remote — US"
+          />
+        </app-form-field>
+
+        <app-facility-picker
+          label="Facility"
+          [showLabel]="true"
+          hint="The client site the job is at. Type to search; managers can add a new facility here."
+          [value]="facilityId()"
+          [legacyName]="facilityName()"
+          [disabled]="!!managedBy()"
+          (facilityChange)="onFacilityPicked($event)"
+        />
+
+        <p class="job-form-page__group-label">
+          Card colour
+          <app-hint title="Card colour" guide="b1">Used for this job's cards on the board when the board is coloured by <strong>Specialty</strong>. With no colour chosen, the colour comes from the job's specialty.</app-hint>
+        </p>
+        <app-palette-picker
+          label="Card colour"
+          [allowNone]="true"
+          [disabled]="form.controls.color.disabled"
+          [value]="form.controls.color.value"
+          (valueChange)="form.controls.color.setValue($event); form.controls.color.markAsDirty()"
+        />
+
+        <p class="job-form-page__group-label">
+          Pay range
+          <app-hint title="Pay range" guide="b1">Fill in all four fields or leave all four empty. Use <strong>Hourly wage</strong> for contract and temp roles. If your admin requires a pay range, a job without one can't be published.</app-hint>
+        </p>
+        <div class="job-form-page__compensation">
+          <app-form-field label="Minimum">
+            <input type="number" formControlName="compensationMin" />
+          </app-form-field>
+          <app-form-field label="Maximum">
+            <input type="number" formControlName="compensationMax" />
+          </app-form-field>
+          <app-form-field label="Currency">
+            <input
+              type="text"
+              formControlName="compensationCurrency"
+              maxlength="3"
+              placeholder="USD"
+            />
+          </app-form-field>
+          <app-form-field label="Period">
+            <select formControlName="compensationPeriod">
+              <option value="">—</option>
+              <option [value]="CompensationPeriod.Annual">Annual salary</option>
+              <option [value]="CompensationPeriod.Hourly">Hourly wage</option>
+              <option [value]="CompensationPeriod.Weekly">Weekly rate</option>
+              <option [value]="CompensationPeriod.Daily">Daily rate</option>
+            </select>
+          </app-form-field>
+        </div>
+        @if (compensationError(); as error) {
+          <p class="job-form-page__compensation-error">{{ error }}</p>
+        }
+
+        @if (credentialTypes().length > 0) {
+          <p class="job-form-page__group-label">
+            Credentials
+            <app-hint title="Required credentials" guide="b1">Candidates see these as a checklist on their application, with progress. Only <strong>Required</strong> ones count towards "N of M done"; <strong>Nice to have</strong> ones are listed but not counted.</app-hint>
+          </p>
+          @if (clientRequirements().length > 0) {
+            <p class="job-form-page__inherited" data-testid="job-client-requirements">
+              Also asked by {{ clientRequirementsFrom() ?? 'the client' }} for this facility (added automatically): {{ clientRequirementsText() }}. List below only what this job asks beyond that; where you list the same document, your choice wins.
+            </p>
+          }
+          <app-credential-requirement-picker [types]="credentialTypes()" [value]="requirements()" [disabled]="!!managedBy()" (changed)="setRequirement($event.typeId, $event.value)" />
+        }
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="close()">Cancel</app-button>
+          @if (!managedBy()) {
+            <app-button type="submit" [disabled]="saving()">
+              {{ saving() ? 'Saving…' : isEditMode ? 'Save changes' : 'Create job' }}
+            </app-button>
+          }
+        </div>
+      </form>
+  }
+</app-modal>

@@ -1,0 +1,624 @@
+<div class="board-page">
+  <app-setup-card />
+
+  @if (selectedPipelineId()) {
+    <div class="board-page__pipeline-tabs">
+      @if (pipelines().length > 1) {
+        <app-hint title="Pipelines" guide="b3">Each tab shows the stages and cards of one pipeline. To add a pipeline or add, rename or reorder stages, ask HireHub support for now.</app-hint>
+        @for (pipeline of pipelines(); track pipeline.id) {
+          <button
+            type="button"
+            class="chip"
+            [class.is-active]="selectedPipelineId() === pipeline.id"
+            (click)="selectPipeline(pipeline.id)"
+          >
+            {{ pipeline.name }}
+          </button>
+        }
+      }
+      <app-button variant="secondary" data-tour="board-workflow" (clicked)="openWorkflow()">Explain workflow</app-button>
+    </div>
+  }
+
+  <!-- Chunk 52e: quick filters. All, the four built-in chips (worked out in the browser from the tickets and their signals), then the viewer's own and
+       the company's saved board views: the first six are chips, the rest are under More. A saved view reloads the board and its signals from the server. -->
+  <div class="board-page__quick" role="group" aria-label="Quick filters" data-tour="board-quick-filters">
+    <button type="button" class="chip" [class.is-active]="isQuickActive('all')" [attr.aria-pressed]="isQuickActive('all')" (click)="selectQuickFilter('all')">
+      @if (isQuickActive('all')) {<span aria-hidden="true">&#10003; </span>}All
+    </button>
+    @for (chip of builtInChips; track chip.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.is-active]="isQuickActive(builtInChipFilter(chip.id))"
+        [attr.aria-pressed]="isQuickActive(builtInChipFilter(chip.id))"
+        [title]="chip.title"
+        (click)="selectQuickFilter(builtInChipFilter(chip.id))"
+      >
+        @if (isQuickActive(builtInChipFilter(chip.id))) {<span aria-hidden="true">&#10003; </span>}{{ chip.label }}
+      </button>
+    }
+    @for (view of viewChips().chips; track view.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.is-active]="isQuickActive(viewChipFilter(view))"
+        [attr.aria-pressed]="isQuickActive(viewChipFilter(view))"
+        [title]="view.shareScope === 'Tenant' ? 'Saved view shared with the company' : 'Your saved view'"
+        (click)="selectQuickFilter(viewChipFilter(view))"
+      >
+        @if (isQuickActive(viewChipFilter(view))) {<span aria-hidden="true">&#10003; </span>}{{ view.name }}
+      </button>
+    }
+    @if (viewChips().more.length > 0) {
+      <div class="board-page__more">
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="!!activeMoreView()"
+          aria-haspopup="true"
+          [attr.aria-expanded]="moreOpen()"
+          aria-controls="board-more-views"
+          (click)="toggleMore()"
+        >
+          @if (activeMoreView(); as active) {<span aria-hidden="true">&#10003; </span>{{ active.name }} } @else {More }&#9662;
+        </button>
+        @if (moreOpen()) {
+          <ul class="board-page__more-list" id="board-more-views" aria-label="More saved views">
+            @for (view of viewChips().more; track view.id) {
+              <li>
+                <button
+                  type="button"
+                  class="board-page__more-item"
+                  [class.is-active]="isQuickActive(viewChipFilter(view))"
+                  [attr.aria-pressed]="isQuickActive(viewChipFilter(view))"
+                  (click)="selectQuickFilter(viewChipFilter(view))"
+                >
+                  @if (isQuickActive(viewChipFilter(view))) {<span aria-hidden="true">&#10003; </span>}{{ view.name }}
+                  <span class="board-page__more-scope">{{ view.shareScope === 'Tenant' ? '(shared)' : '(yours)' }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
+
+  @if (scopeActive()) {
+    <app-scope-banner [label]="scopeLabel()" (cleared)="clearScope()" />
+  }
+
+  <div class="board-page__filters">
+    <app-page-help key="board" />
+    <input
+      data-tour="board-search"
+      class="board-page__search"
+      type="search"
+      placeholder="Search candidates or roles…"
+      (input)="onSearch($event)"
+    />
+    <!-- Chunk 59a: the same tickets and filters as lanes of cards or as a table, remembered per viewer. -->
+    <div class="board-page__view-mode" style="display: flex; gap: 0.25rem" role="group" aria-label="Show the pipeline as" data-tour="board-view-mode">
+      <button type="button" class="chip" [class.is-active]="viewMode() === 'board'" [attr.aria-pressed]="viewMode() === 'board'" (click)="setViewMode('board')">Board</button>
+      <button type="button" class="chip" [class.is-active]="viewMode() === 'grid'" [attr.aria-pressed]="viewMode() === 'grid'" (click)="setViewMode('grid')">Grid</button>
+    </div>
+    <app-hint title="Board or grid" guide="ins-grid">Grid shows the same tickets as rows. Sort by a heading or choose Due first, pick the columns, edit a cell in place, tick rows for the bulk bar, and export what you see as CSV.</app-hint>
+    <app-hint title="How the board works" guide="b3">Each column is a stage and each card is one candidate on one job. Drag a card to another column, or click it to open its details. Every move is recorded in the card's stage history.</app-hint>
+
+    <!-- Chunk 22: client-side filter over Ticket.integrityFlagged, folded into filteredTickets
+         alongside searchTerm/selectedAssigneeIds above (see board.ts). -->
+    <label class="board-page__flagged-toggle">
+      <input
+        type="checkbox"
+        [checked]="showFlaggedOnly()"
+        (change)="toggleFlaggedOnly()"
+      />
+      Flagged only
+      <app-hint title="Flagged applications" guide="b3">A warning that an application might be spam, for example many applications from one network in a short time. Nothing is rejected automatically: review it as normal.</app-hint>
+    </label>
+
+    <!-- Chunk 52c: client-side filter over the blocked flag, next to "Flagged only" and folded into filteredTickets. -->
+    <label class="board-page__flagged-toggle">
+      <input
+        type="checkbox"
+        [checked]="showBlockedOnly()"
+        (change)="toggleBlockedOnly()"
+      />
+      Blocked only
+      <app-hint title="Blocked cards" guide="b3">Cards someone marked as blocked, with the reason on the card. Use a card's ⋯ menu to mark or clear it. Blocking never stops a move.</app-hint>
+    </label>
+
+    <!-- Assignee filter: overlapping initials avatars, one colour per user. Click toggles a user;
+         any number can be on at once (union of their tickets); none on = everyone. Hover lifts
+         an avatar to the front of the stack. -->
+    @if (assignees().length > 0 || hasUnassigned() || isAssigneeSelected(unassignedFilterId)) {
+      <div class="board-page__avatars" role="group" aria-label="Filter by assignee" data-tour="board-assignees">
+        <button
+          type="button"
+          class="board-page__avatar board-page__avatar--unassigned"
+          [class.is-active]="isAssigneeSelected(unassignedFilterId)"
+          [class.is-dimmed]="selectedAssigneeIds().size > 0 && !isAssigneeSelected(unassignedFilterId)"
+          title="Unassigned"
+          aria-label="Unassigned"
+          [attr.aria-pressed]="isAssigneeSelected(unassignedFilterId)"
+          (click)="toggleAssignee(unassignedFilterId)"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+          </svg>
+        </button>
+        @for (assignee of visibleAssignees(); track assignee.id) {
+          <button
+            type="button"
+            class="board-page__avatar"
+            [class.is-active]="isAssigneeSelected(assignee.id)"
+            [class.is-dimmed]="selectedAssigneeIds().size > 0 && !isAssigneeSelected(assignee.id)"
+            [style.background-color]="assignee.color"
+            [title]="assignee.displayName"
+            [attr.aria-label]="assignee.displayName"
+            [attr.aria-pressed]="isAssigneeSelected(assignee.id)"
+            (click)="toggleAssignee(assignee.id)"
+          >
+            {{ assignee.initials }}
+          </button>
+        }
+        @if (hiddenAssigneeCount() > 0) {
+          <button
+            type="button"
+            class="board-page__avatar board-page__avatar--more"
+            [attr.aria-label]="'Show ' + hiddenAssigneeCount() + ' more users'"
+            (click)="toggleAssigneesExpanded()"
+          >
+            +{{ hiddenAssigneeCount() }}
+          </button>
+        } @else if (assigneesExpanded() && assignees().length > maxVisibleAssignees) {
+          <button
+            type="button"
+            class="board-page__avatar board-page__avatar--more"
+            aria-label="Show fewer users"
+            (click)="toggleAssigneesExpanded()"
+          >
+            &minus;
+          </button>
+        }
+      </div>
+      <app-hint title="Filter by assignee" guide="b3">Click someone's initials to show only their cards; click several to combine them. The dashed circle shows unassigned cards. Click again to remove a filter.</app-hint>
+    }
+
+    <!-- Chunk 14 Part B: bulk-select mode toggle. Turning it off clears any in-progress
+         selection/bulk-bar state (see toggleSelectionMode). -->
+    @if (viewMode() === 'board') {
+      <app-button variant="secondary" data-tour="board-select" (clicked)="toggleSelectionMode()">
+        {{ selectionMode() ? 'Cancel selecting' : 'Select tickets' }}
+      </app-button>
+      @if (canMoveStage()) {
+        <app-hint title="Bulk moves" guide="b3">Tick up to 200 cards and move them to one stage together@if (canEmailCandidates()) {, optionally emailing each candidate a template}. Moving to Rejected or Withdrawn asks for one reason for the whole batch.</app-hint>
+      } @else {
+        <app-hint title="Compare candidates" guide="ins-compare">Tick two to four cards of the same job and choose Compare to see them side by side.</app-hint>
+      }
+    }
+
+    <!-- Chunk 52e: swimlanes. Grouping is done in the browser over the cards and signals already loaded; the choice is remembered per viewer. -->
+    @if (viewMode() === 'board') {
+    <label class="board-page__group-by">
+      Group by
+      <select class="board-page__bulk-select" [value]="groupBy()" (change)="onGroupByChange($event)" data-tour="board-group-by">
+        @for (option of groupByOptions; track option.id) {
+          <option [value]="option.id" [selected]="option.id === groupBy()">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+
+    }
+
+    @if (viewMode() === 'board') {
+    <!-- Chunk 52b: card density, remembered per viewer. -->
+    <div class="board-page__density" style="display: flex; gap: 0.25rem" role="group" aria-label="Card density">
+      <button
+        type="button"
+        class="chip"
+        [class.is-active]="density() === 'compact'"
+        [attr.aria-pressed]="density() === 'compact'"
+        (click)="setDensity('compact')"
+      >
+        Compact
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [class.is-active]="density() === 'detailed'"
+        [attr.aria-pressed]="density() === 'detailed'"
+        (click)="setDensity('detailed')"
+      >
+        Detailed
+      </button>
+    </div>
+
+    }
+
+    <!-- Chunk 52d: what the card colour means, for this viewer only (the company default is set in Company settings). -->
+    <div class="board-page__colour-by" style="display: flex; gap: 0.25rem; align-items: center; flex-wrap: wrap" role="group" aria-label="Colour cards by">
+      <span class="board-page__colour-label">Colour by</span>
+      @for (mode of visibleColourModes(); track mode) {
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="colourMode() === mode"
+          [attr.aria-pressed]="colourMode() === mode"
+          (click)="setColourMode(mode)"
+        >
+          {{ colourModeLabels[mode] }}
+        </button>
+      }
+      @if (hasColourOverride()) {
+        <button type="button" class="chip" (click)="resetColourMode()">Use company default</button>
+      }
+    </div>
+
+    @if (viewMode() === 'board') {
+      <button type="button" class="chip" aria-keyshortcuts="?" (click)="openShortcuts()">Keyboard shortcuts <kbd class="board-page__kbd">?</kbd></button>
+    }
+
+    @if (loadFailed()) {
+      <span class="board-page__offline-badge">Couldn't load the board — API unreachable</span>
+    }
+  </div>
+
+  <!-- Chunk 63 follow-up: anyone who can see the board may tick cards and Compare them; the move controls (and the email picker) are only for MoveTicketStage, Add to hotlist for ViewCandidates. -->
+  @if ((selectionMode() || viewMode() === 'grid') && selectedCount() > 0) {
+    <div class="board-page__bulk-bar">
+      <span class="board-page__bulk-count">{{ selectedCount() }} selected</span>
+      @if (canMoveStage()) {
+        <app-page-help key="board-bulk" [page]="false" />
+      }
+
+      @if (overBulkCap() && (canMoveStage() || canAddToHotlist())) {
+        <span class="board-page__bulk-warning">
+          Select at most {{ bulkActionMaxItems }} tickets per bulk move.
+        </span>
+      }
+
+      @if (canMoveStage()) {
+      <select
+        class="board-page__bulk-select"
+        [value]="bulkTargetStageId()"
+        (change)="onBulkTargetStageChange($event)"
+      >
+        <option value="">Move to stage…</option>
+        @for (stage of stages(); track stage.id) {
+          <option [value]="stage.id">{{ stage.name }}</option>
+        }
+      </select>
+
+      @if (canEmailCandidates()) {
+        <select
+          class="board-page__bulk-select"
+          [value]="bulkEmailTemplateId()"
+          (change)="onBulkEmailTemplateChange($event)"
+        >
+          <option value="">Also email a template (optional)</option>
+          @for (template of emailTemplates(); track template.id) {
+            <option [value]="template.id">{{ template.name }}</option>
+          }
+        </select>
+      }
+
+      <app-button
+        [disabled]="!bulkTargetStageId() || overBulkCap() || bulkMoving()"
+        (clicked)="onBulkMoveClick()"
+      >
+        {{ bulkMoving() ? 'Moving…' : 'Move ' + selectedCount() + ' ticket(s)' }}
+      </app-button>
+      }
+
+      @if (canAddToHotlist()) {
+        <app-button variant="ghost" [disabled]="overBulkCap()" (clicked)="hotlistDialogOpen.set(true)" data-testid="board-add-hotlist">Add to hotlist</app-button>
+      }
+
+      <app-button variant="ghost" [disabled]="!compareCheck().ok" (clicked)="compareOpen.set(true)" data-testid="board-compare">Compare</app-button>
+      @if (!compareCheck().ok) {
+        <span class="board-page__bulk-warning" data-testid="board-compare-hint">{{ compareCheck().hint }}</span>
+      }
+
+      <app-button variant="ghost" (clicked)="clearSelection()">Clear selection</app-button>
+    </div>
+  }
+
+  @if (compareOpen()) {
+    <app-compare-dialog [ticketIds]="selectedTicketIdList()" (closed)="compareOpen.set(false)"></app-compare-dialog>
+  }
+
+  @if (hotlistDialogOpen()) {
+    <app-add-to-hotlist-dialog [ticketIds]="selectedTicketIdList()" (done)="hotlistDone()" (closed)="hotlistDialogOpen.set(false)"></app-add-to-hotlist-dialog>
+  }
+
+  @if (bulkResults(); as results) {
+    <!-- Decision 5 (TIER0-CHUNK14-SPEC.md §0): partial success is shown per item here, never
+         collapsed into a single toast. -->
+    <div class="board-page__bulk-results">
+      <div class="board-page__bulk-results-header">
+        <span>
+          {{ succeededCount(results) }} of {{ results.length }} moved
+          @if (failedCount(results) > 0) {
+            — {{ failedCount(results) }} failed
+          }
+        </span>
+        <button type="button" class="board-page__bulk-results-dismiss" (click)="dismissBulkResults()">
+          Dismiss
+        </button>
+      </div>
+      <ul class="board-page__bulk-results-list">
+        @for (result of results; track result.itemId) {
+          <li [class.is-failed]="!result.succeeded">
+            {{ result.succeeded ? '✓' : '✗' }} {{ bulkResultName(result.itemId) }}
+            @if (result.error) {
+              — {{ result.error }}
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <!-- Chunk 52b/52d: legend for the coloured bar on the left of each card, for the colour mode in effect. -->
+  <app-card-colour-legend [title]="legend().title" [items]="legend().items" />
+
+  @if (loading()) {
+    <div class="board-page__columns board-page__columns--skeleton" role="status" aria-busy="true" aria-label="Loading board">
+      @for (cards of skeletonColumns; track $index) {
+        <div class="board-page__skeleton-column">
+          <app-skeleton width="55%" height="0.8rem" />
+          @for (card of cards; track card) {
+            <div class="board-page__skeleton-card">
+              <app-skeleton width="70%" height="1rem" />
+              <app-skeleton width="50%" />
+              <app-skeleton width="35%" height="0.75rem" />
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else if (viewMode() === 'grid') {
+  <!-- Chunk 59a: the grid takes the board's filters and sends them to the server; its checkboxes feed the same selection and bulk bar as Select mode. -->
+  <app-pipeline-grid
+    [filters]="gridFilters()"
+    [refresh]="gridRefresh()"
+    [view]="activeView()"
+    [currentUserId]="currentUserId()"
+    [canEdit]="canBlock()"
+    [canMoveStage]="canMoveStage()"
+    [colour]="gridColour()"
+    [selectedIds]="selectedTicketIds()"
+    [stageOptionsFor]="gridStageOptions"
+    (ticketOpened)="onGridTicketOpened($event)"
+    (selectionToggled)="toggleTicketSelection($event)"
+    (pageSelected)="onGridPageSelected($event)"
+    (stageMoveRequested)="onGridStageMove($event)"
+    (ticketChanged)="onGridTicketChanged($event)"
+    (viewSaved)="onGridViewSaved($event)"
+  />
+  } @else if (groupBy() === 'none') {
+  <div class="board-page__columns thin-scroll" cdkDropListGroup data-tour="board-columns" [attr.aria-busy]="viewLoading()" (focusin)="onBoardFocusIn($event)">
+    @for (stage of stages(); track stage.id) {
+      <app-kanban-column
+        [title]="stage.name"
+        [statusId]="stage.id"
+        [tickets]="ticketsFor(stage.id)"
+        [totalCount]="stageTotal(stage.id)"
+        [minTickets]="stage.minTickets"
+        [maxTickets]="stage.maxTickets"
+        [canBlock]="canBlock()"
+        (cardMenuRequested)="onCardMenu($event)"
+        [connectedTo]="stageIds()"
+        [selectable]="selectionMode()"
+        [compact]="density() === 'compact'"
+        [selectedTicketIds]="selectedTicketIds()"
+        [dragDisabled]="!canMoveStage()"
+        [enterPredicate]="canDropTicket"
+        (ticketDropped)="onTicketDropped($event)"
+        (cardOpened)="openTicket($event)"
+        (ticketToggled)="toggleTicketSelection($event)"
+      ></app-kanban-column>
+    }
+
+    <!-- Tickets on a stage this board has no column for. Never hidden: a hidden card is a
+         candidate nobody is following up with. -->
+    @if (unmappedTickets().length > 0) {
+      <app-kanban-column
+        class="is-unmapped"
+        title="Unmapped"
+        [statusId]="unmappedColumnId"
+        [tickets]="unmappedTickets()"
+        [canBlock]="canBlock()"
+        (cardMenuRequested)="onCardMenu($event)"
+        [connectedTo]="stageIds()"
+        [selectable]="selectionMode()"
+        [compact]="density() === 'compact'"
+        [selectedTicketIds]="selectedTicketIds()"
+        [dragDisabled]="!canMoveStage()"
+        [enterPredicate]="canDropTicket"
+        (ticketDropped)="onTicketDropped($event)"
+        (cardOpened)="openTicket($event)"
+        (ticketToggled)="toggleTicketSelection($event)"
+      ></app-kanban-column>
+    }
+  </div>
+  } @else {
+  <!-- Chunk 52e: swimlanes. Each lane is its own row of stage columns with its own drop-list group, so a card can move between columns inside
+       a lane but never between lanes. A lane's header is a text button (name, count, why) that collapses it; colour is never the only cue. -->
+  <div class="board-page__lanes thin-scroll" data-tour="board-columns" [attr.aria-busy]="viewLoading()" (focusin)="onBoardFocusIn($event)">
+    @for (lane of boardLanes(); track lane.key) {
+      <section class="lane" [class.lane--attention]="lane.attention" [class.is-collapsed]="lane.collapsed" [attr.aria-labelledby]="lane.domId + '-title'">
+        <h3 class="lane__heading">
+          <button
+            type="button"
+            class="lane__toggle"
+            [attr.aria-expanded]="!lane.collapsed"
+            [attr.aria-controls]="lane.collapsed ? null : lane.domId + '-body'"
+            (click)="toggleLane(lane.key)"
+          >
+            <span class="lane__chevron" aria-hidden="true">{{ lane.collapsed ? '▸' : '▾' }}</span>
+            @if (lane.attention) {
+              <span class="lane__flag" aria-hidden="true">&#9888;</span>
+            }
+            <span class="lane__title" [id]="lane.domId + '-title'">{{ lane.label }}</span>
+            <span class="lane__count">{{ lane.count }} {{ lane.count === 1 ? 'card' : 'cards' }}</span>
+            @if (lane.summary) {
+              <span class="lane__summary">{{ lane.summary }}</span>
+            }
+            <span class="lane__state">{{ lane.collapsed ? 'Collapsed' : '' }}</span>
+          </button>
+        </h3>
+        @if (!lane.collapsed) {
+          <div class="board-page__columns lane__body" cdkDropListGroup [id]="lane.domId + '-body'">
+            @for (column of lane.columns; track column.stage.id) {
+              <app-kanban-column
+                [title]="column.stage.name"
+                [statusId]="column.stage.id"
+                [listId]="column.listId"
+                [tickets]="column.tickets"
+                [totalCount]="stageTotal(column.stage.id)"
+                [minTickets]="column.stage.minTickets"
+                [maxTickets]="column.stage.maxTickets"
+                [canBlock]="canBlock()"
+                (cardMenuRequested)="onCardMenu($event)"
+                [connectedTo]="[]"
+                [selectable]="selectionMode()"
+                [compact]="density() === 'compact'"
+                [selectedTicketIds]="selectedTicketIds()"
+                [dragDisabled]="!canMoveStage()"
+                [enterPredicate]="canDropTicket"
+                (ticketDropped)="onTicketDropped($event)"
+                (cardOpened)="openTicket($event)"
+                (ticketToggled)="toggleTicketSelection($event)"
+              ></app-kanban-column>
+            }
+            @if (lane.unmapped.length > 0) {
+              <app-kanban-column
+                class="is-unmapped"
+                title="Unmapped"
+                [statusId]="unmappedColumnId"
+                [listId]="lane.unmappedListId"
+                [tickets]="lane.unmapped"
+                [canBlock]="canBlock()"
+                (cardMenuRequested)="onCardMenu($event)"
+                [connectedTo]="[]"
+                [selectable]="selectionMode()"
+                [compact]="density() === 'compact'"
+                [selectedTicketIds]="selectedTicketIds()"
+                [dragDisabled]="!canMoveStage()"
+                [enterPredicate]="canDropTicket"
+                (ticketDropped)="onTicketDropped($event)"
+                (cardOpened)="openTicket($event)"
+                (ticketToggled)="toggleTicketSelection($event)"
+              ></app-kanban-column>
+            }
+          </div>
+        }
+      </section>
+    } @empty {
+      <p class="board-page__lanes-empty">No cards to group.</p>
+    }
+  </div>
+  }
+
+  <!-- Chunk 52e: what keyboard triage did, for screen readers. -->
+  <div class="board-page__sr-only" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+</div>
+
+@if (workflowOpen() && selectedPipelineId(); as workflowPipelineId) {
+  <app-workflow-dialog
+    [pipelineId]="workflowPipelineId"
+    [pipelineName]="selectedPipelineName()"
+    (closed)="closeWorkflow()"
+  ></app-workflow-dialog>
+}
+
+@if (selectedTicket(); as ticket) {
+  <app-ticket-detail
+    [ticket]="ticket"
+    [scrollToHistory]="openedViaDeepLink() && !scheduleRequest()"
+    [scheduleRequest]="openedViaDeepLink() ? scheduleRequest() : null"
+    (closed)="closeTicketDetail()"
+    (saved)="onTicketSaved($event)"
+  ></app-ticket-detail>
+}
+
+@if (cardMenu(); as menu) {
+  <app-card-menu
+    [x]="menu.x"
+    [y]="menu.y"
+    [blocked]="!!menu.ticket.blockedReason"
+    [label]="'Actions for ' + menu.ticket.candidateName"
+    (markBlocked)="startBlock()"
+    (clearBlocked)="clearBlocked()"
+    (closed)="closeCardMenu()"
+  ></app-card-menu>
+}
+
+@if (assignDialogTicket(); as assignTicket) {
+  <app-assign-dialog
+    [candidateName]="assignTicket.candidateName"
+    [options]="assigneeOptions()"
+    [currentUserId]="assignTicket.assignedToUserId ?? null"
+    [saving]="assignSaving()"
+    (confirmed)="confirmAssign($event)"
+    (cancelled)="cancelAssign()"
+  ></app-assign-dialog>
+}
+
+@if (noteDialogTicket(); as noteTicket) {
+  <app-note-dialog
+    [candidateName]="noteTicket.candidateName"
+    [saving]="noteSaving()"
+    (confirmed)="confirmNote($event)"
+    (cancelled)="cancelNote()"
+  ></app-note-dialog>
+}
+
+@if (shortcutsOpen()) {
+  <app-shortcuts-dialog [canEdit]="canBlock()" (closed)="closeShortcuts()"></app-shortcuts-dialog>
+}
+
+@if (blockDialogTicket(); as blockTicket) {
+  <app-block-dialog
+    [candidateName]="blockTicket.candidateName"
+    [initialReason]="blockTicket.blockedReason ?? ''"
+    [saving]="blockSaving()"
+    (confirmed)="confirmBlock($event)"
+    (cancelled)="cancelBlock()"
+  ></app-block-dialog>
+}
+
+@if (pendingSubmittal(); as pending) {
+  <app-submit-to-client-dialog
+    [ticketId]="pending.ticket.id"
+    [candidateName]="pending.ticket.candidateName"
+    (confirmed)="confirmPendingSubmittal($event)"
+    (closed)="cancelPendingSubmittal()"
+  ></app-submit-to-client-dialog>
+}
+
+@if (pendingStageMove(); as pending) {
+  <app-outcome-reason-prompt
+    [stageKind]="pending.stageKind"
+    [candidateName]="pending.ticket.candidateName"
+    (confirmed)="confirmPendingStageMove($event)"
+    (cancelled)="cancelPendingStageMove()"
+  ></app-outcome-reason-prompt>
+}
+
+@if (pendingBulkOutcome(); as pending) {
+  <!-- Chunk 14 Part B: same overlay, reused for the bulk-move case — candidateName is repurposed
+       as a short description of the whole batch rather than one person's name, since
+       OutcomeReasonPromptComponent's subtitle is generic display text, not candidate-specific
+       logic. -->
+  <app-outcome-reason-prompt
+    [stageKind]="pending.stageKind"
+    [candidateName]="selectedCount() + ' selected ticket(s)'"
+    (confirmed)="confirmBulkOutcome($event)"
+    (cancelled)="cancelBulkOutcome()"
+  ></app-outcome-reason-prompt>
+}

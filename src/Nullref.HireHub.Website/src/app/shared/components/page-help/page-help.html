@@ -1,0 +1,49 @@
+@if (help; as h) {
+  <button type="button" class="page-help__btn" [attr.aria-label]="'Help: ' + h.title" (click)="open.set(true)">
+    <app-icon name="help-circle" /> Help
+  </button>
+  @if (open()) {
+    <app-modal [title]="h.title" subtitle="What this screen is and what it does" size="md" [closeOnBackdrop]="true" (closed)="open.set(false)">
+      <div class="page-help">
+        <section>
+          <h3>What this is</h3>
+          <p>{{ h.what }}</p>
+        </section>
+        <section>
+          <h3>What you can do here</h3>
+          <ul>
+            @for (item of h.does; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </section>
+        @if (h.steps?.length) {
+          <section>
+            <h3>How to</h3>
+            <ol class="page-help__steps">
+              @for (step of h.steps; track step.title) {
+                <li><strong>{{ step.title }}.</strong> {{ step.body }}</li>
+              }
+            </ol>
+          </section>
+        }
+        @if (h.tips?.length) {
+          <section>
+            <h3>Good to know</h3>
+            <ul>
+              @for (tip of h.tips; track tip) {
+                <li>{{ tip }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (h.guide) {
+          <p><a class="page-help__link" [href]="guideUrl()" target="_blank" rel="noopener">Read more in the guide</a></p>
+        }
+        <div class="modal-actions">
+          <app-button [autofocus]="true" (clicked)="open.set(false)">Got it</app-button>
+        </div>
+      </div>
+    </app-modal>
+  }
+}

@@ -1,0 +1,16 @@
+<app-modal title="Assign" [subtitle]="candidateName" size="sm" (closed)="cancelled.emit()">
+  <form (submit)="submit($event)" novalidate>
+    <app-form-field label="Assignee">
+      <select class="assign-dialog__select" [value]="selected()" (change)="onChange($event)" aria-label="Assignee">
+        <option value="">Unassigned</option>
+        @for (option of options; track option.id) {
+          <option [value]="option.id" [selected]="option.id === selected()">{{ option.name }}</option>
+        }
+      </select>
+    </app-form-field>
+    <div class="modal-actions">
+      <app-button variant="ghost" type="button" (clicked)="cancelled.emit()">Cancel</app-button>
+      <app-button type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Assign' }}</app-button>
+    </div>
+  </form>
+</app-modal>

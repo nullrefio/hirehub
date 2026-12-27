@@ -1,0 +1,67 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Ghosted candidates
+        <app-hint title="Ghosted" guide="b8">Candidates who have been in a Rejected or Withdrawn stage for 3 or more days and haven't been emailed since. Send them an email from their card's Emails tab to clear them. Check this list weekly.</app-hint>
+      </h1>
+      <p class="page-header__subtitle">Rejected or withdrawn candidates nobody has emailed since.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="ghosted" />
+    </div>
+  </div>
+
+  @if (loadError()) {
+    <p class="ghosted-page__load-error">
+      Couldn't load the ghosted-candidates worklist from the server.
+    </p>
+  }
+
+  <app-card [flush]="true" data-tour="ghosted-table">
+    @if (loading()) {
+      <app-skeleton-table [rows]="5" [columns]="5" label="Loading ghosted candidates" />
+    } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Job</th>
+          <th>Stage</th>
+          <th>
+            Days ghosted
+            <app-hint title="Days ghosted" guide="b8">How long they've been waiting to hear from you, counted from when they entered the Rejected or Withdrawn stage.</app-hint>
+          </th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ticket of tickets(); track ticket.ticketId) {
+          <tr>
+            <td class="ghosted-page__candidate">{{ ticket.candidateDisplayName }}</td>
+            <td>{{ ticket.jobTitle }}</td>
+            <td>{{ ticket.stageName }}</td>
+            <td>
+              <span class="badge badge--warning">{{ ticket.daysSinceEnteredStage }}d</span>
+            </td>
+            <td class="ghosted-page__row-actions">
+              <a routerLink="/board">Open board &rarr;</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="is-empty-state" colspan="5">
+              @if (featureEnabled()) {
+                No ghosted candidates right now.
+              } @else {
+                Ghosted-candidate surfacing isn't turned on for this company. Enable "Surface
+                ghosted candidates" in Company settings to start tracking these.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    }
+  </app-card>
+</div>

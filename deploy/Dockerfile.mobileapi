@@ -1,0 +1,5 @@
+# Runtime-only image. build.sh publishes the app first, on a machine that can restore the NuGet packages.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY . .
+EXPOSE 8080ENTRYPOINT ["dotnet", "Nullref.HireHub.MobileApi.dll"]

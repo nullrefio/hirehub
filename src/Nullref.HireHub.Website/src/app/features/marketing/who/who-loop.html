@@ -1,0 +1,77 @@
+<section class="mk-section mk-section--tint loop">
+  <div class="mk-container">
+    <div class="mk-section-head mk-section-head--center">
+      <span class="mk-eyebrow">Everyone in the loop</span>
+      <h2 class="mk-h2">One tool, built for every person in the hiring process.</h2>
+      <p class="mk-lead">Each person sees what they need for their part of the job, and nothing they shouldn't.</p>
+    </div>
+
+    <div class="rail">
+      <div class="rail__line" aria-hidden="true"><span class="rail__fill"></span><span class="rail__dot"></span></div>
+      <ol class="rail__cols">
+        @for (r of roles; track r.role; let i = $index) {
+          <li class="col">
+            <div class="col__node">
+              <span class="mk-icon-tile node" [class.mk-icon-tile--mint]="i === 0"><app-mk-icon [name]="r.icon" [size]="22" /></span>
+              <span class="col__num">0{{ i + 1 }}</span>
+            </div>
+            <span class="mk-eyebrow col__role" [class.mk-eyebrow--mint]="i === 0">{{ r.role }}</span>
+            <h3 class="col__title">{{ r.headline }}</h3>
+            <ul class="col__points">
+              @for (p of r.points; track p) {
+                <li>{{ p }}</li>
+              }
+            </ul>
+
+            <div class="mini" aria-hidden="true">
+              @switch (r.mock) {
+                @case ('candidate') {
+                  <span class="mono">Your application</span>
+                  <span class="st"><i class="d d--go"></i>Applied</span>
+                  <span class="st"><i class="d d--go"></i>Phone screen</span>
+                  <span class="st"><i class="d d--now"></i>Team interview · pick a time</span>
+                  <span class="st st--off"><i class="d"></i>Offer</span>
+                }
+                @case ('board') {
+                  <span class="mono">Board · 3 stages</span>
+                  <span class="cols">
+                    <span><i class="b"></i><i class="b"></i><i class="b b--stall"></i></span>
+                    <span><i class="b"></i><i class="b b--now"></i></span>
+                    <span><i class="b b--go"></i></span>
+                  </span>
+                  <span class="mk-pill mk-pill--amber tag">SLA · 1 stalled 6d</span>
+                }
+                @case ('scorecard') {
+                  <span class="mono">Scorecard</span>
+                  <span class="lbl">Focus: system design</span>
+                  <span class="stars">★★★★☆</span>
+                  <span class="lbl">Focus: communication</span>
+                  <span class="stars">★★★★☆</span>
+                }
+                @case ('offer') {
+                  <span class="mono">Offers awaiting approval</span>
+                  <b class="lbl lbl--strong">Daniel Adeyemi</b>
+                  <span class="lbl lbl--muted">Backend Engineer</span>
+                  <span class="acts"><span class="mk-btn mk-btn--accent act">Approve</span><span class="mk-btn mk-btn--secondary act">Open ticket</span></span>
+                }
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+
+    <div class="admin">
+      <span class="mk-icon-tile admin__tile"><app-mk-icon name="shield" [size]="22" /></span>
+      <div class="admin__text">
+        <span class="mk-eyebrow">People and HR admins</span>
+        <h3 class="admin__title">Set it up once, then trust it.</h3>
+      </div>
+      <ul class="admin__chips">
+        @for (c of adminPoints; track c) {
+          <li class="mk-chip">{{ c }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

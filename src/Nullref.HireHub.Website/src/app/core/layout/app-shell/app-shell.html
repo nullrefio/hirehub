@@ -1,0 +1,389 @@
+<div class="shell" [class.shell--nav-open]="navOpen()">
+  <!-- Mobile only (<= 800px): top bar with a menu button; the sidebar becomes a slide-in drawer. -->
+  <header class="shell__topbar">
+    <button
+      type="button"
+      class="shell__menu-btn"
+      aria-controls="shell-sidebar"
+      [attr.aria-expanded]="navOpen()"
+      aria-label="Open menu"
+      data-testid="shell-menu-toggle"
+      (click)="openNav()"
+    >
+      <app-icon name="menu" [size]="22" />
+    </button>
+    <app-brand-mark class="shell__brand-mark" [size]="26" />
+    <span class="shell__brand-name">HireHub</span>
+  </header>
+
+  @if (navOpen()) {
+    <div class="shell__backdrop" aria-hidden="true" data-testid="shell-backdrop" (click)="closeNav()"></div>
+  }
+
+  <aside id="shell-sidebar" class="shell__sidebar" #sidebar>
+    <div class="shell__brand">
+      <app-brand-mark class="shell__brand-mark" [size]="30" />
+      <span class="shell__brand-name">HireHub</span>
+      <button
+        type="button"
+        class="shell__menu-btn shell__menu-close"
+        aria-label="Close menu"
+        data-testid="shell-menu-close"
+        (click)="closeNav(true)"
+      >
+        <app-icon name="x" [size]="20" />
+      </button>
+    </div>
+
+    @if (inAdmin()) {
+      <nav class="shell__nav" aria-label="Admin">
+        <div class="shell__nav-group">
+          <a routerLink="/board" class="shell__nav-link shell__nav-link--back" aria-label="Back to main menu">
+            <app-icon name="arrow-left" [size]="18" />
+            <span>Back</span>
+          </a>
+          <span class="shell__nav-label">Admin</span>
+          @for (item of adminNavItems; track item.path) {
+            <a [routerLink]="['/admin', item.path]" routerLinkActive="is-active" class="shell__nav-link">
+              <app-icon [name]="item.icon" [size]="18" />
+              <span>{{ item.label }}</span>
+            </a>
+          }
+        </div>
+      </nav>
+    } @else {
+      <nav class="shell__nav" aria-label="Main">
+      <div class="shell__nav-group">
+        <span class="shell__nav-label">Recruiting</span>
+
+        <a routerLink="/desk" routerLinkActive="is-active" class="shell__nav-link" data-testid="nav-desk">
+          <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2.5" y="4" width="15" height="4" rx="1.2"/>
+            <path d="M4.5 8v8M15.5 8v8M2.5 16h15"/>
+          </svg>
+          <span>My Desk</span>
+        </a>
+
+        <a routerLink="/board" routerLinkActive="is-active" class="shell__nav-link">
+          <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2.5" y="3" width="4.2" height="14" rx="1.2"/>
+            <rect x="8.1" y="3" width="4.2" height="9.5" rx="1.2"/>
+            <rect x="13.7" y="3" width="4.2" height="11.5" rx="1.2"/>
+          </svg>
+          <span>Board</span>
+        </a>
+
+        <a routerLink="/queues" routerLinkActive="is-active" class="shell__nav-link" data-testid="nav-queues">
+          <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M3 5h14M3 10h10M3 15h6"/>
+            <path d="M15.5 12.5v4M13.5 14.5l2 2 2-2"/>
+          </svg>
+          <span>Queues</span>
+        </a>
+
+        <a routerLink="/calendar" routerLinkActive="is-active" class="shell__nav-link" data-testid="nav-calendar">
+          <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="4.5" width="14" height="12.5" rx="1.6"/>
+            <path d="M3 8.5h14M7 3v3M13 3v3"/>
+            <path d="M7 12h.01M10 12h.01M13 12h.01M7 14.5h.01M10 14.5h.01"/>
+          </svg>
+          <span>Calendar</span>
+        </a>
+
+        @if (auth.hasPermission(Permission.ViewCandidates)) {
+          <a routerLink="/candidates" routerLinkActive="is-active" class="shell__nav-link">
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="7.2" cy="6.5" r="2.6"/>
+              <path d="M2.6 16.2c0-2.8 2.1-4.6 4.6-4.6s4.6 1.8 4.6 4.6"/>
+              <circle cx="14" cy="6.8" r="2"/>
+              <path d="M13 11.8c1.9.2 3.5 1.7 3.5 4.1"/>
+            </svg>
+            <span>Candidates</span>
+          </a>
+        }
+
+        <a routerLink="/clients" routerLinkActive="is-active" class="shell__nav-link" data-testid="nav-clients">
+          <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="4" y="3" width="8" height="14" rx="1.2"/>
+            <path d="M12 8h4v9h-4M7 6.5h2M7 9.5h2M7 12.5h2"/>
+          </svg>
+          <span>Clients</span>
+        </a>
+
+        <a routerLink="/submittals" routerLinkActive="is-active" class="shell__nav-link" data-testid="nav-submittals">
+          <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M17 3 8.5 11.5M17 3l-5.5 14-3-5.5L3 8.5 17 3Z"/>
+          </svg>
+          <span>Submittals</span>
+        </a>
+
+        <a routerLink="/hotlists" routerLinkActive="is-active" class="shell__nav-link" data-testid="nav-hotlists">
+          <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7L10 2.5Z"/>
+          </svg>
+          <span>Hotlists</span>
+        </a>
+
+        @if (auth.hasPermission(Permission.ViewCandidates)) {
+          <a routerLink="/credential-expiries" routerLinkActive="is-active" class="shell__nav-link">
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="4.5" width="14" height="12.5" rx="1.6"/>
+              <path d="M3 8.5h14M7 3v3M13 3v3"/>
+              <path d="M10 10.8v2.6l1.6 1"/>
+            </svg>
+            <span>Credential expiries</span>
+          </a>
+        }
+
+        @if (auth.hasPermission(Permission.ViewCandidates)) {
+          <a routerLink="/assignments/timeline" routerLinkActive="is-active" class="shell__nav-link">
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M3 5h8M6 9.5h10M3 14h7"/>
+              <path d="M3 3v14"/>
+            </svg>
+            <span>Assignment timeline</span>
+          </a>
+        }
+
+        @if (auth.hasPermission(Permission.ViewCandidates)) {
+          <a routerLink="/assignments/ending-soon" routerLinkActive="is-active" class="shell__nav-link">
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 4h12M4 4v12h8"/>
+              <path d="M12 12l4 4M16 12v4h-4"/>
+            </svg>
+            <span>Ending soon</span>
+          </a>
+        }
+
+        @if (auth.hasPermission(Permission.ViewCandidates)) {
+          <a routerLink="/messages" routerLinkActive="is-active" class="shell__nav-link">
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h11A1.5 1.5 0 0 1 17 5.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4.5A1.5 1.5 0 0 1 3 12.5z"/>
+            </svg>
+            <span>Messages</span>
+            @if (unread.count() > 0) {
+              <span class="shell__nav-badge" [attr.aria-label]="unread.count() + ' unread messages'">{{ unread.count() > 99 ? '99+' : unread.count() }}</span>
+            }
+          </a>
+        }
+
+        @if (auth.hasPermission(Permission.ViewCandidates)) {
+          <a routerLink="/ghosted" routerLinkActive="is-active" class="shell__nav-link">
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 16.5V9.5a6 6 0 0 1 12 0v7"/>
+              <path d="M4 16.5c0 .8.9 1 1.5.4l1-1 1.3 1.3a.9.9 0 0 0 1.3 0l1-1 1 1a.9.9 0 0 0 1.3 0l1.3-1.3 1 1c.6.6 1.5.4 1.5-.4"/>
+              <circle cx="8" cy="9.5" r="0.6" fill="currentColor" stroke="none"/>
+              <circle cx="12" cy="9.5" r="0.6" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>Ghosted</span>
+          </a>
+        }
+
+        <!-- Chunk 14 Part B: deliberately NOT wrapped in an auth.hasPermission(...) check --
+             the first nav link in this app with no permission guard at all. POST
+             /candidates/refer is open to ANY authenticated user (TIER0-CHUNK14-SPEC.md §0
+             Decision 7), so the entry point to it must be too. -->
+        <!-- "Refer someone" nav link hidden for now (not needed); restore by uncommenting. Route /refer is untouched.
+        <a routerLink="/refer" routerLinkActive="is-active" class="shell__nav-link">
+          <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="7" cy="7" r="2.8"/>
+            <path d="M2.5 16.5c0-3 2-4.9 4.5-4.9s4.5 1.9 4.5 4.9"/>
+            <path d="M14.5 6.5v4.4M12.3 8.7h4.4"/>
+          </svg>
+          <span>Refer someone</span>
+        </a>
+        -->
+      </div>
+
+      @if (auth.hasPermission(Permission.ApproveOffer) || auth.hasPermission(Permission.ManageJobs) || auth.hasPermission(Permission.ViewAuditLog)) {
+        <div class="shell__nav-group">
+          <span class="shell__nav-label">Hiring</span>
+
+          @if (auth.hasPermission(Permission.ApproveOffer)) {
+            <a routerLink="/approvals" routerLinkActive="is-active" class="shell__nav-link">
+              <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="10" cy="10" r="7.3"/>
+                <path d="M6.8 10.2l2.1 2.1 4.3-4.6"/>
+              </svg>
+              <span>Approvals</span>
+            </a>
+          }
+
+          @if (auth.hasPermission(Permission.ManageJobs)) {
+            <a routerLink="/jobs" routerLinkActive="is-active" class="shell__nav-link">
+              <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="2.5" y="6.2" width="15" height="10" rx="1.6"/>
+                <path d="M7 6.2V4.8a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 13 4.8v1.4"/>
+                <path d="M2.5 10.6h15"/>
+              </svg>
+              <span>Jobs</span>
+            </a>
+          }
+
+          @if (auth.hasPermission(Permission.ViewAuditLog)) {
+            <a routerLink="/comparable-positions" routerLinkActive="is-active" class="shell__nav-link">
+              <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M10 3v14M6 5.5h8"/>
+                <path d="M6 5.5 3.5 10a2.5 2.5 0 0 0 5 0L6 5.5ZM14 5.5 11.5 10a2.5 2.5 0 0 0 5 0L14 5.5Z"/>
+              </svg>
+              <span>Comparable Positions</span>
+            </a>
+          }
+        </div>
+      }
+
+      @if (auth.hasPermission(Permission.ViewAnalytics)) {
+        <div class="shell__nav-group">
+          <span class="shell__nav-label">Insights</span>
+          <a routerLink="/analytics" routerLinkActive="is-active" class="shell__nav-link">
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M3 17V3M3 17h14"/>
+              <rect x="6" y="10.5" width="2.4" height="6.5"/>
+              <rect x="10" y="7" width="2.4" height="10"/>
+              <rect x="14" y="12.5" width="2.4" height="4.5"/>
+            </svg>
+            <span>Analytics</span>
+          </a>
+        </div>
+      }
+
+      <div class="shell__nav-group shell__nav-group--admin">
+        @if (auth.canAccessAdmin()) {
+          <a routerLink="/admin" routerLinkActive="is-active" class="shell__nav-link">
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="10" cy="10" r="2.6"/>
+              <path d="M10 2.8v2M10 15.2v2M17.2 10h-2M4.8 10h-2M15.1 4.9l-1.4 1.4M6.3 13.7l-1.4 1.4M15.1 15.1l-1.4-1.4M6.3 6.3 4.9 4.9"/>
+            </svg>
+            <span>Admin</span>
+          </a>
+        } @else {
+          <!-- Disabled, not hidden: an aria-disabled span (a disabled <button> would swallow the
+               hover events the title tooltip needs). Click/Enter show a toast as the touch fallback. -->
+          <span
+            class="shell__nav-link is-disabled"
+            role="link"
+            tabindex="0"
+            aria-disabled="true"
+            aria-describedby="shell-admin-denied"
+            data-testid="admin-link-disabled"
+            [attr.title]="adminDeniedMessage"
+            (click)="explainAdminDenied()"
+            (keydown.enter)="explainAdminDenied()"
+            (keydown.space)="explainAdminDenied(); $event.preventDefault()"
+          >
+            <svg class="shell__nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="10" cy="10" r="2.6"/>
+              <path d="M10 2.8v2M10 15.2v2M17.2 10h-2M4.8 10h-2M15.1 4.9l-1.4 1.4M6.3 13.7l-1.4 1.4M15.1 15.1l-1.4-1.4M6.3 6.3 4.9 4.9"/>
+            </svg>
+            <span>Admin</span>
+          </span>
+          <span id="shell-admin-denied" class="shell__sr-only">{{ adminDeniedMessage }}</span>
+        }
+      </div>
+    </nav>
+    }
+
+    <div class="shell__sidebar-footer">
+      <div class="shell__help" #helpWrap>
+        <button
+          #helpButton
+          type="button"
+          class="shell__theme-toggle"
+          aria-haspopup="menu"
+          aria-controls="shell-help-menu"
+          [attr.aria-expanded]="helpOpen()"
+          (click)="toggleHelp()"
+        >
+          <app-icon name="help-circle" /> Help
+        </button>
+        @if (helpOpen()) {
+          <div id="shell-help-menu" class="shell__help-menu" role="menu" aria-label="Help">
+            <button type="button" role="menuitem" [disabled]="!pageHelp.current()" (click)="aboutThisPage()">
+              About this page
+            </button>
+            <button type="button" role="menuitem" [disabled]="!tours.currentTour()" (click)="tourThisPage()">
+              Tour this page
+            </button>
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              [attr.aria-checked]="help.hintsEnabled()"
+              (click)="toggleHints()"
+            >
+              Show hints
+              <span aria-hidden="true">{{ help.hintsEnabled() ? '✓' : '' }}</span>
+            </button>
+            <button type="button" role="menuitem" (click)="resetTips()">Reset tips</button>
+            <a role="menuitem" href="/help/hirehub-walkthrough.html" target="_blank" rel="noopener" (click)="closeHelp()">
+              Open the full guide
+            </a>
+          </div>
+        }
+      </div>
+
+      <button class="shell__theme-toggle" type="button" (click)="theme.toggle()" title="Toggle theme">
+        @if (theme.theme() === 'dark') {
+          <span aria-hidden="true">&#9728;</span> Light mode
+        } @else {
+          <span aria-hidden="true">&#9789;</span> Dark mode
+        }
+      </button>
+
+      @if (auth.currentUser(); as user) {
+        <div class="shell__user-panel">
+          <div class="shell__user" [title]="user.email">
+            <span class="shell__user-avatar">{{ userInitials() }}</span>
+            <span class="shell__user-info">
+              <span class="shell__user-name">{{ user.firstName }} {{ user.lastName }}</span>
+              <span class="shell__user-email">{{ user.email }}</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            class="shell__user-menu-btn"
+            aria-label="Edit profile"
+            title="Edit profile"
+            (click)="startEditProfile()"
+          >
+            <app-icon name="more-horizontal" [size]="18" />
+          </button>
+        </div>
+      }
+
+      @if (showEditUserModal()) {
+        <app-modal title="Edit profile" size="sm" (closed)="cancelEditProfile()">
+          <div class="shell__edit-form">
+            <app-form-field label="First name">
+              <input type="text" [value]="editFirstName()" (input)="editFirstName.set($any($event.target).value)" />
+            </app-form-field>
+            <app-form-field label="Last name">
+              <input type="text" [value]="editLastName()" (input)="editLastName.set($any($event.target).value)" />
+            </app-form-field>
+            <app-form-field label="Start page" hint="Where you land after signing in.">
+              <select [value]="editLandingPage()" (change)="editLandingPage.set($any($event.target).value)" data-testid="edit-landing-page">
+                @for (choice of landingPageChoices; track choice.value) {
+                  <option [value]="choice.value" [selected]="choice.value === editLandingPage()">{{ choice.label }}</option>
+                }
+              </select>
+            </app-form-field>
+          </div>
+          <div class="modal-actions">
+            <app-button variant="ghost" type="button" (clicked)="cancelEditProfile()">Cancel</app-button>
+            <app-button [disabled]="savingProfile()" (clicked)="saveProfile()">Save</app-button>
+          </div>
+        </app-modal>
+      }
+
+      <app-button variant="ghost" (clicked)="logout()">Log out</app-button>
+    </div>
+  </aside>
+
+  <main class="shell__content">
+    @if (navPending.isPending([], 1)) {
+      <app-page-skeleton />
+    }
+    <div [style.display]="navPending.isPending([], 1) ? 'none' : 'contents'">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

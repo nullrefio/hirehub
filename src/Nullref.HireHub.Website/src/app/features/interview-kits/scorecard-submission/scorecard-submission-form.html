@@ -1,0 +1,159 @@
+<div class="submission-form-page">
+  <div class="submission-form-page__topbar">
+  <a
+    class="submission-form-page__back"
+    [routerLink]="['/tickets', ticketId, 'interview-panels', panelId, 'kit']"
+  >
+    &larr; Interview kit
+  </a>
+  <app-page-help key="scorecard-submission" />
+  </div>
+
+  @if (loading()) {
+    <h1>Scorecard</h1>
+    <div class="submission-form-page__skeleton" role="status" aria-busy="true" aria-label="Loading scorecard">
+      @for (i of [0, 1]; track i) {
+        <app-card>
+          <div class="submission-form-page__skeleton-block">
+            <app-skeleton width="30%" height="1.1rem" />
+            @for (j of [0, 1, 2]; track j) {
+              <div class="submission-form-page__skeleton-field">
+                <app-skeleton width="40%" height="0.8rem" />
+                <app-skeleton height="2.25rem" />
+              </div>
+            }
+          </div>
+        </app-card>
+      }
+      <app-skeleton width="8rem" height="2.5rem" />
+    </div>
+  } @else if (loadError()) {
+    <p class="submission-form-page__load-error">
+      Couldn't load this scorecard — this panel may not have an interview kit yet, or the
+      catalog/kit couldn't be reached.
+    </p>
+  } @else {
+    <h1>
+      Scorecard
+      <app-hint title="Your scorecard" guide="b5">Rate the focus attributes, answer the questions, pick an overall recommendation and click <strong>Submit</strong>. <strong>Save draft</strong> keeps unfinished work. You'll see other interviewers' scorecards only after submitting yours.</app-hint>
+    </h1>
+
+    @if (readOnly()) {
+      <p class="submission-form-page__submitted-note">
+        Submitted{{ submission()?.submittedAt ? ' ' + (submission()!.submittedAt | date: 'medium') : '' }}.
+        This scorecard is read-only.
+      </p>
+    }
+
+    @if (focusAttributes().length > 0) {
+      <app-card>
+        <h2 class="submission-form-page__section-title">Focus attributes</h2>
+        <ul class="submission-form-page__attribute-list">
+          @for (row of focusAttributes(); track row.attribute.id) {
+            <li class="submission-form-page__attribute-row">
+              <app-form-field [label]="row.categoryName + ' — ' + row.attribute.name">
+                <select
+                  [value]="ratingFor(row.attribute.id)"
+                  [disabled]="readOnly()"
+                  (change)="onRatingChange(row.attribute.id, $event)"
+                >
+                  <option value="">Not rated</option>
+                  @for (option of ratingOptions; track option) {
+                    <option [value]="option">{{ option }}</option>
+                  }
+                </select>
+              </app-form-field>
+            </li>
+          }
+        </ul>
+      </app-card>
+    }
+
+    @if (otherAttributes().length > 0) {
+      <app-card>
+        <h2 class="submission-form-page__section-title">
+          Other attributes
+          <app-hint title="Other attributes" guide="b5">The rest of the job's scorecard, outside this panel's focus. Rate one only if the interview gave you real evidence for it; otherwise leave it <strong>Not rated</strong>.</app-hint>
+        </h2>
+        <ul class="submission-form-page__attribute-list">
+          @for (row of otherAttributes(); track row.attribute.id) {
+            <li class="submission-form-page__attribute-row">
+              <app-form-field [label]="row.categoryName + ' — ' + row.attribute.name">
+                <select
+                  [value]="ratingFor(row.attribute.id)"
+                  [disabled]="readOnly()"
+                  (change)="onRatingChange(row.attribute.id, $event)"
+                >
+                  <option value="">Not rated</option>
+                  @for (option of ratingOptions; track option) {
+                    <option [value]="option">{{ option }}</option>
+                  }
+                </select>
+              </app-form-field>
+            </li>
+          }
+        </ul>
+      </app-card>
+    }
+
+    @if ((kit()?.customQuestions?.length ?? 0) > 0) {
+      <app-card>
+        <h2 class="submission-form-page__section-title">Custom questions</h2>
+        <ul class="submission-form-page__question-list">
+          @for (question of kit()!.customQuestions; track question.id) {
+            <li class="submission-form-page__question-row">
+              <app-form-field [label]="question.text">
+                <textarea
+                  rows="3"
+                  [value]="answerFor(question.id)"
+                  [disabled]="readOnly()"
+                  (input)="onAnswerInput(question.id, $event)"
+                ></textarea>
+              </app-form-field>
+            </li>
+          }
+        </ul>
+      </app-card>
+    }
+
+    <app-card>
+      <h2 class="submission-form-page__section-title">Overall recommendation</h2>
+      <app-form-field label="Recommendation">
+        <select
+          [value]="overallRecommendation()"
+          [disabled]="readOnly()"
+          (change)="onOverallRecommendationChange($event)"
+        >
+          <option value="">Not set</option>
+          @for (option of ratingOptions; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </app-form-field>
+      <app-form-field label="General notes">
+        <textarea
+          rows="4"
+          [value]="generalNotes()"
+          [disabled]="readOnly()"
+          (input)="onGeneralNotesInput($event)"
+        ></textarea>
+      </app-form-field>
+    </app-card>
+
+    @if (!readOnly()) {
+      <div class="submission-form-page__actions">
+        <app-button variant="secondary" [disabled]="saving() || submitting()" (clicked)="saveDraft()">
+          {{ saving() ? 'Saving…' : 'Save draft' }}
+        </app-button>
+        <app-button [disabled]="!canSubmit()" (clicked)="submit()">
+          {{ submitting() ? 'Submitting…' : 'Submit' }}
+        </app-button>
+      </div>
+      @if (!overallRecommendation()) {
+        <p class="submission-form-page__hint">
+          Pick an overall recommendation to enable Submit.
+        </p>
+      }
+    }
+  }
+</div>

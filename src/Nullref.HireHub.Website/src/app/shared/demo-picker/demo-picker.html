@@ -1,0 +1,186 @@
+@if (showTabs()) {
+  <div class="demo-picker__tabs" role="tablist" aria-label="Demo audience" tabindex="-1" (keydown)="onTabKeydown($event)">
+    <button
+      type="button"
+      role="tab"
+      id="demo-tab-staff"
+      class="demo-picker__tab"
+      [class.demo-picker__tab--active]="activeTab() === 'staff'"
+      [attr.aria-selected]="activeTab() === 'staff'"
+      [attr.tabindex]="activeTab() === 'staff' ? 0 : -1"
+      aria-controls="demo-panel-staff"
+      (click)="selectTab('staff')"
+    >
+      Recruiters &amp; hiring teams
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="demo-tab-candidates"
+      class="demo-picker__tab"
+      [class.demo-picker__tab--active]="activeTab() === 'candidates'"
+      [attr.aria-selected]="activeTab() === 'candidates'"
+      [attr.tabindex]="activeTab() === 'candidates' ? 0 : -1"
+      aria-controls="demo-panel-candidates"
+      (click)="selectTab('candidates')"
+    >
+      Candidates
+    </button>
+  </div>
+}
+
+@if (staffGroups().length > 0) {
+  <section
+    class="demo-picker__group"
+    id="demo-panel-staff"
+    [attr.role]="showTabs() ? 'tabpanel' : null"
+    [attr.aria-labelledby]="showTabs() ? 'demo-tab-staff' : 'demo-staff-heading'"
+    [hidden]="activeTab() !== 'staff'"
+    data-testid="staff-section"
+  >
+    <h2 id="demo-staff-heading" class="demo-picker__group-title">For recruiters &amp; hiring teams</h2>
+    <p class="demo-picker__note">
+      Pick a person and you are signed in as them, with that role's real permissions. Everything is
+      sample data; nothing here is private.
+    </p>
+
+    @if (signInError()) {
+      <p class="demo-picker__error" role="alert">{{ signInError() }}</p>
+    }
+
+    @for (group of staffGroups(); track group.tenantSlug) {
+      <div class="demo-picker__tenant" [attr.data-tenant]="group.tenantSlug">
+        <h3 class="demo-picker__tenant-name">{{ group.tenantName }}</h3>
+        <ul class="demo-picker__cards">
+          @for (account of group.accounts; track account.key) {
+            <li>
+              <button
+                type="button"
+                class="demo-card"
+                [attr.data-key]="account.key"
+                [disabled]="signingInKey() !== null"
+                [attr.aria-busy]="signingInKey() === account.key"
+                (click)="signIn(account)"
+              >
+                <span class="demo-card__persona">{{ account.persona }}</span>
+                <span class="demo-card__name">{{ account.displayName }}</span>
+                @if (account.title) {
+                  <span class="demo-card__title">{{ account.title }}</span>
+                }
+                @if (account.blurb) {
+                  <span class="demo-card__blurb">{{ account.blurb }}</span>
+                }
+                <span class="demo-card__cta">
+                  @if (signingInKey() === account.key) {
+                    <span class="demo-card__spinner" aria-hidden="true"></span>
+                    Signing in…
+                  } @else {
+                    Sign in as {{ account.displayName }} →
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+}
+
+@if (candidatesAvailable()) {
+  <section
+    class="demo-picker__group"
+    id="demo-panel-candidates"
+    [attr.role]="showTabs() ? 'tabpanel' : null"
+    [attr.aria-labelledby]="showTabs() ? 'demo-tab-candidates' : 'demo-candidate-heading'"
+    [hidden]="activeTab() !== 'candidates'"
+    data-testid="candidate-section"
+  >
+    <h2 id="demo-candidate-heading" class="demo-picker__group-title">
+      For candidates
+      <span class="demo-picker__badge">Sample</span>
+    </h2>
+    <p class="demo-picker__note">
+      Candidates never create an account or a password. This is how it works for real:
+    </p>
+    <ol class="demo-picker__steps">
+      <li>The candidate enters the email they applied with on the careers site.</li>
+      <li>
+        If it matches an application, we email a single-use sign-in link, valid for about 15
+        minutes.
+      </li>
+      <li>They open the link and press <strong>Continue</strong>.</li>
+      <li>They see their applications, messages and status.</li>
+    </ol>
+    <p class="demo-picker__note">
+      In this demo no email is sent. The sample links below stand in for the link in that email.
+    </p>
+
+    <div class="demo-picker__mail" aria-label="Example of the sign-in email">
+      <p class="demo-picker__mail-head">
+        <span>Subject:</span> Your sign-in link for Brightwater Analytics
+      </p>
+      <p class="demo-picker__mail-body">
+        Hi Sam, use the link below to see your applications. It works once and expires in 15
+        minutes.
+      </p>
+      <p class="demo-picker__mail-link">Open sign-in link</p>
+      <p class="demo-picker__mail-caption">Example only -- not a real message.</p>
+    </div>
+
+    <div class="demo-picker__samples-head">
+      <h3 class="demo-picker__tenant-name">Sample candidates</h3>
+      <app-button
+        type="button"
+        variant="secondary"
+        [disabled]="candidateLoading()"
+        (clicked)="loadCandidateLinks()"
+      >
+        Refresh sample links
+      </app-button>
+    </div>
+    <p class="demo-picker__note">
+      Each link works once. Refresh to get new ones. Opening a link takes you to the candidate's
+      sign-in page, where you press Continue.
+    </p>
+
+    @if (candidateLoading()) {
+      <p class="demo-picker__loading" role="status">Loading sample candidates…</p>
+    } @else {
+      @for (group of candidateGroups(); track group.slug) {
+        <div class="demo-picker__tenant" [attr.data-tenant]="group.slug">
+          <h4 class="demo-picker__group-name">{{ group.name }}</h4>
+          @if (group.links === null) {
+            <p class="demo-picker__loading">Sample links are unavailable on this environment.</p>
+          } @else {
+            <ul class="demo-picker__candidate-list">
+              @for (link of group.links; track link.token) {
+                <li class="demo-picker__candidate">
+                  <div class="demo-picker__candidate-info">
+                    <span class="demo-picker__candidate-name">{{ link.name }}</span>
+                    <code>{{ link.email }}</code>
+                    <span class="demo-picker__candidate-summary">{{ link.summary }}</span>
+                  </div>
+                  <a
+                    class="demo-picker__link-btn"
+                    [routerLink]="['/careers', link.tenantSlug, 'my', 'verify']"
+                    [fragment]="'token=' + link.token"
+                    [attr.aria-label]="'Open sign-in link for ' + link.name"
+                    >Open sign-in link</a
+                  >
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    }
+  </section>
+}
+
+@if (!staffLoading() && !candidateLoading() && staffGroups().length === 0 && !candidatesAvailable()) {
+  <p class="demo-picker__note" data-testid="demo-unavailable" role="status">
+    The live demo is not switched on for this site. You can
+    <a routerLink="/create-tenant">create your own workspace</a> instead.
+  </p>
+}

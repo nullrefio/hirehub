@@ -1,0 +1,68 @@
+<section class="scorecards" aria-labelledby="scorecards-heading" data-testid="client-scorecards">
+  <div class="scorecards__head">
+    <div>
+      <h2 id="scorecards-heading" class="scorecards__title">Client scorecards</h2>
+      <p class="scorecards__sub" data-testid="scorecards-summary">Last {{ days() }} days: {{ summary() }}</p>
+    </div>
+    <app-export-csv-button path="/analytics/export" fileBase="client-scorecards" subject="the client scorecards" [params]="exportParams()" />
+  </div>
+
+  <div class="scorecards__wrap" tabindex="0" role="region" aria-label="Client scorecards data table">
+    <table class="data-table scorecards__table" data-testid="client-scorecards-table">
+      <caption class="visually-hidden">Every client with its submittals, starts and scorecard figures, and the agency figures in the last row</caption>
+      <thead>
+        <tr>
+          @for (col of columns(); track col.key) {
+            <th scope="col" [attr.aria-sort]="ariaSort(col.key)" [class.scorecards__num]="col.numeric" [attr.title]="col.description">
+              <button type="button" class="scorecards__sort" (click)="sortBy(col.key)" [attr.aria-label]="sortLabel(col)" [attr.data-testid]="'sort-' + col.key">
+                {{ col.label }}
+                <span class="scorecards__arrow" aria-hidden="true">{{ ariaSort(col.key) === 'ascending' ? '▲' : ariaSort(col.key) === 'descending' ? '▼' : '' }}</span>
+              </button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.clientId ?? 'none') {
+          <tr [attr.data-testid]="row.isUnassigned ? 'scorecards-no-client' : 'scorecards-row'">
+            @for (col of columns(); track col.key; let first = $first) {
+              @if (first) {
+                <th scope="row">
+                  @if (row.clientId) {
+                    <a class="scorecards__name" [routerLink]="['/clients', row.clientId]" [attr.aria-label]="'Open ' + row.name">{{ row.name }}</a>
+                    @if (!row.isActive) {<span class="scorecards__retired">Retired</span>}
+                  } @else {
+                    {{ row.name }}
+                    <span class="scorecards__desc">Work on jobs with no client</span>
+                  }
+                </th>
+              } @else {
+                @let c = cell(row, col);
+                <td class="scorecards__num font-mono" [class.scorecards__withheld]="c.suppressed" [attr.title]="c.suppressed ? 'Fewer than ' + report().minimumSampleSize + ' samples: withheld' : null">
+                  {{ c.text }}
+                  @if (c.n !== null) {<span class="scorecards__n">N {{ c.n }}</span>}
+                </td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr data-testid="scorecards-agency">
+          @for (col of columns(); track col.key; let first = $first) {
+            @if (first) {
+              <th scope="row">{{ report().agency.name }}</th>
+            } @else {
+              @let a = cell(report().agency, col);
+              <td class="scorecards__num font-mono">
+                {{ a.text }}
+                @if (a.n !== null) {<span class="scorecards__n">N {{ a.n }}</span>}
+              </td>
+            }
+          }
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="scorecards__note">A figure built on fewer than {{ report().minimumSampleSize }} samples prints &lt;{{ report().minimumSampleSize }}. N is the number of samples behind a figure. The agency row includes every client.</p>
+</section>

@@ -1,0 +1,163 @@
+<app-card class="flow-card" data-testid="supply-demand-card">
+  <div class="demand-heading">
+    <div>
+      <h3 class="flow-title">
+        Supply vs demand
+        <app-hint title="Why this matters" guide="ins-demand">
+          <strong>Question:</strong> where do we have clinicians with no orders, and orders with no clinicians? <strong>Action:</strong> redeploy the bench to the states and specialties that have openings, and source for the ones that have nobody to send. Supply counts people who are free to start within the window and licensed in the state; demand counts open openings.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">
+        People free to start within the next {{ horizon() }} days against open openings, by specialty and state. Each cell prints the gap: people minus open openings. A plus means people with no orders, a minus means orders with nobody to send.
+      </p>
+      <div class="flow-export">
+        <app-export-csv-button path="/analytics/export" fileBase="supply-vs-demand" subject="the supply against demand table" [params]="exportParams()" [disabled]="!report()" />
+      </div>
+    </div>
+    <div class="demand-controls">
+      <div class="demand-toggle" role="group" aria-label="Free to start within" data-testid="sd-horizons">
+        @for (n of horizons; track n) {
+          <button type="button" class="flow-chip" [class.flow-chip--on]="horizon() === n" [attr.aria-pressed]="horizon() === n" (click)="setHorizon(n)" [attr.data-testid]="'sd-horizon-' + n">{{ n }} days</button>
+        }
+      </div>
+      <div class="demand-toggle" role="group" aria-label="Show as">
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')" data-testid="sd-view-grid">Grid</button>
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'table'" [attr.aria-pressed]="view() === 'table'" (click)="setView('table')" data-testid="sd-view-table">Table</button>
+        <button type="button" class="flow-chip" [class.flow-chip--on]="view() === 'map'" [attr.aria-pressed]="view() === 'map'" (click)="setView('map')" data-testid="sd-view-map">US map</button>
+      </div>
+      @if (view() === 'map') {
+        <div class="demand-toggle" role="group" aria-label="Map shows">
+          <button type="button" class="flow-chip" [class.flow-chip--on]="mapMode() === 'gap'" [attr.aria-pressed]="mapMode() === 'gap'" (click)="setMapMode('gap')" data-testid="sd-map-gap">Gap</button>
+          <button type="button" class="flow-chip" [class.flow-chip--on]="mapMode() === 'coverage'" [attr.aria-pressed]="mapMode() === 'coverage'" (click)="setMapMode('coverage')" data-testid="sd-map-coverage">Bench coverage</button>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="sd-error">{{ message }} <button type="button" class="demand-link" (click)="load()" data-testid="sd-retry">Try again</button></p>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading supply against demand">
+      <app-skeleton variant="block" height="12rem" />
+    </div>
+  } @else if (report(); as r) {
+    <p class="demand-summary" aria-live="polite" data-testid="sd-summary">{{ summary() }}</p>
+
+    @if (r.isSuppressed) {
+      <p class="sd-reason" data-testid="sd-suppressed">{{ reason() }}</p>
+      @if (demandOnlyRows().length > 0) {
+        <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Open openings data table">
+          <table class="report-table flow-table" data-testid="sd-demand-only-table">
+            <caption class="visually-hidden">Open openings by specialty; supply is withheld</caption>
+            <thead>
+              <tr>
+                <th scope="col">Specialty</th>
+                <th scope="col" class="text-right">Open openings</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of demandOnlyRows(); track row.key) {
+                <tr>
+                  <th scope="row">{{ row.specialty }}</th>
+                  <td class="text-right font-mono">{{ row.demand }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td class="text-right font-mono">{{ r.openOpeningCount }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      }
+    } @else if (r.cells.length === 0) {
+      <p class="empty-state" data-testid="sd-empty">Nothing to show: nobody is on the bench in this window and no job has an open opening.</p>
+    } @else {
+      <div class="flow-frame" [class.flow-frame--stale]="loading()">
+        @if (view() === 'grid') {
+          @if (heatInput(); as input) {
+            <app-heat-grid [grid]="input" rowHeading="Specialty" gridLabel="People on the bench against open openings by specialty and state" totalHeading="People / openings" (cellSelected)="onCellSelected($event)" />
+          }
+          <p class="demand-hint">Use the arrow keys to move between cells and Enter to select one. The totals show people on the bench / open openings.</p>
+        } @else if (view() === 'map') {
+          @if (mapMode() === 'gap') {
+            @if (gapMap(); as stateMap) {
+              <app-us-map [map]="stateMap" mapLabel="People on the bench against open openings by state" emptyText="Nobody on the bench and no open opening has a US state." detailsLabel="Gap by state, as text" (stateSelected)="onStateSelected($event)" />
+            }
+            <p class="demand-hint" data-testid="sd-map-hint">A tile map: every state is the same size. S means more people than openings, U more openings than people, = even. Use the arrow keys and Enter to select a state. Openings in jobs whose location has no US state, and people with no valid licence, are not on the map; they are under Unknown state in the grid and table.</p>
+          } @else {
+            @if (coverageMap(); as stateMap) {
+              <app-us-map [map]="stateMap" mapLabel="People on the bench licensed in each state" emptyText="Nobody on the bench has a valid licence in a US state." detailsLabel="Bench coverage by state, as text" />
+            }
+            <p class="demand-hint" data-testid="sd-map-hint">How many of the people on the bench hold a valid licence in each state (an NLC compact licence covers its member states; a PT, OT, ASLP-IC or Counseling privilege counts for its own state only), whether or not they want to work there. A state with 1 to 4 people shows &lt;5.</p>
+          }
+        } @else {
+          <div class="flow-table-wrap" tabindex="0" role="region" aria-label="Supply against demand data table">
+            <table class="report-table flow-table" data-testid="sd-table">
+              <caption class="visually-hidden">People on the bench, open openings and the gap by specialty and state, biggest gaps first</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Specialty</th>
+                  <th scope="col">State</th>
+                  <th scope="col" class="text-right">People on the bench</th>
+                  <th scope="col" class="text-right">Open openings</th>
+                  <th scope="col" class="text-right">Gap</th>
+                  <th scope="col">Reading</th>
+                  <th scope="col"><span class="visually-hidden">Select</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of tableRows(); track row.key) {
+                  <tr>
+                    <th scope="row">{{ row.specialty }}</th>
+                    <td>{{ row.state }}</td>
+                    <td class="text-right font-mono">{{ row.supply }}</td>
+                    <td class="text-right font-mono">{{ row.demand }}</td>
+                    <td class="text-right font-mono">{{ row.gap }}</td>
+                    <td>{{ row.band }}</td>
+                    <td><button type="button" class="demand-link" (click)="selectRow(row.rowKey, row.columnKey)" [attr.aria-label]="'Show details: ' + row.specialty + ', ' + row.state">Details</button></td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colspan="2">Total</th>
+                  <td class="text-right font-mono">{{ r.benchCount }}</td>
+                  <td class="text-right font-mono">{{ r.openOpeningCount }}</td>
+                  <td colspan="3"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        }
+      </div>
+
+      @if (detail(); as d) {
+        <div class="sd-detail" data-testid="sd-detail">
+          <p class="sd-detail__text" data-testid="sd-detail-text">{{ d.text }}</p>
+          <div class="sd-detail__actions">
+            @if (canSeeCandidates && d.hasPeople) {
+              <button type="button" class="demand-link" (click)="openCandidates()" data-testid="sd-see-candidates">{{ d.candidatesLabel }}</button>
+            }
+            @if (canSeeJobs && d.hasJobs) {
+              <button type="button" class="demand-link" (click)="openJobs()" data-testid="sd-see-jobs">See the jobs</button>
+            }
+            <button type="button" class="demand-link" (click)="clearSelection()" data-testid="sd-clear">Clear</button>
+          </div>
+        </div>
+      }
+    }
+
+    <details class="demand-how">
+      <summary>How supply and demand are counted</summary>
+      <p>
+        <strong>Supply is people, not candidate records.</strong> A person is on the bench when they have confirmed their availability in the last {{ r.availabilityStaleAfterDays }} days, have a window that overlaps the next {{ r.horizonDays }} days, and are not on an assignment on the day they would be free.
+        They count in a state when they hold a verified, unexpired licence there (an NLC compact licence covers its member states; a PT, OT, ASLP-IC or Counseling privilege counts for its own state only) and, if they listed preferred states, the state is one of them. A person with no valid licence is under Unknown state. A person counts once per cell, however many licences or specialties they have.
+        <strong>Demand is open openings</strong> on open jobs, as in the demand grid above; one person fills one opening. The gap is people minus openings, and a gap is "strong" when it is at least half of the larger of the two figures.
+        A supply of 1 to 4 people is withheld and shows <strong>&lt;5</strong>, and if fewer than {{ r.minimumSampleSize }} people are on the bench in all, no supply figure is shown. Zero is always shown. No specialty and Unknown state are shown but not compared as a gap.
+      </p>
+    </details>
+  }
+</app-card>

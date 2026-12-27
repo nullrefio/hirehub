@@ -1,0 +1,21 @@
+:host {
+  display: inline-block;
+}
+
+.export-csv__icon {
+  margin-right: 0.4rem;
+  vertical-align: -3px;
+}
+
+/* Said by a screen reader only: it tells several buttons on one page apart ("Export CSV of the funnel table"). */
+.export-csv__subject {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

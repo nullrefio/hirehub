@@ -1,0 +1,60 @@
+<section class="mk-page-hero">
+  <div class="mk-container">
+    <span class="mk-eyebrow">About Nullref</span>
+    <h1 class="mk-display">Hiring software for <span class="mk-hl">small</span> teams.</h1>
+    <p class="mk-lead">
+      HireHub is made by Nullref. We build it because most applicant tracking tools are either a
+      spreadsheet with ambitions or an enterprise suite that needs a consultant.
+    </p>
+  </div>
+</section>
+
+<section class="mk-section">
+  <div class="mk-container about-beliefs">
+    <div class="mk-section-head">
+      <span class="mk-eyebrow mk-eyebrow--mint">What we believe</span>
+      <h2 class="mk-h2">Three ideas behind every screen.</h2>
+    </div>
+    <ol class="about-beliefs__list">
+      @for (b of beliefs; track b.title; let i = $index) {
+        <li class="about-belief">
+          <span class="about-belief__n">0{{ i + 1 }}</span>
+          <span class="mk-icon-tile"><app-mk-icon [name]="b.icon" [size]="22" /></span>
+          <div>
+            <h3 class="mk-h3">{{ b.title }}</h3>
+            <p class="mk-body">{{ b.body }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="mk-section mk-section--surface">
+  <div class="mk-container mk-split">
+    <div class="mk-prose">
+      <span class="mk-eyebrow">Why HireHub exists</span>
+      <p>
+        Hiring is one of the most consequential things a small company does, and one of the least
+        supported. HireHub gives you a board your team already understands, an application
+        candidates will finish, and reports built on a permanent record of what happened.
+      </p>
+      <p>
+        We stay small on purpose: fewer features done properly.
+        Read more in <a routerLink="/why-hirehub">why HireHub</a>, see the
+        <a routerLink="/changelog">changelog</a> for what has shipped, or
+        <a [href]="contactLink">say hello</a>.
+      </p>
+    </div>
+    <div class="mk-mock about-stance" aria-hidden="true">
+      <div class="mk-mock__bar"><span></span><span></span><span></span><strong>how we build</strong></div>
+      <ul class="about-stance__rows">
+        <li><span class="mk-stage mk-stage--go">Small on purpose</span><span class="mk-pill mk-pill--green">Fewer, better</span></li>
+        <li><span class="mk-stage">A permanent record</span><span class="mk-pill mk-pill--blue">Every decision</span></li>
+        <li><span class="mk-stage">People decide</span><span class="mk-pill">No algorithm</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<app-cta-band />

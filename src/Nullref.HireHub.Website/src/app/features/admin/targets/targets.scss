@@ -1,0 +1,47 @@
+// Chunk 62b: the Targets admin page.
+.targets-page__rules {
+  margin: 0 0 var(--space-4, 1rem);
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+
+  li + li {
+    margin-top: 0.25rem;
+  }
+}
+
+.targets-page__error {
+  margin: 0.5rem 0;
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}
+
+.targets-page__link {
+  margin-left: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+// The mark in front of the word (●, ◔, ○) is the shape; the word is the meaning. Colour only reinforces.
+.targets-page__status {
+  white-space: nowrap;
+}
+
+.targets-page__status--InForce {
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.targets-page__status--Replaced {
+  color: var(--color-text-muted);
+}

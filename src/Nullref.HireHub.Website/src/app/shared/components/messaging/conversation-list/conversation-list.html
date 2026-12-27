@@ -1,0 +1,46 @@
+<ul class="msg-list">
+  @for (item of conversations(); track item.conversationId) {
+    <li
+      class="msg-conv"
+      [class.msg-conv--active]="item.conversationId === selectedId()"
+      [class.msg-conv--archived]="item.isArchived"
+    >
+      <a
+        class="msg-conv__main"
+        [routerLink]="linkFor(item.conversationId)"
+        [attr.aria-current]="item.conversationId === selectedId() ? 'true' : null"
+      >
+        <span class="msg-avatar" aria-hidden="true">{{ initialOf(item) }}</span>
+        <span class="msg-conv__body">
+          <span class="msg-conv__top">
+            <span class="msg-conv__title">{{ peerName(item) }}</span>
+            <span class="msg-conv__time">{{ time(item.lastMessageTimestamp) }}</span>
+          </span>
+          @if (item.subject) {
+            <span class="msg-conv__subject">{{ item.subject }}</span>
+          }
+          <span class="msg-conv__bottom">
+            <span class="msg-conv__preview" [class.msg-conv__preview--unread]="item.unreadCount > 0">
+              {{ item.lastMessagePreview || 'No messages yet' }}
+            </span>
+            @if (item.unreadCount > 0) {
+              <span class="msg-unread" [attr.aria-label]="item.unreadCount + ' unread'">{{ item.unreadCount }}</span>
+            }
+          </span>
+        </span>
+      </a>
+      @if (profileRoute(item); as link) {
+        <a
+          class="msg-conv__profile"
+          [routerLink]="link"
+          target="_blank"
+          rel="noopener"
+          [attr.aria-label]="'Open ' + peerName(item) + '\'s profile in a new tab'"
+          title="Open profile in a new tab"
+        >
+          <app-icon name="external-link" [size]="11" />
+        </a>
+      }
+    </li>
+  }
+</ul>

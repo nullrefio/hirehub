@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+    <PackageReference Include="Nullref.Common.DependencyInjection" />
+    <PackageReference Include="Nullref.Common.ModelBases" />
+    <PackageReference Include="Nullref.Docuparse.Models" />
+    <PackageReference Include="Nullref.Docuparse.Parsing" />
+    <PackageReference Include="Nullref.Analyzers.CommandQueryGenerator" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nullref.HireHub.Infrastructure\Nullref.HireHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.AdminDataContext\Nullref.HireHub.DataStorage.AdminDataContext.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.TenantDataContext\Nullref.HireHub.DataStorage.TenantDataContext.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.DemographicDataContext\Nullref.HireHub.DataStorage.DemographicDataContext.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.TenantDataContext.Migrations\Nullref.HireHub.DataStorage.TenantDataContext.Migrations.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.DemographicDataContext.Migrations\Nullref.HireHub.DataStorage.DemographicDataContext.Migrations.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DataStorage.MigrationBase\Nullref.HireHub.DataStorage.MigrationBase.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.Communication\Nullref.HireHub.Communication.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.DocumentStorage\Nullref.HireHub.DocumentStorage.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.Geo\Nullref.HireHub.Geo.csproj" />
+    <ProjectReference Include="..\Nullref.HireHub.Services.Models\Nullref.HireHub.Services.Models.csproj" />
+  </ItemGroup>
+</Project>

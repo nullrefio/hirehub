@@ -1,0 +1,124 @@
+<app-card class="flow-card" data-testid="owner-evaluations-card">
+  <div class="owner-heading">
+    <div>
+      <h3 class="flow-title">
+        Facility evaluations
+        <app-hint title="Why this matters" guide="ins-assignments">
+          <strong>Question:</strong> how do clinicians rate the facilities we place them at, and which recruiters' placements end up Do Not Return? <strong>Action:</strong> a facility that is rated low again and again is a conversation to have before the next order; a recruiter whose placements are often Do Not Return needs a look at how they match clinicians to jobs. A recruiter rates a placement when it ends or runs; Do Not Return is set by someone who manages it. Figures from fewer than 5 ratings or placements are withheld.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">
+        How clinicians rated their placements, by facility, and how many placements ended up Do Not Return, by recruiter{{ range() ? ' (' + range() + ')' : '' }}.
+      </p>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="owner-evaluations-error">{{ message }}</p>
+    <button type="button" class="flow-chip" (click)="load()" data-testid="owner-evaluations-retry">Try again</button>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading facility evaluations">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (report()) {
+    <p class="owner-summary" data-testid="owner-evaluations-summary">{{ summary() }}</p>
+
+    <div [class.flow-frame--stale]="loading()">
+      <div class="ev__head">
+        <h4 class="ev__subtitle" id="ev-facilities-title">Facilities by average clinician rating</h4>
+        <app-export-csv-button path="/analytics/export" fileBase="evaluation-facilities" subject="facility ratings" [params]="exportParams('evaluation-facilities')" [disabled]="!report()" />
+      </div>
+      <p class="owner-summary" data-testid="owner-evaluations-facility-summary">{{ facilitySummary() }}</p>
+
+      @if (bars().length > 0) {
+        <ol class="ev__bars" aria-labelledby="ev-facilities-title" data-testid="owner-evaluations-bars">
+          @for (bar of bars(); track bar.key) {
+            <li class="ev__row" data-testid="owner-evaluations-bar">
+              <span class="ev__name">{{ bar.label }}@if (bar.client) {<span class="ev__client"> · {{ bar.client }}</span>}</span>
+              <span class="ev__track" aria-hidden="true">
+                @if (!bar.suppressed) {
+                  <span class="ev__fill" [class.ev__fill--strong]="bar.band === 'strong'" [class.ev__fill--mixed]="bar.band === 'mixed'" [class.ev__fill--low]="bar.band === 'low'" [style.width.%]="bar.percent"></span>
+                }
+              </span>
+              <span class="ev__value font-mono">{{ bar.value }}</span>
+              <span class="ev__n font-mono">N={{ bar.n }}</span>
+              <span class="ev__word">{{ bar.word }}</span>
+            </li>
+          }
+        </ol>
+      }
+      @for (note of notes(); track $index) {
+        <p class="owner-note" data-testid="owner-evaluations-note">{{ note }}</p>
+      }
+
+      <div class="ev__head">
+        <h4 class="ev__subtitle" id="ev-recruiters-title">DNR rate by recruiter</h4>
+        <app-export-csv-button path="/analytics/export" fileBase="evaluation-recruiters" subject="Do Not Return rate by recruiter" [params]="exportParams('evaluation-recruiters')" [disabled]="!report()" />
+      </div>
+      <p class="owner-summary" data-testid="owner-evaluations-recruiter-summary">{{ recruiterSummary() }}</p>
+      <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="ev-recruiters-title">
+        <table class="report-table flow-table" data-testid="owner-evaluations-recruiters">
+          <caption class="visually-hidden">Placements and Do Not Return rate by recruiter, {{ range() }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Recruiter</th>
+              <th scope="col" class="text-right">Placements</th>
+              <th scope="col" class="text-right">Do Not Return</th>
+              <th scope="col" class="text-right">Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of recruiterRows(); track row.key) {
+              <tr data-testid="owner-evaluations-recruiter-row">
+                <th scope="row">{{ row.name }}</th>
+                <td class="text-right font-mono">{{ row.placements }}</td>
+                <td class="text-right font-mono">{{ row.dnrs }}</td>
+                <td class="text-right font-mono">{{ row.rate }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">No placement started in this range.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <details class="ev__details" data-testid="owner-evaluations-details">
+      <summary>Data table behind the bars</summary>
+      <h4 class="ev__subtitle" id="ev-facility-table-title">Facility ratings</h4>
+      <div class="flow-table-wrap" tabindex="0" role="region" aria-labelledby="ev-facility-table-title">
+        <table class="report-table flow-table" data-testid="owner-evaluations-facilities">
+          <caption class="visually-hidden">Average clinician rating by facility, {{ range() }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Facility</th>
+              <th scope="col">Client</th>
+              <th scope="col" class="text-right">Ratings</th>
+              <th scope="col" class="text-right">Average (of 5)</th>
+              <th scope="col" class="text-right">Would take back</th>
+              <th scope="col" class="text-right">Do Not Return</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of facilityRows(); track row.key) {
+              <tr data-testid="owner-evaluations-facility-row">
+                <th scope="row">{{ row.facility }}</th>
+                <td>{{ row.client }}</td>
+                <td class="text-right font-mono">{{ row.rated }}</td>
+                <td class="text-right font-mono">{{ row.average }}</td>
+                <td class="text-right font-mono">{{ row.rehire }}</td>
+                <td class="text-right font-mono">{{ row.dnr }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">No facility was rated in this range.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+  }
+</app-card>

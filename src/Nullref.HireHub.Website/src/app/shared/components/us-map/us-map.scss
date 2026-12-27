@@ -1,0 +1,190 @@
+// Chunk 68b: the outline US map. Fills, patterns and text come from the shared partial (the same classes as the tile grid); only the outline-specific parts are here.
+@use '../us-state-map/us-map-fills';
+
+:host {
+  display: block;
+}
+
+.usm {
+  margin: 0;
+}
+
+.usm__summary {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.usm__empty {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.usm__svg {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  height: auto;
+}
+
+.usm__focus {
+  margin: 0.35rem 0 0.5rem;
+  min-height: 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.usm__tile {
+  outline: none;
+  cursor: default;
+}
+
+.usm__tile--actionable {
+  cursor: pointer;
+}
+
+// The shapes touch, so their own outline would be doubled; the shared border path draws the lines between states. A pattern style (solid, hatch, dashed outline) keeps its own stroke from the shared rules.
+.usmap__shape {
+  stroke: none;
+}
+
+.usmap__borders {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+// Keyboard focus and hover: a ring drawn on top of the neighbours (a stroke on the shape itself would be half covered).
+.usmap__focus-ring {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.usm__code {
+  font-size: 13px;
+}
+
+.usm__mark {
+  font-size: 12px;
+}
+
+.usmap__ring circle {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.usmap__ring text {
+  fill: var(--color-text);
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 3px;
+}
+
+.usmap__arc {
+  fill: none;
+  stroke: var(--chart-series-2);
+  stroke-opacity: 0.75;
+  stroke-linecap: round;
+}
+
+.usmap__dot {
+  outline: none;
+  cursor: default;
+}
+
+.usmap__dot--actionable {
+  cursor: pointer;
+}
+
+.usmap__mark-shape {
+  fill: var(--chart-series-1);
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+
+.usmap__dot--ring .usmap__mark-shape {
+  fill: none;
+  stroke: var(--chart-series-1);
+  stroke-width: 3;
+}
+
+.usmap__dot:focus-visible .usmap__mark-shape,
+.usmap__dot--actionable:hover .usmap__mark-shape {
+  stroke: var(--color-text);
+  stroke-width: 3;
+}
+
+.usmap__dot-mark {
+  text-anchor: start;
+}
+
+.usmap__unmapped,
+.usmap__note {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.usmap__loading {
+  max-width: 44rem;
+}
+
+.usmap__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.usmap__toggle {
+  display: inline-flex;
+  margin-top: 0.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.usmap__toggle-btn {
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.usmap__toggle-btn + .usmap__toggle-btn {
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.usmap__toggle-btn[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-weight: 600;
+}
+
+.usmap__toggle-btn:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,80 @@
+<app-card class="flow-card" data-testid="owner-quadrant-card">
+  <div class="owner-heading">
+    <div>
+      <h3 class="flow-title">
+        Which clients are worth the effort?
+        <app-hint title="Why this matters" guide="ins-clients">
+          <strong>Question:</strong> which clients give a good return for the work they take, and which do not? <strong>Action:</strong> grow the clients in the top left, fix how you work with the ones at the top right, review the rates of the bottom left (or win more orders from them, if you cannot see rates) and rethink the ones in the bottom right. Effort is the submittals it took to get one start; the dividers are the median of the clients on the chart. A client at or above the median counts as high. A bubble's area is the people working for that client today.
+        </app-hint>
+      </h3>
+      <p class="flow-subtitle">Each client by the effort it takes (submittals per start) and what it returns ({{ canViewRates() ? 'gross profit per start' : 'starts' }}).</p>
+      <div class="flow-export">
+        <app-export-csv-button path="/analytics/export" fileBase="client-scorecards" subject="the client scorecards behind the quadrant" [params]="exportParams()" [disabled]="!report()" />
+      </div>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="flow-error" role="alert" data-testid="owner-quadrant-error">{{ message }}</p>
+    <button type="button" class="flow-chip" (click)="retry.emit()" data-testid="owner-quadrant-retry">Try again</button>
+  } @else if (!report() && loading()) {
+    <div role="status" aria-busy="true" aria-label="Loading the client quadrant">
+      <app-skeleton variant="block" height="14rem" />
+    </div>
+  } @else if (quadrant(); as q) {
+    <p class="owner-summary" data-testid="owner-quadrant-summary">{{ summary() }}</p>
+    <div class="flow-frame" [class.flow-frame--stale]="loading()">
+      <app-quadrant-chart
+        [layout]="q.layout"
+        [summary]="summary()"
+        chartTitle="Clients by effort and return"
+        [ruleText]="tieRule"
+        sizeText="Bubble area shows the people working today."
+        emptyText="No client has enough starts in this range to be plotted."
+        (opened)="open($event)"
+      />
+    </div>
+    @if (leftOut().length) {
+      <div class="owner-note" data-testid="owner-quadrant-leftout">
+        <p class="owner-note__lead">Not on the chart ({{ leftOut().length }}):</p>
+        <ul class="owner-leftout">
+          @for (l of leftOut(); track l.key) {
+            <li>{{ l.text }}</li>
+          }
+        </ul>
+      </div>
+    }
+    @if (q.plottedCount > 0) {
+      <button type="button" class="flow-chip flow-table-toggle" [attr.aria-expanded]="showTable()" aria-controls="owner-quadrant-table-region" (click)="showTable.set(!showTable())" data-testid="owner-quadrant-table-toggle">
+        {{ showTable() ? 'Hide table' : 'Show table' }}
+      </button>
+      @if (showTable()) {
+        <div id="owner-quadrant-table-region" class="flow-table-wrap" tabindex="0" role="region" aria-label="Client quadrant data table">
+          <table class="report-table flow-table" data-testid="owner-quadrant-table">
+            <caption class="visually-hidden">The {{ q.plottedCount }} plotted clients with their effort, return, people working now and quadrant</caption>
+            <thead>
+              <tr>
+                <th scope="col">Client</th>
+                <th scope="col" class="text-right">Submittals per start</th>
+                <th scope="col" class="text-right">{{ q.volume ? 'Starts' : 'GP per start' }}</th>
+                <th scope="col" class="text-right">People working now</th>
+                <th scope="col">Quadrant</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of q.rows; track row.key) {
+                <tr>
+                  <th scope="row">{{ row.name }}</th>
+                  <td class="text-right font-mono">{{ row.effort }}</td>
+                  <td class="text-right font-mono">{{ row.reward }}</td>
+                  <td class="text-right font-mono">{{ row.heads }}</td>
+                  <td>{{ row.quadrant }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</app-card>

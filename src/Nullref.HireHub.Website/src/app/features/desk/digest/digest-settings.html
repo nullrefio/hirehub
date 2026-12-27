@@ -1,0 +1,137 @@
+<section class="digest" aria-labelledby="digest-heading">
+  <h2 id="digest-heading" class="digest__heading">
+    <button type="button" class="digest__toggle" [attr.aria-expanded]="open()" aria-controls="digest-panel" (click)="toggle()" data-testid="digest-toggle">
+      Weekly digest
+      <span class="digest__toggle-hint">{{ open() ? 'Hide' : 'Set up' }}</span>
+    </button>
+  </h2>
+
+  @if (open()) {
+    <app-card class="digest__card">
+      <div id="digest-panel" data-testid="digest-panel">
+        <p class="digest__intro">Get your numbers on a schedule: every Monday at 8:00 AM, say, by e-mail or in a Slack or Teams channel. It is built with your own permissions, and never names a candidate.
+          <app-hint title="Weekly digest" guide="ins-digest">
+            <strong>My desk</strong> is your week against your target. <strong>Queues</strong> is the whole team's queue counts, as the Queues page shows them under Everyone's. <strong>Spread</strong> and <strong>GP booked</strong> need View rates and go by e-mail only. Posting to a Slack or Teams channel needs permission to manage company settings or automations.
+          </app-hint>
+        </p>
+
+        @if (error(); as message) {
+          <p class="digest__error" role="alert" data-testid="digest-error">
+            {{ message }}
+            <button type="button" class="digest__link" (click)="load()">Try again</button>
+          </p>
+        } @else if (loading()) {
+          <p role="status" aria-busy="true" data-testid="digest-loading">Loading your digests...</p>
+        } @else {
+          @if (rows().length === 0) {
+            <p class="digest__empty" data-testid="digest-empty">You have no weekly digest yet.</p>
+          } @else {
+            <ul class="digest__list" data-testid="digest-list">
+              @for (row of rows(); track row.id) {
+                <li class="digest__item" [attr.data-testid]="'digest-row-' + row.id">
+                  <div class="digest__item-main">
+                    <span class="digest__item-title">{{ scheduleText(row) }}</span>
+                    <span class="digest__item-detail">{{ deliveryText(row) }}: {{ sectionsText(row.sections) }}</span>
+                    <span class="digest__item-detail" data-testid="digest-next">
+                      <span aria-hidden="true">{{ row.isActive ? '●' : '○' }}</span> {{ nextText(row) }}
+                    </span>
+                    @if (lastText(row); as last) {
+                      <span class="digest__item-detail" [class.digest__item-detail--problem]="row.lastError" data-testid="digest-last">{{ last }}</span>
+                    }
+                    @if (sendNotice(); as notice) {
+                      @if (notice.id === row.id) {
+                        <span class="digest__item-detail" role="status" data-testid="digest-notice">{{ notice.text }}</span>
+                      }
+                    }
+                  </div>
+                  <div class="digest__item-actions">
+                    <app-button variant="ghost" type="button" [disabled]="sendingId() !== null" (clicked)="sendNow(row)">{{ sendingId() === row.id ? 'Sending...' : 'Send now' }}</app-button>
+                    <app-button variant="ghost" type="button" (clicked)="startEdit(row)">Edit</app-button>
+                    <app-button variant="ghost" type="button" (clicked)="remove(row)">Remove</app-button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+
+          <div class="digest__add">
+            <app-button type="button" [disabled]="!canAddMore()" (clicked)="startCreate()" data-testid="digest-add">Add a digest</app-button>
+            @if (!canAddMore()) {
+              <span class="digest__item-detail">You have the most digests allowed ({{ options()?.maxDigests }}).</span>
+            }
+          </div>
+        }
+      </div>
+    </app-card>
+  }
+
+  @if (showForm()) {
+    <app-modal [title]="editing() ? 'Edit weekly digest' : 'New weekly digest'" size="md" (closed)="cancel()">
+      <form (ngSubmit)="submit()" data-testid="digest-form">
+        <app-form-field label="Day">
+          <select name="day" (change)="setDay($event)" data-testid="digest-day">
+            @for (day of dayChoices; track day.value) {
+              <option [value]="day.value" [selected]="day.value === form().dayOfWeek">{{ day.label }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field label="Time" hint="It goes out from this hour, on that zone's clock.">
+          <select name="hour" (change)="setHour($event)" data-testid="digest-hour">
+            @for (hour of hourChoices; track hour.value) {
+              <option [value]="hour.value" [selected]="hour.value === form().hour">{{ hour.label }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field label="Time zone">
+          <select name="zone" (change)="setZone($event)" data-testid="digest-zone">
+            @for (zone of zones(); track zone) {
+              <option [value]="zone" [selected]="zone === form().timeZone">{{ zone }}</option>
+            }
+          </select>
+        </app-form-field>
+        @if (hasChannels()) {
+          <app-form-field label="Send it by">
+            <select name="channel" (change)="setChannel($event)" data-testid="digest-channel">
+              <option [value]="Email" [selected]="form().channel === Email">E-mail to me</option>
+              <option [value]="Chat" [selected]="form().channel === Chat">A Slack or Teams channel</option>
+            </select>
+          </app-form-field>
+          @if (form().channel === Chat) {
+            <app-form-field label="Channel">
+              <select name="chatChannel" (change)="setChatChannel($event)" data-testid="digest-chat-channel">
+                <option value="" [selected]="form().chatChannelId === ''">Pick a channel</option>
+                @for (channel of options()?.channels; track channel.id) {
+                  <option [value]="channel.id" [selected]="channel.id === form().chatChannelId">{{ channel.name }}</option>
+                }
+              </select>
+            </app-form-field>
+          }
+        }
+
+        <fieldset class="digest__sections">
+          <legend>What it holds</legend>
+          @for (section of sections(); track section.value) {
+            <label class="digest__check">
+              <input type="checkbox" [name]="'section-' + section.value" [checked]="hasSection(section.value)" (change)="setSection(section.value, $event)" [attr.data-testid]="'digest-section-' + section.value" />
+              <span><strong>{{ section.label }}</strong> <span class="digest__help">{{ section.help }}</span></span>
+            </label>
+          }
+        </fieldset>
+
+        <label class="digest__check">
+          <input type="checkbox" name="active" [checked]="form().isActive" (change)="setActive($event)" data-testid="digest-active" />
+          <span><strong>Switched on</strong></span>
+        </label>
+
+        @if (formError(); as problem) {
+          <p class="digest__error" role="alert" data-testid="digest-form-error">{{ problem }}</p>
+        }
+
+        <div class="modal-actions">
+          <app-button variant="ghost" type="button" (clicked)="cancel()">Cancel</app-button>
+          <app-button type="submit" [disabled]="saving()">{{ editing() ? 'Save changes' : 'Add digest' }}</app-button>
+        </div>
+      </form>
+    </app-modal>
+  }
+</section>

@@ -1,0 +1,128 @@
+<div class="staff-action">
+  <app-card>
+    @if (loading()) {
+      <p class="staff-action__text">Checking your link…</p>
+    } @else if (result(); as r) {
+      @if (r.succeeded) {
+        <h1 class="staff-action__title">Done</h1>
+        <p class="staff-action__text">{{ r.outcome }}</p>
+        @if (r.ticketId) {
+          <a class="staff-action__link" [routerLink]="['/tickets', r.ticketId]">Open in HireHub</a>
+        }
+      } @else {
+        <h1 class="staff-action__title">Nothing was changed</h1>
+        <p class="staff-action__text">{{ r.outcome }}</p>
+        <a class="staff-action__link" routerLink="/">Open HireHub</a>
+      }
+    } @else if (summary(); as s) {
+      @switch (s.state) {
+        @case (State.Valid) {
+          <h1 class="staff-action__title">
+            @if (s.purpose === Purpose.OfferDecision) {
+              Offer for {{ s.candidateName }}
+            } @else {
+              Advance {{ s.candidateName }}
+            }
+          </h1>
+          <dl class="staff-action__facts">
+            <dt>Job</dt>
+            <dd>{{ s.jobTitle }}</dd>
+            @if (s.purpose === Purpose.OfferDecision) {
+              @if (s.startDate) {
+                <dt>Start date</dt>
+                <dd>{{ s.startDate }}</dd>
+              }
+              <dt>Compensation</dt>
+              <dd>
+                @if (s.compensationHidden) {
+                  Hidden for your role
+                } @else {
+                  {{ s.compensationAmount }} {{ s.compensationCurrency }}
+                }
+              </dd>
+            } @else {
+              <dt>Stage</dt>
+              <dd>{{ s.currentStageName }} to {{ s.nextStageName }}</dd>
+            }
+          </dl>
+          <p class="staff-action__hint">Acting as {{ s.actingAsName }}.</p>
+
+          @if (errorMessage(); as msg) {
+            <p class="staff-action__error" role="alert">{{ msg }}</p>
+          }
+
+          @if (rejecting()) {
+            <label class="staff-action__label" for="reject-comment">Reason (optional)</label>
+            <textarea
+              id="reject-comment"
+              class="staff-action__comment"
+              maxlength="500"
+              rows="3"
+              [value]="comment()"
+              (input)="onComment($event)"
+            ></textarea>
+            <div class="staff-action__buttons">
+              <app-button
+                variant="danger"
+                [disabled]="executing()"
+                (clicked)="execute(Decision.Reject)"
+              >
+                {{ executing() ? 'Rejecting…' : 'Confirm reject' }}
+              </app-button>
+              <app-button variant="ghost" [disabled]="executing()" (clicked)="cancelReject()">
+                Cancel
+              </app-button>
+            </div>
+          } @else {
+            <div class="staff-action__buttons">
+              @if (can(Decision.Approve)) {
+                <app-button [disabled]="executing()" (clicked)="execute(Decision.Approve)">
+                  {{ executing() ? 'Approving…' : 'Approve offer' }}
+                </app-button>
+              }
+              @if (can(Decision.Advance)) {
+                <app-button [disabled]="executing()" (clicked)="execute(Decision.Advance)">
+                  {{ executing() ? 'Advancing…' : 'Advance to ' + s.nextStageName }}
+                </app-button>
+              }
+              @if (can(Decision.Reject)) {
+                <app-button
+                  [variant]="hintedDecision === Decision.Reject ? 'danger' : 'secondary'"
+                  [disabled]="executing()"
+                  (clicked)="startReject()"
+                >
+                  Reject offer
+                </app-button>
+              }
+            </div>
+          }
+        }
+        @case (State.Expired) {
+          <h1 class="staff-action__title">This link has expired</h1>
+          <p class="staff-action__text">Open HireHub to take the action there.</p>
+          <a class="staff-action__link" routerLink="/">Open HireHub</a>
+        }
+        @case (State.Used) {
+          <h1 class="staff-action__title">This link was already used</h1>
+          <p class="staff-action__text">Each email link works once.</p>
+          <a class="staff-action__link" routerLink="/">Open HireHub</a>
+        }
+        @case (State.NoLongerValid) {
+          <h1 class="staff-action__title">This action is no longer available</h1>
+          <p class="staff-action__text">
+            Things have changed since the email was sent. Open HireHub to see the current status.
+          </p>
+          <a class="staff-action__link" routerLink="/">Open HireHub</a>
+        }
+        @default {
+          <h1 class="staff-action__title">This link is not valid</h1>
+          <p class="staff-action__text">Open HireHub directly to take the action.</p>
+          <a class="staff-action__link" routerLink="/">Open HireHub</a>
+        }
+      }
+    } @else {
+      <h1 class="staff-action__title">We could not check this link</h1>
+      <p class="staff-action__error" role="alert">{{ errorMessage() }}</p>
+    }
+  </app-card>
+</div>

@@ -1,0 +1,59 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title">
+      <h1>
+        Offer approvals
+        <app-hint title="Offer approvals" guide="b6">Every offer submitted for approval, across all jobs. Click <strong>Open ticket</strong>, go to the Offer tab and choose Approve, or Reject with a reason. Once approved, the recruiter extends the offer to the candidate.</app-hint>
+      </h1>
+      <p class="page-header__subtitle">Offers waiting on your sign-off before they go out.</p>
+    </div>
+    <div class="page-header__actions">
+      <app-page-help key="approvals" />
+    </div>
+  </div>
+
+  @if (loadError()) {
+    <p class="approvals-page__load-error">
+      Couldn't load the offer-approvals queue from the server.
+    </p>
+  }
+
+  <app-card [flush]="true">
+    @if (loading()) {
+      <app-skeleton-table [rows]="5" [columns]="6" label="Loading offer approvals" />
+    } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Job</th>
+          <th>Compensation</th>
+          <th>Start date</th>
+          <th>Submitted</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (offer of offers(); track offer.offerId) {
+          <tr>
+            <td class="approvals-page__candidate">{{ offer.candidateDisplayName }}</td>
+            <td>{{ offer.jobTitle }}</td>
+            <td class="approvals-page__comp">{{ compensationDisplay(offer) }}</td>
+            <td>{{ offer.startDate | date: 'mediumDate' }}</td>
+            <td class="approvals-page__submitted">{{ offer.submittedForApprovalAt | date: 'medium' }}</td>
+            <td class="approvals-page__row-actions">
+              <a [routerLink]="['/tickets', offer.ticketId]">Open ticket &rarr;</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="is-empty-state" colspan="6">
+              No offers pending approval.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    }
+  </app-card>
+</div>
